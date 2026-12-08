@@ -2,8 +2,9 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Search, Bell, ChevronDown, Menu, LogOut, User, Shield, Check, MessageSquare, Globe, Inbox } from "lucide-react";
+import { Search, Bell, ChevronDown, Menu, LogOut, User, Shield, Check, MessageSquare, Globe, Inbox, Sun, Moon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import {
   fetchSystemNotifications,
   markNotificationAsRead,
@@ -18,8 +19,10 @@ interface TopHeaderProps {
   onNavigateTab?: (tab: string, tokenId?: string) => void;
 }
 
-export function TopHeader({ breadcrumb, onMenuToggle, theme = "dark", onNavigateTab }: TopHeaderProps) {
-  const isLight = theme === "light";
+export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNavigateTab }: TopHeaderProps) {
+  const { theme: contextTheme, toggleTheme } = useTheme();
+  const currentTheme = propTheme || contextTheme || "dark";
+  const isLight = currentTheme === "light";
   const { user, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -330,6 +333,25 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme = "dark", onNavigate
           )}
         </div>
 
+        {/* 🌙 / ☀️ Dark & Light Mode Switcher Button */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className={`relative flex items-center justify-center h-9 w-9 rounded-xl border transition-all shadow-sm cursor-pointer ${
+            isLight
+              ? "border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              : "border-[#232733] bg-[#151720] text-amber-400 hover:text-amber-300 hover:bg-[#1a1c27] hover:border-amber-500/30"
+          }`}
+          title={`Switch to ${isLight ? "Dark" : "Light"} Mode`}
+          aria-label="Toggle Theme Mode"
+        >
+          {isLight ? (
+            <Moon className="h-4 w-4 text-slate-600 hover:text-slate-900 transition-transform duration-200 hover:-rotate-12" />
+          ) : (
+            <Sun className="h-4 w-4 text-amber-400 hover:text-amber-300 transition-transform duration-200 hover:rotate-45" />
+          )}
+        </button>
+
         {/* Profile Pill & Dropdown */}
         <div className="relative" ref={profileRef}>
           <button
@@ -396,21 +418,6 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme = "dark", onNavigate
             </div>
           )}
         </div>
-
-        {/* Dedicated Sign Out Button on the Right Top Corner */}
-        <button
-          type="button"
-          onClick={() => logout()}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all shadow-sm ${
-            isLight
-              ? "text-rose-600 border-rose-200 bg-rose-50 hover:bg-rose-100 hover:border-rose-300"
-              : "text-rose-400 border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 hover:border-rose-500/40"
-          }`}
-          title="Sign Out of Platform Owner"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Sign Out</span>
-        </button>
       </div>
 
       {/* Real-time Floating Live Notification Alert Toast */}

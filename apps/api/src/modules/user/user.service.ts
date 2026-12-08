@@ -361,8 +361,11 @@ export async function getPlatformUsers(query: UserQueryInput & { organisationId?
     where.organisationId = query.organisationId;
   }
 
-  if (query.role) {
+  if (query.role && (query.role === "SUPER_ADMIN" || query.role === "PLATFORM_OWNER")) {
     where.role = query.role;
+  } else {
+    // Platform Owner only oversees tenant main company accounts (SUPER_ADMIN) and PLATFORM_OWNER
+    where.role = { in: ["SUPER_ADMIN", "PLATFORM_OWNER"] };
   }
 
   if (query.status) {

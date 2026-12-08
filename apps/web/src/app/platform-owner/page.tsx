@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { ShieldAlert } from "lucide-react";
 import { Sidebar } from "@/components/platform-owner/Sidebar";
 import { TopHeader } from "@/components/platform-owner/TopHeader";
@@ -17,6 +18,7 @@ import { EnquiryManagementView } from "@/components/platform-owner/EnquiryManage
 
 function PlatformOwnerContent() {
   const { user, isAuthenticated, isLoading: authLoading, logout } = useAuth();
+  const { theme } = useTheme();
   const router = useRouter();
 
   // Authentication & Platform Owner Guard
@@ -149,7 +151,7 @@ function PlatformOwnerContent() {
       <div
         className={`flex-1 flex flex-col min-w-0 md:pl-64 ${
           activeTab === "settings" ? "h-screen overflow-hidden" : "min-h-screen"
-        } bg-[#0b0c10] text-slate-100`}
+        } bg-[#f4f6fa] dark:bg-[#0b0c10] text-slate-900 dark:text-slate-100 transition-colors`}
       >
         <TopHeader
           breadcrumb={getBreadcrumb()}
@@ -160,7 +162,7 @@ function PlatformOwnerContent() {
               setSelectedTokenId(tokenId);
             }
           }}
-          theme="dark"
+          theme={theme}
         />
 
         <main
@@ -195,7 +197,7 @@ function PlatformOwnerContent() {
           )}
 
           {activeTab === "user-management" && (
-            <UserManagementView initialFilterRole="ALL" />
+            <UserManagementView initialFilterRole="SUPER_ADMIN" />
           )}
 
           {activeTab === "org-status" && (

@@ -748,7 +748,7 @@ export default function LandingPageView() {
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:underline font-semibold flex items-center gap-1"
                         >
-                          <span>Archived in Bunny Storage (enquiry-docs)</span>
+                          <span>View Uploaded Document</span>
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>

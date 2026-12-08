@@ -26,6 +26,7 @@ import {
   Check,
   Building2,
   FileCheck2,
+  ShieldCheck,
 } from "lucide-react";
 import {
   fetchEnquiries,
@@ -300,8 +301,8 @@ export function EnquiryManagementView() {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Incoming business setup inquiries from the landing page. Documents are archived in{" "}
-            <span className="text-amber-400 font-mono font-medium">Bunny Storage (enquiry-docs)</span>.
+            Incoming business setup inquiries from the landing page. Verification documents are securely archived in the{" "}
+            <span className="text-amber-400 font-medium">Document Vault</span>.
           </p>
         </div>
 
@@ -496,7 +497,7 @@ export function EnquiryManagementView() {
                   <th className="py-3.5 px-4">Location</th>
                   <th className="py-3.5 px-4">Package</th>
                   <th className="py-3.5 px-4">Contact Details</th>
-                  <th className="py-3.5 px-4">Bunny Document</th>
+                  <th className="py-3.5 px-4">Attached Document</th>
                   <th className="py-3.5 px-4">Status</th>
                   <th className="py-3.5 px-4">Submitted</th>
                   <th className="py-3.5 px-4 text-right">Actions</th>
@@ -565,7 +566,7 @@ export function EnquiryManagementView() {
                         </div>
                       </td>
 
-                      {/* Document in Bunny Storage */}
+                      {/* Attached Document */}
                       <td className="py-3.5 px-4">
                         {enq.documentUrl ? (
                           <div className="space-y-1">
@@ -574,7 +575,7 @@ export function EnquiryManagementView() {
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[11px] font-semibold transition-colors"
-                              title="Stored in Bunny Storage: enquiry-docs"
+                              title="View verification document"
                             >
                               <FileText className="h-3.5 w-3.5" />
                               <span className="truncate max-w-[110px]">
@@ -582,8 +583,9 @@ export function EnquiryManagementView() {
                               </span>
                               <ExternalLink className="h-3 w-3 opacity-70" />
                             </a>
-                            <div className="text-[10px] text-slate-500 font-mono">
-                              Folder: enquiry-docs
+                            <div className="text-[10px] text-emerald-400/80 font-medium flex items-center gap-1">
+                              <ShieldCheck className="h-3 w-3" />
+                              <span>Verified Document</span>
                             </div>
                           </div>
                         ) : (
@@ -749,8 +751,9 @@ export function EnquiryManagementView() {
             <div className="p-3.5 rounded-xl bg-[#161822] border border-[#232733] space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-300">Attached Verification Document</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono border border-amber-500/20">
-                  Bunny: enquiry-docs
+                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-medium border border-emerald-500/20 flex items-center gap-1">
+                  <ShieldCheck className="h-3 w-3" />
+                  <span>Document Vault</span>
                 </span>
               </div>
               {selectedEnquiry.documentUrl ? (
@@ -770,9 +773,9 @@ export function EnquiryManagementView() {
                     href={selectedEnquiry.documentUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
+                    className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
                   >
-                    <span>Open in Bunny</span>
+                    <span>View Document</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
@@ -828,8 +831,7 @@ export function EnquiryManagementView() {
               <div>
                 <h3 className="text-lg font-bold text-white">Create New Enquiry</h3>
                 <p className="text-xs text-slate-400">
-                  Manually record a business inquiry. Attached file will be uploaded to Bunny Storage in folder{" "}
-                  <span className="text-amber-400 font-mono">enquiry-docs</span>.
+                  Manually record a business inquiry. Attached file will be securely stored in the Document Vault.
                 </p>
               </div>
               <button
@@ -970,7 +972,7 @@ export function EnquiryManagementView() {
               {/* Document Upload Area */}
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Upload Document (Bunny Storage: enquiry-docs)
+                  Upload Verification Document
                 </label>
                 <input
                   type="file"
@@ -1031,7 +1033,7 @@ export function EnquiryManagementView() {
                       Click to upload or drag & drop document
                     </p>
                     <p className="text-[10px] text-slate-500 mt-0.5">
-                      PDF, JPG or PNG (max 10MB) • Stored at Bunny Storage folder: enquiry-docs
+                      PDF, JPG or PNG (max 10MB) • Stored securely in Document Vault
                     </p>
                   </div>
                 )}

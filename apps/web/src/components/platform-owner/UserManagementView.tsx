@@ -30,7 +30,7 @@ import {
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 
 interface UserManagementViewProps {
-  initialFilterRole?: "SUPER_ADMIN" | "ALL";
+  initialFilterRole?: "SUPER_ADMIN" | "ALL" | "PLATFORM_OWNER";
 }
 
 function getPageNumbers(currentPage: number, totalPages: number): (number | "...")[] {
@@ -47,7 +47,7 @@ function getPageNumbers(currentPage: number, totalPages: number): (number | "...
 }
 
 export function UserManagementView({
-  initialFilterRole = "ALL",
+  initialFilterRole = "SUPER_ADMIN",
 }: UserManagementViewProps) {
   const [users, setUsers] = useState<UserItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -96,6 +96,9 @@ export function UserManagementView({
   // Filtered users
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
+      // Platform Owner view only oversees Company Super Admins & Platform Owners
+      if (u.role !== "SUPER_ADMIN" && u.role !== "PLATFORM_OWNER") return false;
+
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchName = u.fullName?.toLowerCase().includes(q) ?? false;
@@ -115,11 +118,12 @@ export function UserManagementView({
 
   // Statistics
   const stats = useMemo(() => {
+    const validUsers = users.filter((u) => u.role === "SUPER_ADMIN" || u.role === "PLATFORM_OWNER");
     return {
-      total: users.length,
-      superAdmins: users.filter((u) => u.role === "SUPER_ADMIN").length,
-      active: users.filter((u) => u.status === "ACTIVE").length,
-      suspended: users.filter((u) => u.status === "SUSPENDED").length,
+      total: validUsers.length,
+      superAdmins: validUsers.filter((u) => u.role === "SUPER_ADMIN").length,
+      active: validUsers.filter((u) => u.status === "ACTIVE").length,
+      suspended: validUsers.filter((u) => u.status === "SUSPENDED").length,
     };
   }, [users]);
 
@@ -196,10 +200,10 @@ export function UserManagementView({
             <span>Platform Governance</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-white mt-1">
-            Global User Management & Super Admins
+            Company Super Admins & Main Accounts
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
-            Cross-tenant user monitoring, tenant Super Admin oversight, and account security controls.
+            Directory of primary company accounts created by the Platform Owner. Internal staff and sub-users are managed directly within each company's portal.
           </p>
         </div>
 
@@ -216,24 +220,24 @@ export function UserManagementView({
 
       {/* 2. Key Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Total Platform Users */}
+        {/* Total Company Super Admins */}
         <div className="p-4 rounded-2xl bg-[#151720] border border-[#232733] shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-medium text-slate-400">Total Global Users</p>
-            <h3 className="text-2xl font-bold text-white mt-1">{stats.total}</h3>
-            <p className="text-[10px] text-slate-500 mt-0.5">Across all registered tenants</p>
+            <p className="text-[11px] font-medium text-slate-400">Total Company Super Admins</p>
+            <h3 className="text-2xl font-bold text-white mt-1">{stats.superAdmins}</h3>
+            <p className="text-[10px] text-slate-500 mt-0.5">Main company accounts created</p>
           </div>
           <div className="h-11 w-11 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
             <Users className="h-5 w-5" />
           </div>
         </div>
 
-        {/* Super Admins */}
+        {/* Registered Companies */}
         <div className="p-4 rounded-2xl bg-[#151720] border border-[#232733] shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-medium text-slate-400">Tenant Super Admins</p>
-            <h3 className="text-2xl font-bold text-amber-400 mt-1">{stats.superAdmins}</h3>
-            <p className="text-[10px] text-slate-500 mt-0.5">Organization account owners</p>
+            <p className="text-[11px] font-medium text-slate-400">Registered Companies</p>
+            <h3 className="text-2xl font-bold text-amber-400 mt-1">{organizations.length}</h3>
+            <p className="text-[10px] text-slate-500 mt-0.5">Active tenant organisations</p>
           </div>
           <div className="h-11 w-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold">
             <ShieldAlert className="h-5 w-5" />
@@ -285,7 +289,7 @@ export function UserManagementView({
           <select
             value={selectedOrg}
             onChange={(e) => setSelectedOrg(e.target.value)}
-            className="px-3 py-2 text-xs rounded-xl bg-[#0b0c10] border border-[#232733] text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            className="px-3 py-2 text-xs rounded-xl bg-[#0b0c10] border border-[#232733] text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer"
           >
             <option value="ALL">All Organizations</option>
             {organizations.map((org) => (
@@ -299,13 +303,11 @@ export function UserManagementView({
           <select
             value={selectedRole}
             onChange={(e) => setSelectedRole(e.target.value)}
-            className="px-3 py-2 text-xs rounded-xl bg-[#0b0c10] border border-[#232733] text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            className="px-3 py-2 text-xs rounded-xl bg-[#0b0c10] border border-[#232733] text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer"
           >
-            <option value="ALL">All Roles</option>
+            <option value="SUPER_ADMIN">Company Super Admin</option>
+            <option value="ALL">All Company Accounts</option>
             <option value="PLATFORM_OWNER">Platform Owner</option>
-            <option value="SUPER_ADMIN">Super Admin</option>
-            <option value="ADMIN">Admin</option>
-            <option value="STAFF">Staff</option>
           </select>
 
           {/* Status filter */}

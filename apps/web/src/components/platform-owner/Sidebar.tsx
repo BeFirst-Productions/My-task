@@ -184,7 +184,7 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           </button>
 
           {/* Super Admins */}
-          <button
+          {/* <button
             onClick={() => setActiveTab("super-admins")}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
               activeTab === "super-admins"
@@ -194,7 +194,7 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           >
             <ShieldAlert className="h-4 w-4 shrink-0 text-amber-500" />
             <span>Super Admins</span>
-          </button>
+          </button> */}
 
           {/* User Management */}
           <button
@@ -210,7 +210,7 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           </button>
 
           {/* Reports & Analytics */}
-          <button
+          {/* <button
             onClick={() => setActiveTab("reports")}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
               activeTab === "reports"
@@ -220,7 +220,7 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           >
             <BarChart3 className="h-4 w-4 shrink-0 text-amber-500" />
             <span>Reports & Analytics</span>
-          </button>
+          </button> */}
 
           {/* Support Center */}
           <button
@@ -257,7 +257,7 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           </button>
 
           {/* Audit Logs */}
-          <button
+          {/* <button
             onClick={() => setActiveTab("audit-logs")}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
               activeTab === "audit-logs"
@@ -267,7 +267,7 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           >
             <ScrollText className="h-4 w-4 shrink-0 text-amber-500" />
             <span>Audit Logs</span>
-          </button>
+          </button> */}
 
           {/* Platform Settings */}
           <button
