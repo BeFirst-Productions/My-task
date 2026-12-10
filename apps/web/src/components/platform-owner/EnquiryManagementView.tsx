@@ -31,6 +31,7 @@ import {
 import {
   fetchEnquiries,
   fetchEnquiryStats,
+  fetchEnquiryById,
   submitEnquiry,
   updateEnquiry,
   deleteEnquiry,
@@ -81,7 +82,11 @@ const STATUS_CONFIG: Record<
   },
 };
 
-export function EnquiryManagementView() {
+interface EnquiryManagementViewProps {
+  initialEnquiryId?: string | null;
+}
+
+export function EnquiryManagementView({ initialEnquiryId }: EnquiryManagementViewProps = {}) {
   const [enquiries, setEnquiries] = useState<EnquiryItem[]>([]);
   const [stats, setStats] = useState<EnquiryStats>({
     total: 0,
@@ -163,6 +168,33 @@ export function EnquiryManagementView() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const openEnquiryById = useCallback(async (enquiryId: string) => {
+    if (!enquiryId) return;
+    try {
+      const res = await fetchEnquiryById(enquiryId);
+      if (res.success && res.data) {
+        setSelectedEnquiry(res.data);
+        setDetailsModalOpen(true);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (initialEnquiryId) {
+      openEnquiryById(initialEnquiryId);
+    }
+  }, [initialEnquiryId, openEnquiryById]);
+
+  useEffect(() => {
+    const handleOpen = (e: any) => {
+      if (e?.detail?.enquiryId) {
+        openEnquiryById(e.detail.enquiryId);
+      }
+    };
+    window.addEventListener("open-enquiry-modal", handleOpen);
+    return () => window.removeEventListener("open-enquiry-modal", handleOpen);
+  }, [openEnquiryById]);
 
   const handleRefresh = () => {
     setRefreshing(true);

@@ -275,22 +275,25 @@ export async function fetchDomainEditStatus(
 export async function fetchSystemNotifications(
   role?: string,
   organisationId?: string,
-  userId?: string
-): Promise<{ notifications: SystemNotificationItem[]; unreadCount: number }> {
+  userId?: string,
+  limit?: number
+): Promise<{ notifications: SystemNotificationItem[]; unreadCount: number; totalCount?: number }> {
   const params = new URLSearchParams();
   if (role) params.set("role", role);
   if (organisationId) params.set("organisationId", organisationId);
   if (userId) params.set("userId", userId);
+  if (limit) params.set("limit", String(limit));
 
   const query = params.toString() ? `?${params.toString()}` : "";
   const res = await fetch(`/api/tokens/notifications/system${query}`, {
     headers: getAuthHeaders(),
+    cache: "no-store",
   });
   if (!res.ok) {
-    return { notifications: [], unreadCount: 0 };
+    return { notifications: [], unreadCount: 0, totalCount: 0 };
   }
   const json = await res.json();
-  return json.data || { notifications: [], unreadCount: 0 };
+  return json.data || { notifications: [], unreadCount: 0, totalCount: 0 };
 }
 
 /**
@@ -301,6 +304,7 @@ export async function markNotificationAsRead(id: string): Promise<void> {
     method: "PATCH",
     headers: getAuthHeaders(),
   }).catch(() => {});
+  notifyTokenSystemUpdated();
 }
 
 /**
@@ -316,6 +320,7 @@ export async function markAllNotificationsAsRead(
     headers: getAuthHeaders(),
     body: JSON.stringify({ role, organisationId, userId }),
   }).catch(() => {});
+  notifyTokenSystemUpdated();
 }
 
 /**
@@ -331,6 +336,7 @@ export async function clearAllSystemNotifications(
     headers: getAuthHeaders(),
     body: JSON.stringify({ role, organisationId, userId }),
   }).catch(() => {});
+  notifyTokenSystemUpdated();
 }
 
 /**
@@ -341,4 +347,5 @@ export async function deleteSystemNotification(id: string): Promise<void> {
     method: "DELETE",
     headers: getAuthHeaders(),
   }).catch(() => {});
+  notifyTokenSystemUpdated();
 }

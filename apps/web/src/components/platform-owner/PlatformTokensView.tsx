@@ -46,6 +46,7 @@ export function PlatformTokensView({ initialTokenId }: PlatformTokensViewProps =
   // Modals
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(initialTokenId || null);
   const [quickApprovingId, setQuickApprovingId] = useState<string | null>(null);
+  const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (initialTokenId) {
@@ -347,8 +348,13 @@ export function PlatformTokensView({ initialTokenId }: PlatformTokensViewProps =
               <div className="flex items-start gap-4 min-w-0">
                 {/* Org Logo / Avatar */}
                 <div className="h-11 w-11 rounded-xl bg-[#151724] border border-[#242838] flex items-center justify-center shrink-0 overflow-hidden">
-                  {t.organisation?.logo ? (
-                    <img src={t.organisation.logo} alt="" className="max-h-full max-w-full object-contain p-1" />
+                  {t.organisation?.logo && !failedLogoIds[t.id] ? (
+                    <img
+                      src={t.organisation.logo}
+                      alt={t.organisation?.companyName || "Organisation"}
+                      className="max-h-full max-w-full object-contain p-1"
+                      onError={() => setFailedLogoIds((prev) => ({ ...prev, [t.id]: true }))}
+                    />
                   ) : (
                     <Building2 className="h-5 w-5 text-amber-500" />
                   )}

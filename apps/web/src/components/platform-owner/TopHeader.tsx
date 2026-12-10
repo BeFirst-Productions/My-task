@@ -113,15 +113,21 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNaviga
     setLatestLiveAlert(null);
     if (onNavigateTab) {
       if (n.type === "ENQUIRY") {
-        onNavigateTab("enquiries");
+        onNavigateTab("enquiries", n.referenceId || undefined);
       } else {
         onNavigateTab("tokens", n.referenceId || undefined);
       }
     }
     if (n.referenceId) {
-      window.dispatchEvent(
-        new CustomEvent("open-token-modal", { detail: { tokenId: n.referenceId } })
-      );
+      if (n.type === "ENQUIRY") {
+        window.dispatchEvent(
+          new CustomEvent("open-enquiry-modal", { detail: { enquiryId: n.referenceId } })
+        );
+      } else {
+        window.dispatchEvent(
+          new CustomEvent("open-token-modal", { detail: { tokenId: n.referenceId } })
+        );
+      }
     }
   };
 
@@ -317,16 +323,26 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNaviga
               </div>
 
               {/* Footer */}
-              <div className="p-2 border-t border-slate-100 dark:border-slate-800/80 text-center">
+              <div className="p-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onNavigateTab) onNavigateTab("notifications");
+                    setNotifOpen(false);
+                  }}
+                  className="text-[11px] font-bold text-amber-500 hover:text-amber-400 transition-colors cursor-pointer"
+                >
+                  View All Notifications →
+                </button>
                 <button
                   type="button"
                   onClick={() => {
                     if (onNavigateTab) onNavigateTab("tokens");
                     setNotifOpen(false);
                   }}
-                  className="text-[11px] font-bold text-amber-500 hover:text-amber-400 transition-colors"
+                  className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-amber-400 transition-colors cursor-pointer"
                 >
-                  Open Support Center →
+                  Support Center →
                 </button>
               </div>
             </div>

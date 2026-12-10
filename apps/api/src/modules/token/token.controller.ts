@@ -305,12 +305,12 @@ function orClausesSafe(conditions: any[]) {
  */
 export async function getSystemNotificationsHandler(
   request: FastifyRequest<{
-    Querystring: { role?: string; organisationId?: string; userId?: string; limit?: string };
+    Querystring: { role?: string; organisationId?: string; userId?: string; limit?: string; type?: string };
   }>,
   reply: FastifyReply
 ) {
   try {
-    const { role, organisationId, userId, limit } = request.query;
+    const { role, organisationId, userId, limit, type } = request.query;
 
     // Extract authenticated user credentials if available
     let currentUserId = userId;
@@ -328,26 +328,35 @@ export async function getSystemNotificationsHandler(
     }
 
     const effectiveRole = targetRole || "SUPER_ADMIN";
-    const take = limit ? Math.min(Number(limit), 50) : 25;
+    const parsedLimit = limit ? Number(limit) : 25;
+    const take = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 500) : 25;
     const resolvedOrgId = organisationId ? await resolveOrganisationId(organisationId) : null;
 
     const where = buildNotificationWhereClause(effectiveRole, currentUserId, resolvedOrgId);
+    if (type && type !== "ALL") {
+      where.type = type.toUpperCase();
+    }
 
-    const notifications = await prisma.systemNotification.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      take,
-    });
-
-    const unreadCount = await prisma.systemNotification.count({
-      where: { ...where, isRead: false },
-    });
+    const [notifications, unreadCount, totalCount] = await Promise.all([
+      prisma.systemNotification.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        take,
+      }),
+      prisma.systemNotification.count({
+        where: { ...where, isRead: false },
+      }),
+      prisma.systemNotification.count({
+        where,
+      }),
+    ]);
 
     return reply.send({
       success: true,
       data: {
         notifications,
         unreadCount,
+        totalCount,
       },
     });
   } catch (err: any) {

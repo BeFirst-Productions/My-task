@@ -15,6 +15,7 @@ import { UserManagementView } from "@/components/platform-owner/UserManagementVi
 import { SettingsModule } from "@/components/settings/SettingsModule";
 import { PlatformTokensView } from "@/components/platform-owner/PlatformTokensView";
 import { EnquiryManagementView } from "@/components/platform-owner/EnquiryManagementView";
+import { PlatformNotificationsView } from "@/components/platform-owner/PlatformNotificationsView";
 
 function PlatformOwnerContent() {
   const { user, isAuthenticated, isLoading: authLoading, logout } = useAuth();
@@ -49,6 +50,7 @@ function PlatformOwnerContent() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null);
+  const [selectedEnquiryId, setSelectedEnquiryId] = useState<string | null>(null);
 
   // Sync tab with URL search params changes
   useEffect(() => {
@@ -165,10 +167,12 @@ function PlatformOwnerContent() {
         <TopHeader
           breadcrumb={getBreadcrumb()}
           onMenuToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
-          onNavigateTab={(tab, tokenId) => {
+          onNavigateTab={(tab, referenceId) => {
             setActiveTab(tab as any);
-            if (tokenId) {
-              setSelectedTokenId(tokenId);
+            if (tab === "enquiries") {
+              setSelectedEnquiryId(referenceId || null);
+            } else if (tab === "tokens") {
+              setSelectedTokenId(referenceId || null);
             }
           }}
           theme={theme}
@@ -202,7 +206,20 @@ function PlatformOwnerContent() {
           )}
 
           {activeTab === "enquiries" && (
-            <EnquiryManagementView />
+            <EnquiryManagementView initialEnquiryId={selectedEnquiryId} />
+          )}
+
+          {activeTab === "notifications" && (
+            <PlatformNotificationsView
+              onNavigateTab={(tab, referenceId) => {
+                setActiveTab(tab);
+                if (tab === "enquiries") {
+                  setSelectedEnquiryId(referenceId || null);
+                } else if (tab === "tokens") {
+                  setSelectedTokenId(referenceId || null);
+                }
+              }}
+            />
           )}
 
           {activeTab === "user-management" && (
@@ -237,6 +254,7 @@ function PlatformOwnerContent() {
 
           {activeTab !== "dashboard" &&
             activeTab !== "enquiries" &&
+            activeTab !== "notifications" &&
             activeTab !== "org-create" &&
             activeTab !== "org-listing" &&
             activeTab !== "org-status" &&
