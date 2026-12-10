@@ -59,6 +59,7 @@ import {
 } from "@/services/token.service";
 import { RaiseTokenModal } from "@/components/tokens/RaiseTokenModal";
 import { TokenDetailModal } from "@/components/tokens/TokenDetailModal";
+import { WhatsAppCloudApiHub } from "./WhatsAppCloudApiHub";
 import { useTheme, ThemeMode } from "@/context/ThemeContext";
 
 interface SettingsModuleProps {
@@ -2740,114 +2741,35 @@ export function SettingsModule({
                 </div>
               </div>
 
-              {/* Row 3: External Multi-Channel Dispatch (WhatsApp & Email - 2 Columns) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* 1. WhatsApp Notifications Hub */}
-                <div className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
-                        <Phone className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                          WhatsApp Notifications Hub
-                        </h4>
-                        <p className="text-[11px] text-slate-400">Direct instant compliance alerts to WhatsApp recipients.</p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => updateField("enableWhatsAppAlerts", !settings.enableWhatsAppAlerts)}
-                      className={`h-6 w-11 rounded-full p-1 transition-colors ${
-                        settings.enableWhatsAppAlerts ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-700"
-                      }`}
-                    >
-                      <div
-                        className={`h-4 w-4 rounded-full bg-white transition-transform ${
-                          settings.enableWhatsAppAlerts ? "translate-x-5" : "translate-x-0"
-                        }`}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-                        <span>Primary WhatsApp Recipient</span>
-                        <span className="text-[10px] text-slate-400">E.164 format with country code</span>
-                      </label>
-                      <input
-                        type="text"
-                        disabled={!settings.enableWhatsAppAlerts}
-                        value={settings.primaryWhatsAppNumber || ""}
-                        onChange={(e) => updateField("primaryWhatsAppNumber", e.target.value)}
-                        placeholder="+971501234567"
-                        className="w-full px-3.5 py-2 text-xs font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
-                      />
-                      <p className="text-[10px] text-slate-400">
-                        Receives immediate pre/post expiry warning triggers dispatched by the background worker.
-                      </p>
-                    </div>
-
-                    {/* Secondary WhatsApp Numbers */}
-                    <div className="space-y-1.5 pt-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-                        <span>Secondary Escalation Numbers</span>
-                        <span className="text-[10px] text-slate-400">
-                          {((settings.secondaryWhatsAppNumbers as string[]) || []).length} registered
-                        </span>
-                      </label>
-
-                      <div className="flex flex-wrap gap-1.5 items-center">
-                        {((settings.secondaryWhatsAppNumbers as string[]) || []).map((phone) => (
-                          <span
-                            key={phone}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-[#171a26] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800"
-                          >
-                            <span>{phone}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveSecondaryPhone(phone)}
-                              className="text-slate-400 hover:text-rose-500 transition-colors p-0.5"
-                              title="Remove number"
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </span>
-                        ))}
-
-                        <div className="inline-flex items-center gap-1.5">
-                          <input
-                            type="text"
-                            disabled={!settings.enableWhatsAppAlerts}
-                            value={newSecondaryPhone}
-                            onChange={(e) => setNewSecondaryPhone(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                handleAddSecondaryPhone();
-                              }
-                            }}
-                            placeholder="+971509876543"
-                            className="px-2.5 py-1 text-xs font-mono rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-500 disabled:opacity-50"
-                          />
-                          <button
-                            type="button"
-                            disabled={!settings.enableWhatsAppAlerts}
-                            onClick={handleAddSecondaryPhone}
-                            className="p-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-colors disabled:opacity-50"
-                            title="Add number"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+              {/* Unified WhatsApp Business Cloud API & Compliance Engine */}
+              {scope === "ORGANISATION" && (
+                <div className="pt-2">
+                  <WhatsAppCloudApiHub
+                    organisationId={orgId}
+                    orgSubdomain={orgSubdomain}
+                    enableWhatsAppAlerts={settings.enableWhatsAppAlerts}
+                    onToggleWhatsAppAlerts={() => updateField("enableWhatsAppAlerts", !settings.enableWhatsAppAlerts)}
+                    primaryPhone={settings.primaryWhatsAppNumber}
+                    onUpdatePrimaryPhone={(phone) => updateField("primaryWhatsAppNumber", phone)}
+                    secondaryWhatsAppNumbers={settings.secondaryWhatsAppNumbers as string[]}
+                    onAddSecondaryPhone={(phone) => {
+                      const current = Array.isArray(settings.secondaryWhatsAppNumbers)
+                        ? (settings.secondaryWhatsAppNumbers as string[])
+                        : [];
+                      if (!current.includes(phone)) {
+                        updateField("secondaryWhatsAppNumbers", [...current, phone]);
+                      }
+                    }}
+                    onRemoveSecondaryPhone={handleRemoveSecondaryPhone}
+                    documentGroupingMode={settings.documentGroupingMode || "PER_DOCUMENT"}
+                    onUpdateGroupingMode={(mode) => updateField("documentGroupingMode", mode)}
+                  />
                 </div>
+              )}
 
-                {/* 2. Email Notifications Hub */}
+              {/* Row 3: Email Notifications & Task Operations (2 Columns) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* 1. Email Notifications Hub */}
                 <div className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
                     <div className="flex items-center gap-2">
@@ -2903,61 +2825,61 @@ export function SettingsModule({
                     </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Row 4: Task & Operational Events */}
-              <div className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
-                <div className="flex items-center gap-2.5 pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
-                  <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500">
-                    <CheckSquare className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">Task & Operational Notifications</h3>
-                    <p className="text-[11px] text-slate-400">Configure email and dashboard alerts for tasks and internal workflow events.</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Task Auto-Assignment Alerts */}
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f] flex items-center justify-between">
-                    <div>
-                      <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Task Assignment Alerts</div>
-                      <div className="text-[10px] text-slate-400">Notify assigned team members via email when a task is created or re-assigned</div>
+                {/* 2. Task & Operational Events */}
+                <div className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
+                  <div className="flex items-center gap-2.5 pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
+                    <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500">
+                      <CheckSquare className="h-4 w-4" />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => updateField("enableTaskEmailNotifications", !settings.enableTaskEmailNotifications)}
-                      className={`h-6 w-11 rounded-full p-1 transition-colors ${
-                        settings.enableTaskEmailNotifications ? "bg-indigo-500" : "bg-slate-300 dark:bg-slate-700"
-                      }`}
-                    >
-                      <div
-                        className={`h-4 w-4 rounded-full bg-white transition-transform ${
-                          settings.enableTaskEmailNotifications ? "translate-x-5" : "translate-x-0"
-                        }`}
-                      />
-                    </button>
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">Task & Operational Notifications</h3>
+                      <p className="text-[11px] text-slate-400">Configure email and dashboard alerts for tasks and workflow events.</p>
+                    </div>
                   </div>
 
-                  {/* Overdue Task Alerts on Dashboard */}
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f] flex items-center justify-between">
-                    <div>
-                      <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Show Overdue Tasks Alert</div>
-                      <div className="text-[10px] text-slate-400">Display prominent warning banner on dashboard for overdue compliance tasks</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => updateField("showOverdueTasksOnDashboard", !settings.showOverdueTasksOnDashboard)}
-                      className={`h-6 w-11 rounded-full p-1 transition-colors ${
-                        settings.showOverdueTasksOnDashboard ? "bg-indigo-500" : "bg-slate-300 dark:bg-slate-700"
-                      }`}
-                    >
-                      <div
-                        className={`h-4 w-4 rounded-full bg-white transition-transform ${
-                          settings.showOverdueTasksOnDashboard ? "translate-x-5" : "translate-x-0"
+                  <div className="space-y-3">
+                    {/* Task Auto-Assignment Alerts */}
+                    <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f] flex items-center justify-between">
+                      <div>
+                        <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Task Assignment Alerts</div>
+                        <div className="text-[10px] text-slate-400">Notify assigned team members via email when a task is created or re-assigned</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => updateField("enableTaskEmailNotifications", !settings.enableTaskEmailNotifications)}
+                        className={`h-6 w-11 rounded-full p-1 transition-colors ${
+                          settings.enableTaskEmailNotifications ? "bg-indigo-500" : "bg-slate-300 dark:bg-slate-700"
                         }`}
-                      />
-                    </button>
+                      >
+                        <div
+                          className={`h-4 w-4 rounded-full bg-white transition-transform ${
+                            settings.enableTaskEmailNotifications ? "translate-x-5" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {/* Show Overdue Tasks on Dashboard */}
+                    <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f] flex items-center justify-between">
+                      <div>
+                        <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Overdue Task Badges</div>
+                        <div className="text-[10px] text-slate-400">Display overdue task notifications and warning banners on main dashboard</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => updateField("showOverdueTasksOnDashboard", !settings.showOverdueTasksOnDashboard)}
+                        className={`h-6 w-11 rounded-full p-1 transition-colors ${
+                          settings.showOverdueTasksOnDashboard ? "bg-indigo-500" : "bg-slate-300 dark:bg-slate-700"
+                        }`}
+                      >
+                        <div
+                          className={`h-4 w-4 rounded-full bg-white transition-transform ${
+                            settings.showOverdueTasksOnDashboard ? "translate-x-5" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

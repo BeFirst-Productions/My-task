@@ -6,11 +6,15 @@ import {
   resendNotificationHandler,
   clearAllClientNotificationsHandler,
   deleteClientNotificationHandler,
+  runExpiryCheckHandler,
 } from "./notification.controller.js";
 
 export const notificationRoutes: FastifyPluginAsync = async (fastify) => {
   // GET /api/notifications - List notifications with search, filters, and dynamic metrics
   fastify.get("/", getNotificationsHandler);
+
+  // POST /api/notifications/run-expiry-check - Manually trigger daily document expiry check & outbox processing
+  fastify.post("/run-expiry-check", runExpiryCheckHandler);
 
   // POST /api/notifications/clear-all - Clear all notifications
   fastify.post("/clear-all", clearAllClientNotificationsHandler);

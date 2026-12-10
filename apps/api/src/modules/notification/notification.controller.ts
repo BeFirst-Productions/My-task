@@ -7,6 +7,7 @@ import {
   clearAllClientNotifications,
   deleteClientNotification,
 } from "./notification.service.js";
+import { runDailyDocumentExpiryCheck } from "./expiry-scheduler.service.js";
 import type { NotificationQueryParams, UpdateNotificationStatusInput } from "./notification.schema.js";
 
 export async function getNotificationsHandler(
@@ -150,6 +151,28 @@ export async function deleteClientNotificationHandler(
     return reply.status(500).send({
       success: false,
       error: "NotificationDeleteError",
+      message,
+    });
+  }
+}
+
+export async function runExpiryCheckHandler(
+  request: FastifyRequest<{ Querystring: { organisationId?: string } }>,
+  reply: FastifyReply
+) {
+  try {
+    const { organisationId } = request.query;
+    const result = await runDailyDocumentExpiryCheck(organisationId);
+    return reply.status(200).send({
+      success: true,
+      message: `Expiry check completed. Scanned: ${result.scannedDocuments}, Alerts generated: ${result.alertsGenerated}`,
+      data: result,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to run expiry check";
+    return reply.status(500).send({
+      success: false,
+      error: "ExpiryCheckError",
       message,
     });
   }

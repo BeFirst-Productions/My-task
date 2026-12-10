@@ -198,6 +198,7 @@ exports.Prisma.ClientScalarFieldEnum = {
   email: 'email',
   phoneNumber: 'phoneNumber',
   whatsappNumber: 'whatsappNumber',
+  whatsappOptIn: 'whatsappOptIn',
   trnNumber: 'trnNumber',
   address: 'address',
   status: 'status',
@@ -273,6 +274,12 @@ exports.Prisma.DocumentNotificationScalarFieldEnum = {
   message: 'message',
   status: 'status',
   sentAt: 'sentAt',
+  deliveredAt: 'deliveredAt',
+  readAt: 'readAt',
+  wamid: 'wamid',
+  attemptCount: 'attemptCount',
+  lastAttemptAt: 'lastAttemptAt',
+  templateName: 'templateName',
   errorDetails: 'errorDetails',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -289,6 +296,41 @@ exports.Prisma.SystemNotificationScalarFieldEnum = {
   referenceId: 'referenceId',
   isRead: 'isRead',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.WhatsAppAccountScalarFieldEnum = {
+  id: 'id',
+  organisationId: 'organisationId',
+  phoneNumberId: 'phoneNumberId',
+  wabaId: 'wabaId',
+  displayPhoneNumber: 'displayPhoneNumber',
+  verifiedName: 'verifiedName',
+  qualityRating: 'qualityRating',
+  encryptedAccessToken: 'encryptedAccessToken',
+  tokenLast4: 'tokenLast4',
+  isActive: 'isActive',
+  isCoexistenceActive: 'isCoexistenceActive',
+  healthStatus: 'healthStatus',
+  lastHealthCheck: 'lastHealthCheck',
+  errorMessage: 'errorMessage',
+  webhookVerifyToken: 'webhookVerifyToken',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.WhatsAppTemplateScalarFieldEnum = {
+  id: 'id',
+  whatsappAccountId: 'whatsappAccountId',
+  name: 'name',
+  category: 'category',
+  language: 'language',
+  status: 'status',
+  bodyContent: 'bodyContent',
+  headerContent: 'headerContent',
+  footerContent: 'footerContent',
+  metaTemplateId: 'metaTemplateId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.OrganisationScalarFieldEnum = {
@@ -386,6 +428,7 @@ exports.Prisma.SettingScalarFieldEnum = {
   remind3DaysBefore: 'remind3DaysBefore',
   remind1DayBefore: 'remind1DayBefore',
   remindExpiredToday: 'remindExpiredToday',
+  documentGroupingMode: 'documentGroupingMode',
   enableWhatsAppAlerts: 'enableWhatsAppAlerts',
   primaryWhatsAppNumber: 'primaryWhatsAppNumber',
   secondaryWhatsAppNumbers: 'secondaryWhatsAppNumbers',
@@ -663,6 +706,8 @@ exports.Prisma.ModelName = {
   NotificationConfig: 'NotificationConfig',
   DocumentNotification: 'DocumentNotification',
   SystemNotification: 'SystemNotification',
+  WhatsAppAccount: 'WhatsAppAccount',
+  WhatsAppTemplate: 'WhatsAppTemplate',
   Organisation: 'Organisation',
   ProformaInvoice: 'ProformaInvoice',
   Setting: 'Setting',

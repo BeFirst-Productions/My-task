@@ -2023,6 +2023,24 @@ export function OrgNotificationsView({
                             </td>
                             <td className="py-3 px-3 text-right">
                               <div className="inline-flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                {item.channel === "WhatsApp" && (
+                                  <button
+                                    type="button"
+                                    onClick={async (e) => {
+                                      e.stopPropagation();
+                                      try {
+                                        await resendNotificationApi(item.id, orgSubdomain);
+                                        loadClientNotifications(true);
+                                      } catch (err) {
+                                        console.warn("Resend failed:", err);
+                                      }
+                                    }}
+                                    className="p-1 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-400 hover:text-emerald-500 transition-colors"
+                                    title="Resend WhatsApp notification via Cloud API"
+                                  >
+                                    <RefreshCw className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   onClick={(e) =>

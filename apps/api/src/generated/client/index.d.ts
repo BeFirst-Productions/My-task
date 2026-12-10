@@ -69,6 +69,16 @@ export type DocumentNotification = $Result.DefaultSelection<Prisma.$DocumentNoti
  */
 export type SystemNotification = $Result.DefaultSelection<Prisma.$SystemNotificationPayload>
 /**
+ * Model WhatsAppAccount
+ * 
+ */
+export type WhatsAppAccount = $Result.DefaultSelection<Prisma.$WhatsAppAccountPayload>
+/**
+ * Model WhatsAppTemplate
+ * 
+ */
+export type WhatsAppTemplate = $Result.DefaultSelection<Prisma.$WhatsAppTemplatePayload>
+/**
  * Model Organisation
  * 
  */
@@ -619,6 +629,26 @@ export class PrismaClient<
   get systemNotification(): Prisma.SystemNotificationDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.whatsAppAccount`: Exposes CRUD operations for the **WhatsAppAccount** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WhatsAppAccounts
+    * const whatsAppAccounts = await prisma.whatsAppAccount.findMany()
+    * ```
+    */
+  get whatsAppAccount(): Prisma.WhatsAppAccountDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.whatsAppTemplate`: Exposes CRUD operations for the **WhatsAppTemplate** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WhatsAppTemplates
+    * const whatsAppTemplates = await prisma.whatsAppTemplate.findMany()
+    * ```
+    */
+  get whatsAppTemplate(): Prisma.WhatsAppTemplateDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.organisation`: Exposes CRUD operations for the **Organisation** model.
     * Example usage:
     * ```ts
@@ -1139,6 +1169,8 @@ export namespace Prisma {
     NotificationConfig: 'NotificationConfig',
     DocumentNotification: 'DocumentNotification',
     SystemNotification: 'SystemNotification',
+    WhatsAppAccount: 'WhatsAppAccount',
+    WhatsAppTemplate: 'WhatsAppTemplate',
     Organisation: 'Organisation',
     ProformaInvoice: 'ProformaInvoice',
     Setting: 'Setting',
@@ -1164,7 +1196,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "auditLog" | "serviceCategory" | "serviceItem" | "clientWallet" | "walletTransaction" | "client" | "document" | "enquiry" | "notificationConfig" | "documentNotification" | "systemNotification" | "organisation" | "proformaInvoice" | "setting" | "supportToken" | "tokenMessage" | "user" | "clientServiceItem"
+      modelProps: "auditLog" | "serviceCategory" | "serviceItem" | "clientWallet" | "walletTransaction" | "client" | "document" | "enquiry" | "notificationConfig" | "documentNotification" | "systemNotification" | "whatsAppAccount" | "whatsAppTemplate" | "organisation" | "proformaInvoice" | "setting" | "supportToken" | "tokenMessage" | "user" | "clientServiceItem"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1982,6 +2014,154 @@ export namespace Prisma {
           }
         }
       }
+      WhatsAppAccount: {
+        payload: Prisma.$WhatsAppAccountPayload<ExtArgs>
+        fields: Prisma.WhatsAppAccountFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WhatsAppAccountFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WhatsAppAccountFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>
+          }
+          findFirst: {
+            args: Prisma.WhatsAppAccountFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WhatsAppAccountFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>
+          }
+          findMany: {
+            args: Prisma.WhatsAppAccountFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>[]
+          }
+          create: {
+            args: Prisma.WhatsAppAccountCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>
+          }
+          createMany: {
+            args: Prisma.WhatsAppAccountCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WhatsAppAccountCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>[]
+          }
+          delete: {
+            args: Prisma.WhatsAppAccountDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>
+          }
+          update: {
+            args: Prisma.WhatsAppAccountUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>
+          }
+          deleteMany: {
+            args: Prisma.WhatsAppAccountDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WhatsAppAccountUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WhatsAppAccountUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>[]
+          }
+          upsert: {
+            args: Prisma.WhatsAppAccountUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppAccountPayload>
+          }
+          aggregate: {
+            args: Prisma.WhatsAppAccountAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWhatsAppAccount>
+          }
+          groupBy: {
+            args: Prisma.WhatsAppAccountGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WhatsAppAccountGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WhatsAppAccountCountArgs<ExtArgs>
+            result: $Utils.Optional<WhatsAppAccountCountAggregateOutputType> | number
+          }
+        }
+      }
+      WhatsAppTemplate: {
+        payload: Prisma.$WhatsAppTemplatePayload<ExtArgs>
+        fields: Prisma.WhatsAppTemplateFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WhatsAppTemplateFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WhatsAppTemplateFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
+          }
+          findFirst: {
+            args: Prisma.WhatsAppTemplateFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WhatsAppTemplateFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
+          }
+          findMany: {
+            args: Prisma.WhatsAppTemplateFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>[]
+          }
+          create: {
+            args: Prisma.WhatsAppTemplateCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
+          }
+          createMany: {
+            args: Prisma.WhatsAppTemplateCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WhatsAppTemplateCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>[]
+          }
+          delete: {
+            args: Prisma.WhatsAppTemplateDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
+          }
+          update: {
+            args: Prisma.WhatsAppTemplateUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
+          }
+          deleteMany: {
+            args: Prisma.WhatsAppTemplateDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WhatsAppTemplateUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WhatsAppTemplateUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>[]
+          }
+          upsert: {
+            args: Prisma.WhatsAppTemplateUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
+          }
+          aggregate: {
+            args: Prisma.WhatsAppTemplateAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWhatsAppTemplate>
+          }
+          groupBy: {
+            args: Prisma.WhatsAppTemplateGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WhatsAppTemplateGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WhatsAppTemplateCountArgs<ExtArgs>
+            result: $Utils.Optional<WhatsAppTemplateCountAggregateOutputType> | number
+          }
+        }
+      }
       Organisation: {
         payload: Prisma.$OrganisationPayload<ExtArgs>
         fields: Prisma.OrganisationFieldRefs
@@ -2607,6 +2787,8 @@ export namespace Prisma {
     notificationConfig?: NotificationConfigOmit
     documentNotification?: DocumentNotificationOmit
     systemNotification?: SystemNotificationOmit
+    whatsAppAccount?: WhatsAppAccountOmit
+    whatsAppTemplate?: WhatsAppTemplateOmit
     organisation?: OrganisationOmit
     proformaInvoice?: ProformaInvoiceOmit
     setting?: SettingOmit
@@ -2868,6 +3050,37 @@ export namespace Prisma {
    */
   export type DocumentCountOutputTypeCountCompletionForServicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ClientServiceItemWhereInput
+  }
+
+
+  /**
+   * Count Type WhatsAppAccountCountOutputType
+   */
+
+  export type WhatsAppAccountCountOutputType = {
+    templates: number
+  }
+
+  export type WhatsAppAccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    templates?: boolean | WhatsAppAccountCountOutputTypeCountTemplatesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * WhatsAppAccountCountOutputType without action
+   */
+  export type WhatsAppAccountCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccountCountOutputType
+     */
+    select?: WhatsAppAccountCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * WhatsAppAccountCountOutputType without action
+   */
+  export type WhatsAppAccountCountOutputTypeCountTemplatesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WhatsAppTemplateWhereInput
   }
 
 
@@ -9118,6 +9331,7 @@ export namespace Prisma {
     email: string | null
     phoneNumber: string | null
     whatsappNumber: string | null
+    whatsappOptIn: boolean | null
     trnNumber: string | null
     address: string | null
     status: string | null
@@ -9136,6 +9350,7 @@ export namespace Prisma {
     email: string | null
     phoneNumber: string | null
     whatsappNumber: string | null
+    whatsappOptIn: boolean | null
     trnNumber: string | null
     address: string | null
     status: string | null
@@ -9154,6 +9369,7 @@ export namespace Prisma {
     email: number
     phoneNumber: number
     whatsappNumber: number
+    whatsappOptIn: number
     trnNumber: number
     address: number
     status: number
@@ -9174,6 +9390,7 @@ export namespace Prisma {
     email?: true
     phoneNumber?: true
     whatsappNumber?: true
+    whatsappOptIn?: true
     trnNumber?: true
     address?: true
     status?: true
@@ -9192,6 +9409,7 @@ export namespace Prisma {
     email?: true
     phoneNumber?: true
     whatsappNumber?: true
+    whatsappOptIn?: true
     trnNumber?: true
     address?: true
     status?: true
@@ -9210,6 +9428,7 @@ export namespace Prisma {
     email?: true
     phoneNumber?: true
     whatsappNumber?: true
+    whatsappOptIn?: true
     trnNumber?: true
     address?: true
     status?: true
@@ -9301,6 +9520,7 @@ export namespace Prisma {
     email: string | null
     phoneNumber: string | null
     whatsappNumber: string | null
+    whatsappOptIn: boolean
     trnNumber: string | null
     address: string | null
     status: string
@@ -9336,6 +9556,7 @@ export namespace Prisma {
     email?: boolean
     phoneNumber?: boolean
     whatsappNumber?: boolean
+    whatsappOptIn?: boolean
     trnNumber?: boolean
     address?: boolean
     status?: boolean
@@ -9361,6 +9582,7 @@ export namespace Prisma {
     email?: boolean
     phoneNumber?: boolean
     whatsappNumber?: boolean
+    whatsappOptIn?: boolean
     trnNumber?: boolean
     address?: boolean
     status?: boolean
@@ -9381,6 +9603,7 @@ export namespace Prisma {
     email?: boolean
     phoneNumber?: boolean
     whatsappNumber?: boolean
+    whatsappOptIn?: boolean
     trnNumber?: boolean
     address?: boolean
     status?: boolean
@@ -9401,6 +9624,7 @@ export namespace Prisma {
     email?: boolean
     phoneNumber?: boolean
     whatsappNumber?: boolean
+    whatsappOptIn?: boolean
     trnNumber?: boolean
     address?: boolean
     status?: boolean
@@ -9409,7 +9633,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ClientOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "clientNumber" | "companyName" | "contactPerson" | "assignedPerson" | "email" | "phoneNumber" | "whatsappNumber" | "trnNumber" | "address" | "status" | "salesStaffId" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
+  export type ClientOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "clientNumber" | "companyName" | "contactPerson" | "assignedPerson" | "email" | "phoneNumber" | "whatsappNumber" | "whatsappOptIn" | "trnNumber" | "address" | "status" | "salesStaffId" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
   export type ClientInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
     salesStaff?: boolean | Client$salesStaffArgs<ExtArgs>
@@ -9448,6 +9672,7 @@ export namespace Prisma {
       email: string | null
       phoneNumber: string | null
       whatsappNumber: string | null
+      whatsappOptIn: boolean
       trnNumber: string | null
       address: string | null
       status: string
@@ -9892,6 +10117,7 @@ export namespace Prisma {
     readonly email: FieldRef<"Client", 'String'>
     readonly phoneNumber: FieldRef<"Client", 'String'>
     readonly whatsappNumber: FieldRef<"Client", 'String'>
+    readonly whatsappOptIn: FieldRef<"Client", 'Boolean'>
     readonly trnNumber: FieldRef<"Client", 'String'>
     readonly address: FieldRef<"Client", 'String'>
     readonly status: FieldRef<"Client", 'String'>
@@ -14079,10 +14305,12 @@ export namespace Prisma {
 
   export type DocumentNotificationAvgAggregateOutputType = {
     daysBeforeExpiry: number | null
+    attemptCount: number | null
   }
 
   export type DocumentNotificationSumAggregateOutputType = {
     daysBeforeExpiry: number | null
+    attemptCount: number | null
   }
 
   export type DocumentNotificationMinAggregateOutputType = {
@@ -14098,6 +14326,12 @@ export namespace Prisma {
     message: string | null
     status: $Enums.NotificationStatus | null
     sentAt: Date | null
+    deliveredAt: Date | null
+    readAt: Date | null
+    wamid: string | null
+    attemptCount: number | null
+    lastAttemptAt: Date | null
+    templateName: string | null
     errorDetails: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -14116,6 +14350,12 @@ export namespace Prisma {
     message: string | null
     status: $Enums.NotificationStatus | null
     sentAt: Date | null
+    deliveredAt: Date | null
+    readAt: Date | null
+    wamid: string | null
+    attemptCount: number | null
+    lastAttemptAt: Date | null
+    templateName: string | null
     errorDetails: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -14134,6 +14374,12 @@ export namespace Prisma {
     message: number
     status: number
     sentAt: number
+    deliveredAt: number
+    readAt: number
+    wamid: number
+    attemptCount: number
+    lastAttemptAt: number
+    templateName: number
     errorDetails: number
     createdAt: number
     updatedAt: number
@@ -14143,10 +14389,12 @@ export namespace Prisma {
 
   export type DocumentNotificationAvgAggregateInputType = {
     daysBeforeExpiry?: true
+    attemptCount?: true
   }
 
   export type DocumentNotificationSumAggregateInputType = {
     daysBeforeExpiry?: true
+    attemptCount?: true
   }
 
   export type DocumentNotificationMinAggregateInputType = {
@@ -14162,6 +14410,12 @@ export namespace Prisma {
     message?: true
     status?: true
     sentAt?: true
+    deliveredAt?: true
+    readAt?: true
+    wamid?: true
+    attemptCount?: true
+    lastAttemptAt?: true
+    templateName?: true
     errorDetails?: true
     createdAt?: true
     updatedAt?: true
@@ -14180,6 +14434,12 @@ export namespace Prisma {
     message?: true
     status?: true
     sentAt?: true
+    deliveredAt?: true
+    readAt?: true
+    wamid?: true
+    attemptCount?: true
+    lastAttemptAt?: true
+    templateName?: true
     errorDetails?: true
     createdAt?: true
     updatedAt?: true
@@ -14198,6 +14458,12 @@ export namespace Prisma {
     message?: true
     status?: true
     sentAt?: true
+    deliveredAt?: true
+    readAt?: true
+    wamid?: true
+    attemptCount?: true
+    lastAttemptAt?: true
+    templateName?: true
     errorDetails?: true
     createdAt?: true
     updatedAt?: true
@@ -14303,6 +14569,12 @@ export namespace Prisma {
     message: string
     status: $Enums.NotificationStatus
     sentAt: Date | null
+    deliveredAt: Date | null
+    readAt: Date | null
+    wamid: string | null
+    attemptCount: number
+    lastAttemptAt: Date | null
+    templateName: string | null
     errorDetails: string | null
     createdAt: Date
     updatedAt: Date
@@ -14340,6 +14612,12 @@ export namespace Prisma {
     message?: boolean
     status?: boolean
     sentAt?: boolean
+    deliveredAt?: boolean
+    readAt?: boolean
+    wamid?: boolean
+    attemptCount?: boolean
+    lastAttemptAt?: boolean
+    templateName?: boolean
     errorDetails?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -14360,6 +14638,12 @@ export namespace Prisma {
     message?: boolean
     status?: boolean
     sentAt?: boolean
+    deliveredAt?: boolean
+    readAt?: boolean
+    wamid?: boolean
+    attemptCount?: boolean
+    lastAttemptAt?: boolean
+    templateName?: boolean
     errorDetails?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -14380,6 +14664,12 @@ export namespace Prisma {
     message?: boolean
     status?: boolean
     sentAt?: boolean
+    deliveredAt?: boolean
+    readAt?: boolean
+    wamid?: boolean
+    attemptCount?: boolean
+    lastAttemptAt?: boolean
+    templateName?: boolean
     errorDetails?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -14400,12 +14690,18 @@ export namespace Prisma {
     message?: boolean
     status?: boolean
     sentAt?: boolean
+    deliveredAt?: boolean
+    readAt?: boolean
+    wamid?: boolean
+    attemptCount?: boolean
+    lastAttemptAt?: boolean
+    templateName?: boolean
     errorDetails?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type DocumentNotificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "documentId" | "daysBeforeExpiry" | "stage" | "scheduledFor" | "channel" | "recipient" | "title" | "message" | "status" | "sentAt" | "errorDetails" | "createdAt" | "updatedAt", ExtArgs["result"]["documentNotification"]>
+  export type DocumentNotificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "documentId" | "daysBeforeExpiry" | "stage" | "scheduledFor" | "channel" | "recipient" | "title" | "message" | "status" | "sentAt" | "deliveredAt" | "readAt" | "wamid" | "attemptCount" | "lastAttemptAt" | "templateName" | "errorDetails" | "createdAt" | "updatedAt", ExtArgs["result"]["documentNotification"]>
   export type DocumentNotificationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
     document?: boolean | DocumentDefaultArgs<ExtArgs>
@@ -14438,6 +14734,12 @@ export namespace Prisma {
       message: string
       status: $Enums.NotificationStatus
       sentAt: Date | null
+      deliveredAt: Date | null
+      readAt: Date | null
+      wamid: string | null
+      attemptCount: number
+      lastAttemptAt: Date | null
+      templateName: string | null
       errorDetails: string | null
       createdAt: Date
       updatedAt: Date
@@ -14878,6 +15180,12 @@ export namespace Prisma {
     readonly message: FieldRef<"DocumentNotification", 'String'>
     readonly status: FieldRef<"DocumentNotification", 'NotificationStatus'>
     readonly sentAt: FieldRef<"DocumentNotification", 'DateTime'>
+    readonly deliveredAt: FieldRef<"DocumentNotification", 'DateTime'>
+    readonly readAt: FieldRef<"DocumentNotification", 'DateTime'>
+    readonly wamid: FieldRef<"DocumentNotification", 'String'>
+    readonly attemptCount: FieldRef<"DocumentNotification", 'Int'>
+    readonly lastAttemptAt: FieldRef<"DocumentNotification", 'DateTime'>
+    readonly templateName: FieldRef<"DocumentNotification", 'String'>
     readonly errorDetails: FieldRef<"DocumentNotification", 'String'>
     readonly createdAt: FieldRef<"DocumentNotification", 'DateTime'>
     readonly updatedAt: FieldRef<"DocumentNotification", 'DateTime'>
@@ -16356,6 +16664,2399 @@ export namespace Prisma {
 
 
   /**
+   * Model WhatsAppAccount
+   */
+
+  export type AggregateWhatsAppAccount = {
+    _count: WhatsAppAccountCountAggregateOutputType | null
+    _min: WhatsAppAccountMinAggregateOutputType | null
+    _max: WhatsAppAccountMaxAggregateOutputType | null
+  }
+
+  export type WhatsAppAccountMinAggregateOutputType = {
+    id: string | null
+    organisationId: string | null
+    phoneNumberId: string | null
+    wabaId: string | null
+    displayPhoneNumber: string | null
+    verifiedName: string | null
+    qualityRating: string | null
+    encryptedAccessToken: string | null
+    tokenLast4: string | null
+    isActive: boolean | null
+    isCoexistenceActive: boolean | null
+    healthStatus: string | null
+    lastHealthCheck: Date | null
+    errorMessage: string | null
+    webhookVerifyToken: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WhatsAppAccountMaxAggregateOutputType = {
+    id: string | null
+    organisationId: string | null
+    phoneNumberId: string | null
+    wabaId: string | null
+    displayPhoneNumber: string | null
+    verifiedName: string | null
+    qualityRating: string | null
+    encryptedAccessToken: string | null
+    tokenLast4: string | null
+    isActive: boolean | null
+    isCoexistenceActive: boolean | null
+    healthStatus: string | null
+    lastHealthCheck: Date | null
+    errorMessage: string | null
+    webhookVerifyToken: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WhatsAppAccountCountAggregateOutputType = {
+    id: number
+    organisationId: number
+    phoneNumberId: number
+    wabaId: number
+    displayPhoneNumber: number
+    verifiedName: number
+    qualityRating: number
+    encryptedAccessToken: number
+    tokenLast4: number
+    isActive: number
+    isCoexistenceActive: number
+    healthStatus: number
+    lastHealthCheck: number
+    errorMessage: number
+    webhookVerifyToken: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WhatsAppAccountMinAggregateInputType = {
+    id?: true
+    organisationId?: true
+    phoneNumberId?: true
+    wabaId?: true
+    displayPhoneNumber?: true
+    verifiedName?: true
+    qualityRating?: true
+    encryptedAccessToken?: true
+    tokenLast4?: true
+    isActive?: true
+    isCoexistenceActive?: true
+    healthStatus?: true
+    lastHealthCheck?: true
+    errorMessage?: true
+    webhookVerifyToken?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WhatsAppAccountMaxAggregateInputType = {
+    id?: true
+    organisationId?: true
+    phoneNumberId?: true
+    wabaId?: true
+    displayPhoneNumber?: true
+    verifiedName?: true
+    qualityRating?: true
+    encryptedAccessToken?: true
+    tokenLast4?: true
+    isActive?: true
+    isCoexistenceActive?: true
+    healthStatus?: true
+    lastHealthCheck?: true
+    errorMessage?: true
+    webhookVerifyToken?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WhatsAppAccountCountAggregateInputType = {
+    id?: true
+    organisationId?: true
+    phoneNumberId?: true
+    wabaId?: true
+    displayPhoneNumber?: true
+    verifiedName?: true
+    qualityRating?: true
+    encryptedAccessToken?: true
+    tokenLast4?: true
+    isActive?: true
+    isCoexistenceActive?: true
+    healthStatus?: true
+    lastHealthCheck?: true
+    errorMessage?: true
+    webhookVerifyToken?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WhatsAppAccountAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WhatsAppAccount to aggregate.
+     */
+    where?: WhatsAppAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsAppAccounts to fetch.
+     */
+    orderBy?: WhatsAppAccountOrderByWithRelationInput | WhatsAppAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WhatsAppAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsAppAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsAppAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WhatsAppAccounts
+    **/
+    _count?: true | WhatsAppAccountCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WhatsAppAccountMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WhatsAppAccountMaxAggregateInputType
+  }
+
+  export type GetWhatsAppAccountAggregateType<T extends WhatsAppAccountAggregateArgs> = {
+        [P in keyof T & keyof AggregateWhatsAppAccount]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWhatsAppAccount[P]>
+      : GetScalarType<T[P], AggregateWhatsAppAccount[P]>
+  }
+
+
+
+
+  export type WhatsAppAccountGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WhatsAppAccountWhereInput
+    orderBy?: WhatsAppAccountOrderByWithAggregationInput | WhatsAppAccountOrderByWithAggregationInput[]
+    by: WhatsAppAccountScalarFieldEnum[] | WhatsAppAccountScalarFieldEnum
+    having?: WhatsAppAccountScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WhatsAppAccountCountAggregateInputType | true
+    _min?: WhatsAppAccountMinAggregateInputType
+    _max?: WhatsAppAccountMaxAggregateInputType
+  }
+
+  export type WhatsAppAccountGroupByOutputType = {
+    id: string
+    organisationId: string
+    phoneNumberId: string
+    wabaId: string
+    displayPhoneNumber: string | null
+    verifiedName: string | null
+    qualityRating: string | null
+    encryptedAccessToken: string
+    tokenLast4: string
+    isActive: boolean
+    isCoexistenceActive: boolean
+    healthStatus: string
+    lastHealthCheck: Date | null
+    errorMessage: string | null
+    webhookVerifyToken: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: WhatsAppAccountCountAggregateOutputType | null
+    _min: WhatsAppAccountMinAggregateOutputType | null
+    _max: WhatsAppAccountMaxAggregateOutputType | null
+  }
+
+  type GetWhatsAppAccountGroupByPayload<T extends WhatsAppAccountGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WhatsAppAccountGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WhatsAppAccountGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WhatsAppAccountGroupByOutputType[P]>
+            : GetScalarType<T[P], WhatsAppAccountGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WhatsAppAccountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organisationId?: boolean
+    phoneNumberId?: boolean
+    wabaId?: boolean
+    displayPhoneNumber?: boolean
+    verifiedName?: boolean
+    qualityRating?: boolean
+    encryptedAccessToken?: boolean
+    tokenLast4?: boolean
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: boolean
+    lastHealthCheck?: boolean
+    errorMessage?: boolean
+    webhookVerifyToken?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
+    templates?: boolean | WhatsAppAccount$templatesArgs<ExtArgs>
+    _count?: boolean | WhatsAppAccountCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["whatsAppAccount"]>
+
+  export type WhatsAppAccountSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organisationId?: boolean
+    phoneNumberId?: boolean
+    wabaId?: boolean
+    displayPhoneNumber?: boolean
+    verifiedName?: boolean
+    qualityRating?: boolean
+    encryptedAccessToken?: boolean
+    tokenLast4?: boolean
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: boolean
+    lastHealthCheck?: boolean
+    errorMessage?: boolean
+    webhookVerifyToken?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["whatsAppAccount"]>
+
+  export type WhatsAppAccountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organisationId?: boolean
+    phoneNumberId?: boolean
+    wabaId?: boolean
+    displayPhoneNumber?: boolean
+    verifiedName?: boolean
+    qualityRating?: boolean
+    encryptedAccessToken?: boolean
+    tokenLast4?: boolean
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: boolean
+    lastHealthCheck?: boolean
+    errorMessage?: boolean
+    webhookVerifyToken?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["whatsAppAccount"]>
+
+  export type WhatsAppAccountSelectScalar = {
+    id?: boolean
+    organisationId?: boolean
+    phoneNumberId?: boolean
+    wabaId?: boolean
+    displayPhoneNumber?: boolean
+    verifiedName?: boolean
+    qualityRating?: boolean
+    encryptedAccessToken?: boolean
+    tokenLast4?: boolean
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: boolean
+    lastHealthCheck?: boolean
+    errorMessage?: boolean
+    webhookVerifyToken?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WhatsAppAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "phoneNumberId" | "wabaId" | "displayPhoneNumber" | "verifiedName" | "qualityRating" | "encryptedAccessToken" | "tokenLast4" | "isActive" | "isCoexistenceActive" | "healthStatus" | "lastHealthCheck" | "errorMessage" | "webhookVerifyToken" | "createdAt" | "updatedAt", ExtArgs["result"]["whatsAppAccount"]>
+  export type WhatsAppAccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
+    templates?: boolean | WhatsAppAccount$templatesArgs<ExtArgs>
+    _count?: boolean | WhatsAppAccountCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type WhatsAppAccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
+  }
+  export type WhatsAppAccountIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
+  }
+
+  export type $WhatsAppAccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WhatsAppAccount"
+    objects: {
+      organisation: Prisma.$OrganisationPayload<ExtArgs>
+      templates: Prisma.$WhatsAppTemplatePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organisationId: string
+      phoneNumberId: string
+      wabaId: string
+      displayPhoneNumber: string | null
+      verifiedName: string | null
+      qualityRating: string | null
+      encryptedAccessToken: string
+      tokenLast4: string
+      isActive: boolean
+      isCoexistenceActive: boolean
+      healthStatus: string
+      lastHealthCheck: Date | null
+      errorMessage: string | null
+      webhookVerifyToken: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["whatsAppAccount"]>
+    composites: {}
+  }
+
+  type WhatsAppAccountGetPayload<S extends boolean | null | undefined | WhatsAppAccountDefaultArgs> = $Result.GetResult<Prisma.$WhatsAppAccountPayload, S>
+
+  type WhatsAppAccountCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WhatsAppAccountFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WhatsAppAccountCountAggregateInputType | true
+    }
+
+  export interface WhatsAppAccountDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WhatsAppAccount'], meta: { name: 'WhatsAppAccount' } }
+    /**
+     * Find zero or one WhatsAppAccount that matches the filter.
+     * @param {WhatsAppAccountFindUniqueArgs} args - Arguments to find a WhatsAppAccount
+     * @example
+     * // Get one WhatsAppAccount
+     * const whatsAppAccount = await prisma.whatsAppAccount.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WhatsAppAccountFindUniqueArgs>(args: SelectSubset<T, WhatsAppAccountFindUniqueArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WhatsAppAccount that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WhatsAppAccountFindUniqueOrThrowArgs} args - Arguments to find a WhatsAppAccount
+     * @example
+     * // Get one WhatsAppAccount
+     * const whatsAppAccount = await prisma.whatsAppAccount.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WhatsAppAccountFindUniqueOrThrowArgs>(args: SelectSubset<T, WhatsAppAccountFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WhatsAppAccount that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppAccountFindFirstArgs} args - Arguments to find a WhatsAppAccount
+     * @example
+     * // Get one WhatsAppAccount
+     * const whatsAppAccount = await prisma.whatsAppAccount.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WhatsAppAccountFindFirstArgs>(args?: SelectSubset<T, WhatsAppAccountFindFirstArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WhatsAppAccount that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppAccountFindFirstOrThrowArgs} args - Arguments to find a WhatsAppAccount
+     * @example
+     * // Get one WhatsAppAccount
+     * const whatsAppAccount = await prisma.whatsAppAccount.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WhatsAppAccountFindFirstOrThrowArgs>(args?: SelectSubset<T, WhatsAppAccountFindFirstOrThrowArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WhatsAppAccounts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppAccountFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WhatsAppAccounts
+     * const whatsAppAccounts = await prisma.whatsAppAccount.findMany()
+     * 
+     * // Get first 10 WhatsAppAccounts
+     * const whatsAppAccounts = await prisma.whatsAppAccount.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const whatsAppAccountWithIdOnly = await prisma.whatsAppAccount.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WhatsAppAccountFindManyArgs>(args?: SelectSubset<T, WhatsAppAccountFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WhatsAppAccount.
+     * @param {WhatsAppAccountCreateArgs} args - Arguments to create a WhatsAppAccount.
+     * @example
+     * // Create one WhatsAppAccount
+     * const WhatsAppAccount = await prisma.whatsAppAccount.create({
+     *   data: {
+     *     // ... data to create a WhatsAppAccount
+     *   }
+     * })
+     * 
+     */
+    create<T extends WhatsAppAccountCreateArgs>(args: SelectSubset<T, WhatsAppAccountCreateArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WhatsAppAccounts.
+     * @param {WhatsAppAccountCreateManyArgs} args - Arguments to create many WhatsAppAccounts.
+     * @example
+     * // Create many WhatsAppAccounts
+     * const whatsAppAccount = await prisma.whatsAppAccount.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WhatsAppAccountCreateManyArgs>(args?: SelectSubset<T, WhatsAppAccountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WhatsAppAccounts and returns the data saved in the database.
+     * @param {WhatsAppAccountCreateManyAndReturnArgs} args - Arguments to create many WhatsAppAccounts.
+     * @example
+     * // Create many WhatsAppAccounts
+     * const whatsAppAccount = await prisma.whatsAppAccount.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WhatsAppAccounts and only return the `id`
+     * const whatsAppAccountWithIdOnly = await prisma.whatsAppAccount.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WhatsAppAccountCreateManyAndReturnArgs>(args?: SelectSubset<T, WhatsAppAccountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WhatsAppAccount.
+     * @param {WhatsAppAccountDeleteArgs} args - Arguments to delete one WhatsAppAccount.
+     * @example
+     * // Delete one WhatsAppAccount
+     * const WhatsAppAccount = await prisma.whatsAppAccount.delete({
+     *   where: {
+     *     // ... filter to delete one WhatsAppAccount
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WhatsAppAccountDeleteArgs>(args: SelectSubset<T, WhatsAppAccountDeleteArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WhatsAppAccount.
+     * @param {WhatsAppAccountUpdateArgs} args - Arguments to update one WhatsAppAccount.
+     * @example
+     * // Update one WhatsAppAccount
+     * const whatsAppAccount = await prisma.whatsAppAccount.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WhatsAppAccountUpdateArgs>(args: SelectSubset<T, WhatsAppAccountUpdateArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WhatsAppAccounts.
+     * @param {WhatsAppAccountDeleteManyArgs} args - Arguments to filter WhatsAppAccounts to delete.
+     * @example
+     * // Delete a few WhatsAppAccounts
+     * const { count } = await prisma.whatsAppAccount.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WhatsAppAccountDeleteManyArgs>(args?: SelectSubset<T, WhatsAppAccountDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WhatsAppAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppAccountUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WhatsAppAccounts
+     * const whatsAppAccount = await prisma.whatsAppAccount.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WhatsAppAccountUpdateManyArgs>(args: SelectSubset<T, WhatsAppAccountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WhatsAppAccounts and returns the data updated in the database.
+     * @param {WhatsAppAccountUpdateManyAndReturnArgs} args - Arguments to update many WhatsAppAccounts.
+     * @example
+     * // Update many WhatsAppAccounts
+     * const whatsAppAccount = await prisma.whatsAppAccount.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WhatsAppAccounts and only return the `id`
+     * const whatsAppAccountWithIdOnly = await prisma.whatsAppAccount.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WhatsAppAccountUpdateManyAndReturnArgs>(args: SelectSubset<T, WhatsAppAccountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WhatsAppAccount.
+     * @param {WhatsAppAccountUpsertArgs} args - Arguments to update or create a WhatsAppAccount.
+     * @example
+     * // Update or create a WhatsAppAccount
+     * const whatsAppAccount = await prisma.whatsAppAccount.upsert({
+     *   create: {
+     *     // ... data to create a WhatsAppAccount
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WhatsAppAccount we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WhatsAppAccountUpsertArgs>(args: SelectSubset<T, WhatsAppAccountUpsertArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WhatsAppAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppAccountCountArgs} args - Arguments to filter WhatsAppAccounts to count.
+     * @example
+     * // Count the number of WhatsAppAccounts
+     * const count = await prisma.whatsAppAccount.count({
+     *   where: {
+     *     // ... the filter for the WhatsAppAccounts we want to count
+     *   }
+     * })
+    **/
+    count<T extends WhatsAppAccountCountArgs>(
+      args?: Subset<T, WhatsAppAccountCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WhatsAppAccountCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WhatsAppAccount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppAccountAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WhatsAppAccountAggregateArgs>(args: Subset<T, WhatsAppAccountAggregateArgs>): Prisma.PrismaPromise<GetWhatsAppAccountAggregateType<T>>
+
+    /**
+     * Group by WhatsAppAccount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppAccountGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WhatsAppAccountGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WhatsAppAccountGroupByArgs['orderBy'] }
+        : { orderBy?: WhatsAppAccountGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WhatsAppAccountGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWhatsAppAccountGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WhatsAppAccount model
+   */
+  readonly fields: WhatsAppAccountFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WhatsAppAccount.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WhatsAppAccountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organisation<T extends OrganisationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganisationDefaultArgs<ExtArgs>>): Prisma__OrganisationClient<$Result.GetResult<Prisma.$OrganisationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    templates<T extends WhatsAppAccount$templatesArgs<ExtArgs> = {}>(args?: Subset<T, WhatsAppAccount$templatesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WhatsAppAccount model
+   */
+  interface WhatsAppAccountFieldRefs {
+    readonly id: FieldRef<"WhatsAppAccount", 'String'>
+    readonly organisationId: FieldRef<"WhatsAppAccount", 'String'>
+    readonly phoneNumberId: FieldRef<"WhatsAppAccount", 'String'>
+    readonly wabaId: FieldRef<"WhatsAppAccount", 'String'>
+    readonly displayPhoneNumber: FieldRef<"WhatsAppAccount", 'String'>
+    readonly verifiedName: FieldRef<"WhatsAppAccount", 'String'>
+    readonly qualityRating: FieldRef<"WhatsAppAccount", 'String'>
+    readonly encryptedAccessToken: FieldRef<"WhatsAppAccount", 'String'>
+    readonly tokenLast4: FieldRef<"WhatsAppAccount", 'String'>
+    readonly isActive: FieldRef<"WhatsAppAccount", 'Boolean'>
+    readonly isCoexistenceActive: FieldRef<"WhatsAppAccount", 'Boolean'>
+    readonly healthStatus: FieldRef<"WhatsAppAccount", 'String'>
+    readonly lastHealthCheck: FieldRef<"WhatsAppAccount", 'DateTime'>
+    readonly errorMessage: FieldRef<"WhatsAppAccount", 'String'>
+    readonly webhookVerifyToken: FieldRef<"WhatsAppAccount", 'String'>
+    readonly createdAt: FieldRef<"WhatsAppAccount", 'DateTime'>
+    readonly updatedAt: FieldRef<"WhatsAppAccount", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WhatsAppAccount findUnique
+   */
+  export type WhatsAppAccountFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppAccount to fetch.
+     */
+    where: WhatsAppAccountWhereUniqueInput
+  }
+
+  /**
+   * WhatsAppAccount findUniqueOrThrow
+   */
+  export type WhatsAppAccountFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppAccount to fetch.
+     */
+    where: WhatsAppAccountWhereUniqueInput
+  }
+
+  /**
+   * WhatsAppAccount findFirst
+   */
+  export type WhatsAppAccountFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppAccount to fetch.
+     */
+    where?: WhatsAppAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsAppAccounts to fetch.
+     */
+    orderBy?: WhatsAppAccountOrderByWithRelationInput | WhatsAppAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WhatsAppAccounts.
+     */
+    cursor?: WhatsAppAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsAppAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsAppAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WhatsAppAccounts.
+     */
+    distinct?: WhatsAppAccountScalarFieldEnum | WhatsAppAccountScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsAppAccount findFirstOrThrow
+   */
+  export type WhatsAppAccountFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppAccount to fetch.
+     */
+    where?: WhatsAppAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsAppAccounts to fetch.
+     */
+    orderBy?: WhatsAppAccountOrderByWithRelationInput | WhatsAppAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WhatsAppAccounts.
+     */
+    cursor?: WhatsAppAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsAppAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsAppAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WhatsAppAccounts.
+     */
+    distinct?: WhatsAppAccountScalarFieldEnum | WhatsAppAccountScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsAppAccount findMany
+   */
+  export type WhatsAppAccountFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppAccounts to fetch.
+     */
+    where?: WhatsAppAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsAppAccounts to fetch.
+     */
+    orderBy?: WhatsAppAccountOrderByWithRelationInput | WhatsAppAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WhatsAppAccounts.
+     */
+    cursor?: WhatsAppAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsAppAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsAppAccounts.
+     */
+    skip?: number
+    distinct?: WhatsAppAccountScalarFieldEnum | WhatsAppAccountScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsAppAccount create
+   */
+  export type WhatsAppAccountCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WhatsAppAccount.
+     */
+    data: XOR<WhatsAppAccountCreateInput, WhatsAppAccountUncheckedCreateInput>
+  }
+
+  /**
+   * WhatsAppAccount createMany
+   */
+  export type WhatsAppAccountCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WhatsAppAccounts.
+     */
+    data: WhatsAppAccountCreateManyInput | WhatsAppAccountCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WhatsAppAccount createManyAndReturn
+   */
+  export type WhatsAppAccountCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * The data used to create many WhatsAppAccounts.
+     */
+    data: WhatsAppAccountCreateManyInput | WhatsAppAccountCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WhatsAppAccount update
+   */
+  export type WhatsAppAccountUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WhatsAppAccount.
+     */
+    data: XOR<WhatsAppAccountUpdateInput, WhatsAppAccountUncheckedUpdateInput>
+    /**
+     * Choose, which WhatsAppAccount to update.
+     */
+    where: WhatsAppAccountWhereUniqueInput
+  }
+
+  /**
+   * WhatsAppAccount updateMany
+   */
+  export type WhatsAppAccountUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WhatsAppAccounts.
+     */
+    data: XOR<WhatsAppAccountUpdateManyMutationInput, WhatsAppAccountUncheckedUpdateManyInput>
+    /**
+     * Filter which WhatsAppAccounts to update
+     */
+    where?: WhatsAppAccountWhereInput
+    /**
+     * Limit how many WhatsAppAccounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WhatsAppAccount updateManyAndReturn
+   */
+  export type WhatsAppAccountUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * The data used to update WhatsAppAccounts.
+     */
+    data: XOR<WhatsAppAccountUpdateManyMutationInput, WhatsAppAccountUncheckedUpdateManyInput>
+    /**
+     * Filter which WhatsAppAccounts to update
+     */
+    where?: WhatsAppAccountWhereInput
+    /**
+     * Limit how many WhatsAppAccounts to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WhatsAppAccount upsert
+   */
+  export type WhatsAppAccountUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WhatsAppAccount to update in case it exists.
+     */
+    where: WhatsAppAccountWhereUniqueInput
+    /**
+     * In case the WhatsAppAccount found by the `where` argument doesn't exist, create a new WhatsAppAccount with this data.
+     */
+    create: XOR<WhatsAppAccountCreateInput, WhatsAppAccountUncheckedCreateInput>
+    /**
+     * In case the WhatsAppAccount was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WhatsAppAccountUpdateInput, WhatsAppAccountUncheckedUpdateInput>
+  }
+
+  /**
+   * WhatsAppAccount delete
+   */
+  export type WhatsAppAccountDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    /**
+     * Filter which WhatsAppAccount to delete.
+     */
+    where: WhatsAppAccountWhereUniqueInput
+  }
+
+  /**
+   * WhatsAppAccount deleteMany
+   */
+  export type WhatsAppAccountDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WhatsAppAccounts to delete
+     */
+    where?: WhatsAppAccountWhereInput
+    /**
+     * Limit how many WhatsAppAccounts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WhatsAppAccount.templates
+   */
+  export type WhatsAppAccount$templatesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    where?: WhatsAppTemplateWhereInput
+    orderBy?: WhatsAppTemplateOrderByWithRelationInput | WhatsAppTemplateOrderByWithRelationInput[]
+    cursor?: WhatsAppTemplateWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WhatsAppTemplateScalarFieldEnum | WhatsAppTemplateScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsAppAccount without action
+   */
+  export type WhatsAppAccountDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WhatsAppTemplate
+   */
+
+  export type AggregateWhatsAppTemplate = {
+    _count: WhatsAppTemplateCountAggregateOutputType | null
+    _min: WhatsAppTemplateMinAggregateOutputType | null
+    _max: WhatsAppTemplateMaxAggregateOutputType | null
+  }
+
+  export type WhatsAppTemplateMinAggregateOutputType = {
+    id: string | null
+    whatsappAccountId: string | null
+    name: string | null
+    category: string | null
+    language: string | null
+    status: string | null
+    bodyContent: string | null
+    headerContent: string | null
+    footerContent: string | null
+    metaTemplateId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WhatsAppTemplateMaxAggregateOutputType = {
+    id: string | null
+    whatsappAccountId: string | null
+    name: string | null
+    category: string | null
+    language: string | null
+    status: string | null
+    bodyContent: string | null
+    headerContent: string | null
+    footerContent: string | null
+    metaTemplateId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WhatsAppTemplateCountAggregateOutputType = {
+    id: number
+    whatsappAccountId: number
+    name: number
+    category: number
+    language: number
+    status: number
+    bodyContent: number
+    headerContent: number
+    footerContent: number
+    metaTemplateId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WhatsAppTemplateMinAggregateInputType = {
+    id?: true
+    whatsappAccountId?: true
+    name?: true
+    category?: true
+    language?: true
+    status?: true
+    bodyContent?: true
+    headerContent?: true
+    footerContent?: true
+    metaTemplateId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WhatsAppTemplateMaxAggregateInputType = {
+    id?: true
+    whatsappAccountId?: true
+    name?: true
+    category?: true
+    language?: true
+    status?: true
+    bodyContent?: true
+    headerContent?: true
+    footerContent?: true
+    metaTemplateId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WhatsAppTemplateCountAggregateInputType = {
+    id?: true
+    whatsappAccountId?: true
+    name?: true
+    category?: true
+    language?: true
+    status?: true
+    bodyContent?: true
+    headerContent?: true
+    footerContent?: true
+    metaTemplateId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WhatsAppTemplateAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WhatsAppTemplate to aggregate.
+     */
+    where?: WhatsAppTemplateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsAppTemplates to fetch.
+     */
+    orderBy?: WhatsAppTemplateOrderByWithRelationInput | WhatsAppTemplateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WhatsAppTemplateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsAppTemplates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsAppTemplates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WhatsAppTemplates
+    **/
+    _count?: true | WhatsAppTemplateCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WhatsAppTemplateMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WhatsAppTemplateMaxAggregateInputType
+  }
+
+  export type GetWhatsAppTemplateAggregateType<T extends WhatsAppTemplateAggregateArgs> = {
+        [P in keyof T & keyof AggregateWhatsAppTemplate]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWhatsAppTemplate[P]>
+      : GetScalarType<T[P], AggregateWhatsAppTemplate[P]>
+  }
+
+
+
+
+  export type WhatsAppTemplateGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WhatsAppTemplateWhereInput
+    orderBy?: WhatsAppTemplateOrderByWithAggregationInput | WhatsAppTemplateOrderByWithAggregationInput[]
+    by: WhatsAppTemplateScalarFieldEnum[] | WhatsAppTemplateScalarFieldEnum
+    having?: WhatsAppTemplateScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WhatsAppTemplateCountAggregateInputType | true
+    _min?: WhatsAppTemplateMinAggregateInputType
+    _max?: WhatsAppTemplateMaxAggregateInputType
+  }
+
+  export type WhatsAppTemplateGroupByOutputType = {
+    id: string
+    whatsappAccountId: string
+    name: string
+    category: string
+    language: string
+    status: string
+    bodyContent: string
+    headerContent: string | null
+    footerContent: string | null
+    metaTemplateId: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: WhatsAppTemplateCountAggregateOutputType | null
+    _min: WhatsAppTemplateMinAggregateOutputType | null
+    _max: WhatsAppTemplateMaxAggregateOutputType | null
+  }
+
+  type GetWhatsAppTemplateGroupByPayload<T extends WhatsAppTemplateGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WhatsAppTemplateGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WhatsAppTemplateGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WhatsAppTemplateGroupByOutputType[P]>
+            : GetScalarType<T[P], WhatsAppTemplateGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WhatsAppTemplateSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    whatsappAccountId?: boolean
+    name?: boolean
+    category?: boolean
+    language?: boolean
+    status?: boolean
+    bodyContent?: boolean
+    headerContent?: boolean
+    footerContent?: boolean
+    metaTemplateId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    whatsappAccount?: boolean | WhatsAppAccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["whatsAppTemplate"]>
+
+  export type WhatsAppTemplateSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    whatsappAccountId?: boolean
+    name?: boolean
+    category?: boolean
+    language?: boolean
+    status?: boolean
+    bodyContent?: boolean
+    headerContent?: boolean
+    footerContent?: boolean
+    metaTemplateId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    whatsappAccount?: boolean | WhatsAppAccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["whatsAppTemplate"]>
+
+  export type WhatsAppTemplateSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    whatsappAccountId?: boolean
+    name?: boolean
+    category?: boolean
+    language?: boolean
+    status?: boolean
+    bodyContent?: boolean
+    headerContent?: boolean
+    footerContent?: boolean
+    metaTemplateId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    whatsappAccount?: boolean | WhatsAppAccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["whatsAppTemplate"]>
+
+  export type WhatsAppTemplateSelectScalar = {
+    id?: boolean
+    whatsappAccountId?: boolean
+    name?: boolean
+    category?: boolean
+    language?: boolean
+    status?: boolean
+    bodyContent?: boolean
+    headerContent?: boolean
+    footerContent?: boolean
+    metaTemplateId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WhatsAppTemplateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "whatsappAccountId" | "name" | "category" | "language" | "status" | "bodyContent" | "headerContent" | "footerContent" | "metaTemplateId" | "createdAt" | "updatedAt", ExtArgs["result"]["whatsAppTemplate"]>
+  export type WhatsAppTemplateInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    whatsappAccount?: boolean | WhatsAppAccountDefaultArgs<ExtArgs>
+  }
+  export type WhatsAppTemplateIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    whatsappAccount?: boolean | WhatsAppAccountDefaultArgs<ExtArgs>
+  }
+  export type WhatsAppTemplateIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    whatsappAccount?: boolean | WhatsAppAccountDefaultArgs<ExtArgs>
+  }
+
+  export type $WhatsAppTemplatePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WhatsAppTemplate"
+    objects: {
+      whatsappAccount: Prisma.$WhatsAppAccountPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      whatsappAccountId: string
+      name: string
+      category: string
+      language: string
+      status: string
+      bodyContent: string
+      headerContent: string | null
+      footerContent: string | null
+      metaTemplateId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["whatsAppTemplate"]>
+    composites: {}
+  }
+
+  type WhatsAppTemplateGetPayload<S extends boolean | null | undefined | WhatsAppTemplateDefaultArgs> = $Result.GetResult<Prisma.$WhatsAppTemplatePayload, S>
+
+  type WhatsAppTemplateCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WhatsAppTemplateFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WhatsAppTemplateCountAggregateInputType | true
+    }
+
+  export interface WhatsAppTemplateDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WhatsAppTemplate'], meta: { name: 'WhatsAppTemplate' } }
+    /**
+     * Find zero or one WhatsAppTemplate that matches the filter.
+     * @param {WhatsAppTemplateFindUniqueArgs} args - Arguments to find a WhatsAppTemplate
+     * @example
+     * // Get one WhatsAppTemplate
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WhatsAppTemplateFindUniqueArgs>(args: SelectSubset<T, WhatsAppTemplateFindUniqueArgs<ExtArgs>>): Prisma__WhatsAppTemplateClient<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WhatsAppTemplate that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WhatsAppTemplateFindUniqueOrThrowArgs} args - Arguments to find a WhatsAppTemplate
+     * @example
+     * // Get one WhatsAppTemplate
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WhatsAppTemplateFindUniqueOrThrowArgs>(args: SelectSubset<T, WhatsAppTemplateFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WhatsAppTemplateClient<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WhatsAppTemplate that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppTemplateFindFirstArgs} args - Arguments to find a WhatsAppTemplate
+     * @example
+     * // Get one WhatsAppTemplate
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WhatsAppTemplateFindFirstArgs>(args?: SelectSubset<T, WhatsAppTemplateFindFirstArgs<ExtArgs>>): Prisma__WhatsAppTemplateClient<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WhatsAppTemplate that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppTemplateFindFirstOrThrowArgs} args - Arguments to find a WhatsAppTemplate
+     * @example
+     * // Get one WhatsAppTemplate
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WhatsAppTemplateFindFirstOrThrowArgs>(args?: SelectSubset<T, WhatsAppTemplateFindFirstOrThrowArgs<ExtArgs>>): Prisma__WhatsAppTemplateClient<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WhatsAppTemplates that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppTemplateFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WhatsAppTemplates
+     * const whatsAppTemplates = await prisma.whatsAppTemplate.findMany()
+     * 
+     * // Get first 10 WhatsAppTemplates
+     * const whatsAppTemplates = await prisma.whatsAppTemplate.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const whatsAppTemplateWithIdOnly = await prisma.whatsAppTemplate.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WhatsAppTemplateFindManyArgs>(args?: SelectSubset<T, WhatsAppTemplateFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WhatsAppTemplate.
+     * @param {WhatsAppTemplateCreateArgs} args - Arguments to create a WhatsAppTemplate.
+     * @example
+     * // Create one WhatsAppTemplate
+     * const WhatsAppTemplate = await prisma.whatsAppTemplate.create({
+     *   data: {
+     *     // ... data to create a WhatsAppTemplate
+     *   }
+     * })
+     * 
+     */
+    create<T extends WhatsAppTemplateCreateArgs>(args: SelectSubset<T, WhatsAppTemplateCreateArgs<ExtArgs>>): Prisma__WhatsAppTemplateClient<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WhatsAppTemplates.
+     * @param {WhatsAppTemplateCreateManyArgs} args - Arguments to create many WhatsAppTemplates.
+     * @example
+     * // Create many WhatsAppTemplates
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WhatsAppTemplateCreateManyArgs>(args?: SelectSubset<T, WhatsAppTemplateCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WhatsAppTemplates and returns the data saved in the database.
+     * @param {WhatsAppTemplateCreateManyAndReturnArgs} args - Arguments to create many WhatsAppTemplates.
+     * @example
+     * // Create many WhatsAppTemplates
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WhatsAppTemplates and only return the `id`
+     * const whatsAppTemplateWithIdOnly = await prisma.whatsAppTemplate.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WhatsAppTemplateCreateManyAndReturnArgs>(args?: SelectSubset<T, WhatsAppTemplateCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WhatsAppTemplate.
+     * @param {WhatsAppTemplateDeleteArgs} args - Arguments to delete one WhatsAppTemplate.
+     * @example
+     * // Delete one WhatsAppTemplate
+     * const WhatsAppTemplate = await prisma.whatsAppTemplate.delete({
+     *   where: {
+     *     // ... filter to delete one WhatsAppTemplate
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WhatsAppTemplateDeleteArgs>(args: SelectSubset<T, WhatsAppTemplateDeleteArgs<ExtArgs>>): Prisma__WhatsAppTemplateClient<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WhatsAppTemplate.
+     * @param {WhatsAppTemplateUpdateArgs} args - Arguments to update one WhatsAppTemplate.
+     * @example
+     * // Update one WhatsAppTemplate
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WhatsAppTemplateUpdateArgs>(args: SelectSubset<T, WhatsAppTemplateUpdateArgs<ExtArgs>>): Prisma__WhatsAppTemplateClient<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WhatsAppTemplates.
+     * @param {WhatsAppTemplateDeleteManyArgs} args - Arguments to filter WhatsAppTemplates to delete.
+     * @example
+     * // Delete a few WhatsAppTemplates
+     * const { count } = await prisma.whatsAppTemplate.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WhatsAppTemplateDeleteManyArgs>(args?: SelectSubset<T, WhatsAppTemplateDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WhatsAppTemplates.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppTemplateUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WhatsAppTemplates
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WhatsAppTemplateUpdateManyArgs>(args: SelectSubset<T, WhatsAppTemplateUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WhatsAppTemplates and returns the data updated in the database.
+     * @param {WhatsAppTemplateUpdateManyAndReturnArgs} args - Arguments to update many WhatsAppTemplates.
+     * @example
+     * // Update many WhatsAppTemplates
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WhatsAppTemplates and only return the `id`
+     * const whatsAppTemplateWithIdOnly = await prisma.whatsAppTemplate.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WhatsAppTemplateUpdateManyAndReturnArgs>(args: SelectSubset<T, WhatsAppTemplateUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WhatsAppTemplate.
+     * @param {WhatsAppTemplateUpsertArgs} args - Arguments to update or create a WhatsAppTemplate.
+     * @example
+     * // Update or create a WhatsAppTemplate
+     * const whatsAppTemplate = await prisma.whatsAppTemplate.upsert({
+     *   create: {
+     *     // ... data to create a WhatsAppTemplate
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WhatsAppTemplate we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WhatsAppTemplateUpsertArgs>(args: SelectSubset<T, WhatsAppTemplateUpsertArgs<ExtArgs>>): Prisma__WhatsAppTemplateClient<$Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WhatsAppTemplates.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppTemplateCountArgs} args - Arguments to filter WhatsAppTemplates to count.
+     * @example
+     * // Count the number of WhatsAppTemplates
+     * const count = await prisma.whatsAppTemplate.count({
+     *   where: {
+     *     // ... the filter for the WhatsAppTemplates we want to count
+     *   }
+     * })
+    **/
+    count<T extends WhatsAppTemplateCountArgs>(
+      args?: Subset<T, WhatsAppTemplateCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WhatsAppTemplateCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WhatsAppTemplate.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppTemplateAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WhatsAppTemplateAggregateArgs>(args: Subset<T, WhatsAppTemplateAggregateArgs>): Prisma.PrismaPromise<GetWhatsAppTemplateAggregateType<T>>
+
+    /**
+     * Group by WhatsAppTemplate.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsAppTemplateGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WhatsAppTemplateGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WhatsAppTemplateGroupByArgs['orderBy'] }
+        : { orderBy?: WhatsAppTemplateGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WhatsAppTemplateGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWhatsAppTemplateGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WhatsAppTemplate model
+   */
+  readonly fields: WhatsAppTemplateFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WhatsAppTemplate.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WhatsAppTemplateClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    whatsappAccount<T extends WhatsAppAccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WhatsAppAccountDefaultArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WhatsAppTemplate model
+   */
+  interface WhatsAppTemplateFieldRefs {
+    readonly id: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly whatsappAccountId: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly name: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly category: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly language: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly status: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly bodyContent: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly headerContent: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly footerContent: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly metaTemplateId: FieldRef<"WhatsAppTemplate", 'String'>
+    readonly createdAt: FieldRef<"WhatsAppTemplate", 'DateTime'>
+    readonly updatedAt: FieldRef<"WhatsAppTemplate", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WhatsAppTemplate findUnique
+   */
+  export type WhatsAppTemplateFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppTemplate to fetch.
+     */
+    where: WhatsAppTemplateWhereUniqueInput
+  }
+
+  /**
+   * WhatsAppTemplate findUniqueOrThrow
+   */
+  export type WhatsAppTemplateFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppTemplate to fetch.
+     */
+    where: WhatsAppTemplateWhereUniqueInput
+  }
+
+  /**
+   * WhatsAppTemplate findFirst
+   */
+  export type WhatsAppTemplateFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppTemplate to fetch.
+     */
+    where?: WhatsAppTemplateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsAppTemplates to fetch.
+     */
+    orderBy?: WhatsAppTemplateOrderByWithRelationInput | WhatsAppTemplateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WhatsAppTemplates.
+     */
+    cursor?: WhatsAppTemplateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsAppTemplates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsAppTemplates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WhatsAppTemplates.
+     */
+    distinct?: WhatsAppTemplateScalarFieldEnum | WhatsAppTemplateScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsAppTemplate findFirstOrThrow
+   */
+  export type WhatsAppTemplateFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppTemplate to fetch.
+     */
+    where?: WhatsAppTemplateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsAppTemplates to fetch.
+     */
+    orderBy?: WhatsAppTemplateOrderByWithRelationInput | WhatsAppTemplateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WhatsAppTemplates.
+     */
+    cursor?: WhatsAppTemplateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsAppTemplates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsAppTemplates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WhatsAppTemplates.
+     */
+    distinct?: WhatsAppTemplateScalarFieldEnum | WhatsAppTemplateScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsAppTemplate findMany
+   */
+  export type WhatsAppTemplateFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * Filter, which WhatsAppTemplates to fetch.
+     */
+    where?: WhatsAppTemplateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsAppTemplates to fetch.
+     */
+    orderBy?: WhatsAppTemplateOrderByWithRelationInput | WhatsAppTemplateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WhatsAppTemplates.
+     */
+    cursor?: WhatsAppTemplateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsAppTemplates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsAppTemplates.
+     */
+    skip?: number
+    distinct?: WhatsAppTemplateScalarFieldEnum | WhatsAppTemplateScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsAppTemplate create
+   */
+  export type WhatsAppTemplateCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WhatsAppTemplate.
+     */
+    data: XOR<WhatsAppTemplateCreateInput, WhatsAppTemplateUncheckedCreateInput>
+  }
+
+  /**
+   * WhatsAppTemplate createMany
+   */
+  export type WhatsAppTemplateCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WhatsAppTemplates.
+     */
+    data: WhatsAppTemplateCreateManyInput | WhatsAppTemplateCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WhatsAppTemplate createManyAndReturn
+   */
+  export type WhatsAppTemplateCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * The data used to create many WhatsAppTemplates.
+     */
+    data: WhatsAppTemplateCreateManyInput | WhatsAppTemplateCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WhatsAppTemplate update
+   */
+  export type WhatsAppTemplateUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WhatsAppTemplate.
+     */
+    data: XOR<WhatsAppTemplateUpdateInput, WhatsAppTemplateUncheckedUpdateInput>
+    /**
+     * Choose, which WhatsAppTemplate to update.
+     */
+    where: WhatsAppTemplateWhereUniqueInput
+  }
+
+  /**
+   * WhatsAppTemplate updateMany
+   */
+  export type WhatsAppTemplateUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WhatsAppTemplates.
+     */
+    data: XOR<WhatsAppTemplateUpdateManyMutationInput, WhatsAppTemplateUncheckedUpdateManyInput>
+    /**
+     * Filter which WhatsAppTemplates to update
+     */
+    where?: WhatsAppTemplateWhereInput
+    /**
+     * Limit how many WhatsAppTemplates to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WhatsAppTemplate updateManyAndReturn
+   */
+  export type WhatsAppTemplateUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * The data used to update WhatsAppTemplates.
+     */
+    data: XOR<WhatsAppTemplateUpdateManyMutationInput, WhatsAppTemplateUncheckedUpdateManyInput>
+    /**
+     * Filter which WhatsAppTemplates to update
+     */
+    where?: WhatsAppTemplateWhereInput
+    /**
+     * Limit how many WhatsAppTemplates to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WhatsAppTemplate upsert
+   */
+  export type WhatsAppTemplateUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WhatsAppTemplate to update in case it exists.
+     */
+    where: WhatsAppTemplateWhereUniqueInput
+    /**
+     * In case the WhatsAppTemplate found by the `where` argument doesn't exist, create a new WhatsAppTemplate with this data.
+     */
+    create: XOR<WhatsAppTemplateCreateInput, WhatsAppTemplateUncheckedCreateInput>
+    /**
+     * In case the WhatsAppTemplate was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WhatsAppTemplateUpdateInput, WhatsAppTemplateUncheckedUpdateInput>
+  }
+
+  /**
+   * WhatsAppTemplate delete
+   */
+  export type WhatsAppTemplateDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+    /**
+     * Filter which WhatsAppTemplate to delete.
+     */
+    where: WhatsAppTemplateWhereUniqueInput
+  }
+
+  /**
+   * WhatsAppTemplate deleteMany
+   */
+  export type WhatsAppTemplateDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WhatsAppTemplates to delete
+     */
+    where?: WhatsAppTemplateWhereInput
+    /**
+     * Limit how many WhatsAppTemplates to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WhatsAppTemplate without action
+   */
+  export type WhatsAppTemplateDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppTemplate
+     */
+    select?: WhatsAppTemplateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppTemplate
+     */
+    omit?: WhatsAppTemplateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppTemplateInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model Organisation
    */
 
@@ -16565,6 +19266,7 @@ export namespace Prisma {
     updatedAt?: boolean
     users?: boolean | Organisation$usersArgs<ExtArgs>
     notificationConfig?: boolean | Organisation$notificationConfigArgs<ExtArgs>
+    whatsappAccount?: boolean | Organisation$whatsappAccountArgs<ExtArgs>
     auditLogs?: boolean | Organisation$auditLogsArgs<ExtArgs>
     clients?: boolean | Organisation$clientsArgs<ExtArgs>
     documents?: boolean | Organisation$documentsArgs<ExtArgs>
@@ -16626,6 +19328,7 @@ export namespace Prisma {
   export type OrganisationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | Organisation$usersArgs<ExtArgs>
     notificationConfig?: boolean | Organisation$notificationConfigArgs<ExtArgs>
+    whatsappAccount?: boolean | Organisation$whatsappAccountArgs<ExtArgs>
     auditLogs?: boolean | Organisation$auditLogsArgs<ExtArgs>
     clients?: boolean | Organisation$clientsArgs<ExtArgs>
     documents?: boolean | Organisation$documentsArgs<ExtArgs>
@@ -16648,6 +19351,7 @@ export namespace Prisma {
     objects: {
       users: Prisma.$UserPayload<ExtArgs>[]
       notificationConfig: Prisma.$NotificationConfigPayload<ExtArgs> | null
+      whatsappAccount: Prisma.$WhatsAppAccountPayload<ExtArgs> | null
       auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
       clients: Prisma.$ClientPayload<ExtArgs>[]
       documents: Prisma.$DocumentPayload<ExtArgs>[]
@@ -17069,6 +19773,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     users<T extends Organisation$usersArgs<ExtArgs> = {}>(args?: Subset<T, Organisation$usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notificationConfig<T extends Organisation$notificationConfigArgs<ExtArgs> = {}>(args?: Subset<T, Organisation$notificationConfigArgs<ExtArgs>>): Prisma__NotificationConfigClient<$Result.GetResult<Prisma.$NotificationConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    whatsappAccount<T extends Organisation$whatsappAccountArgs<ExtArgs> = {}>(args?: Subset<T, Organisation$whatsappAccountArgs<ExtArgs>>): Prisma__WhatsAppAccountClient<$Result.GetResult<Prisma.$WhatsAppAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     auditLogs<T extends Organisation$auditLogsArgs<ExtArgs> = {}>(args?: Subset<T, Organisation$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     clients<T extends Organisation$clientsArgs<ExtArgs> = {}>(args?: Subset<T, Organisation$clientsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     documents<T extends Organisation$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Organisation$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -17549,6 +20254,25 @@ export namespace Prisma {
      */
     include?: NotificationConfigInclude<ExtArgs> | null
     where?: NotificationConfigWhereInput
+  }
+
+  /**
+   * Organisation.whatsappAccount
+   */
+  export type Organisation$whatsappAccountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsAppAccount
+     */
+    select?: WhatsAppAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsAppAccount
+     */
+    omit?: WhatsAppAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WhatsAppAccountInclude<ExtArgs> | null
+    where?: WhatsAppAccountWhereInput
   }
 
   /**
@@ -19216,6 +21940,7 @@ export namespace Prisma {
     remind3DaysBefore: boolean | null
     remind1DayBefore: boolean | null
     remindExpiredToday: boolean | null
+    documentGroupingMode: string | null
     enableWhatsAppAlerts: boolean | null
     primaryWhatsAppNumber: string | null
     enableEmailAlerts: boolean | null
@@ -19292,6 +22017,7 @@ export namespace Prisma {
     remind3DaysBefore: boolean | null
     remind1DayBefore: boolean | null
     remindExpiredToday: boolean | null
+    documentGroupingMode: string | null
     enableWhatsAppAlerts: boolean | null
     primaryWhatsAppNumber: string | null
     enableEmailAlerts: boolean | null
@@ -19369,6 +22095,7 @@ export namespace Prisma {
     remind3DaysBefore: number
     remind1DayBefore: number
     remindExpiredToday: number
+    documentGroupingMode: number
     enableWhatsAppAlerts: number
     primaryWhatsAppNumber: number
     secondaryWhatsAppNumbers: number
@@ -19480,6 +22207,7 @@ export namespace Prisma {
     remind3DaysBefore?: true
     remind1DayBefore?: true
     remindExpiredToday?: true
+    documentGroupingMode?: true
     enableWhatsAppAlerts?: true
     primaryWhatsAppNumber?: true
     enableEmailAlerts?: true
@@ -19556,6 +22284,7 @@ export namespace Prisma {
     remind3DaysBefore?: true
     remind1DayBefore?: true
     remindExpiredToday?: true
+    documentGroupingMode?: true
     enableWhatsAppAlerts?: true
     primaryWhatsAppNumber?: true
     enableEmailAlerts?: true
@@ -19633,6 +22362,7 @@ export namespace Prisma {
     remind3DaysBefore?: true
     remind1DayBefore?: true
     remindExpiredToday?: true
+    documentGroupingMode?: true
     enableWhatsAppAlerts?: true
     primaryWhatsAppNumber?: true
     secondaryWhatsAppNumbers?: true
@@ -19798,6 +22528,7 @@ export namespace Prisma {
     remind3DaysBefore: boolean
     remind1DayBefore: boolean
     remindExpiredToday: boolean
+    documentGroupingMode: string
     enableWhatsAppAlerts: boolean
     primaryWhatsAppNumber: string | null
     secondaryWhatsAppNumbers: JsonValue | null
@@ -19895,6 +22626,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: boolean
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: boolean
     secondaryWhatsAppNumbers?: boolean
@@ -19975,6 +22707,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: boolean
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: boolean
     secondaryWhatsAppNumbers?: boolean
@@ -20055,6 +22788,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: boolean
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: boolean
     secondaryWhatsAppNumbers?: boolean
@@ -20135,6 +22869,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: boolean
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: boolean
     secondaryWhatsAppNumbers?: boolean
@@ -20149,7 +22884,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "organisationId" | "displayName" | "tagline" | "websiteUrl" | "domainEditUnlocked" | "companyAddress" | "logo" | "supportEmail" | "supportPhone" | "defaultLanguage" | "timezone" | "dateFormat" | "timeFormat" | "defaultCurrency" | "weekStart" | "preAlert1Days" | "preAlert1Enabled" | "preAlert2Days" | "preAlert2Enabled" | "preAlert3Days" | "preAlert3Enabled" | "postAlert1Days" | "postAlert1Enabled" | "postAlert2Days" | "postAlert2Enabled" | "postAlert3Days" | "postAlert3Enabled" | "defaultExpiryReminderDays" | "documentTypes" | "defaultDocumentStatus" | "allowDocumentUploads" | "enableDocAutoNumbering" | "invoicePrefix" | "startingInvoiceNumber" | "defaultDueDays" | "invoiceCurrency" | "taxVatRate" | "enableVat" | "autoGenerateInvoiceNumber" | "defaultTaskPriority" | "defaultTaskDueDays" | "autoAssignTasks" | "enableTaskEmailNotifications" | "showOverdueTasksOnDashboard" | "themeMode" | "primaryColor" | "secondaryColor" | "primaryFont" | "secondaryFont" | "headingFont" | "customCss" | "notificationSound" | "soundVolume" | "deliveryMode" | "enableSystemPush" | "enableDashboardToast" | "enableSound" | "remind7DaysBefore" | "remind3DaysBefore" | "remind1DayBefore" | "remindExpiredToday" | "enableWhatsAppAlerts" | "primaryWhatsAppNumber" | "secondaryWhatsAppNumbers" | "enableEmailAlerts" | "notificationEmail" | "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd" | "autoDismissSeconds" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["setting"]>
+  export type SettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "organisationId" | "displayName" | "tagline" | "websiteUrl" | "domainEditUnlocked" | "companyAddress" | "logo" | "supportEmail" | "supportPhone" | "defaultLanguage" | "timezone" | "dateFormat" | "timeFormat" | "defaultCurrency" | "weekStart" | "preAlert1Days" | "preAlert1Enabled" | "preAlert2Days" | "preAlert2Enabled" | "preAlert3Days" | "preAlert3Enabled" | "postAlert1Days" | "postAlert1Enabled" | "postAlert2Days" | "postAlert2Enabled" | "postAlert3Days" | "postAlert3Enabled" | "defaultExpiryReminderDays" | "documentTypes" | "defaultDocumentStatus" | "allowDocumentUploads" | "enableDocAutoNumbering" | "invoicePrefix" | "startingInvoiceNumber" | "defaultDueDays" | "invoiceCurrency" | "taxVatRate" | "enableVat" | "autoGenerateInvoiceNumber" | "defaultTaskPriority" | "defaultTaskDueDays" | "autoAssignTasks" | "enableTaskEmailNotifications" | "showOverdueTasksOnDashboard" | "themeMode" | "primaryColor" | "secondaryColor" | "primaryFont" | "secondaryFont" | "headingFont" | "customCss" | "notificationSound" | "soundVolume" | "deliveryMode" | "enableSystemPush" | "enableDashboardToast" | "enableSound" | "remind7DaysBefore" | "remind3DaysBefore" | "remind1DayBefore" | "remindExpiredToday" | "documentGroupingMode" | "enableWhatsAppAlerts" | "primaryWhatsAppNumber" | "secondaryWhatsAppNumbers" | "enableEmailAlerts" | "notificationEmail" | "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd" | "autoDismissSeconds" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["setting"]>
   export type SettingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organisation?: boolean | Setting$organisationArgs<ExtArgs>
     updatedBy?: boolean | Setting$updatedByArgs<ExtArgs>
@@ -20233,6 +22968,7 @@ export namespace Prisma {
       remind3DaysBefore: boolean
       remind1DayBefore: boolean
       remindExpiredToday: boolean
+      documentGroupingMode: string
       enableWhatsAppAlerts: boolean
       primaryWhatsAppNumber: string | null
       secondaryWhatsAppNumbers: Prisma.JsonValue | null
@@ -20733,6 +23469,7 @@ export namespace Prisma {
     readonly remind3DaysBefore: FieldRef<"Setting", 'Boolean'>
     readonly remind1DayBefore: FieldRef<"Setting", 'Boolean'>
     readonly remindExpiredToday: FieldRef<"Setting", 'Boolean'>
+    readonly documentGroupingMode: FieldRef<"Setting", 'String'>
     readonly enableWhatsAppAlerts: FieldRef<"Setting", 'Boolean'>
     readonly primaryWhatsAppNumber: FieldRef<"Setting", 'String'>
     readonly secondaryWhatsAppNumbers: FieldRef<"Setting", 'Json'>
@@ -26600,6 +29337,7 @@ export namespace Prisma {
     email: 'email',
     phoneNumber: 'phoneNumber',
     whatsappNumber: 'whatsappNumber',
+    whatsappOptIn: 'whatsappOptIn',
     trnNumber: 'trnNumber',
     address: 'address',
     status: 'status',
@@ -26687,6 +29425,12 @@ export namespace Prisma {
     message: 'message',
     status: 'status',
     sentAt: 'sentAt',
+    deliveredAt: 'deliveredAt',
+    readAt: 'readAt',
+    wamid: 'wamid',
+    attemptCount: 'attemptCount',
+    lastAttemptAt: 'lastAttemptAt',
+    templateName: 'templateName',
     errorDetails: 'errorDetails',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -26709,6 +29453,47 @@ export namespace Prisma {
   };
 
   export type SystemNotificationScalarFieldEnum = (typeof SystemNotificationScalarFieldEnum)[keyof typeof SystemNotificationScalarFieldEnum]
+
+
+  export const WhatsAppAccountScalarFieldEnum: {
+    id: 'id',
+    organisationId: 'organisationId',
+    phoneNumberId: 'phoneNumberId',
+    wabaId: 'wabaId',
+    displayPhoneNumber: 'displayPhoneNumber',
+    verifiedName: 'verifiedName',
+    qualityRating: 'qualityRating',
+    encryptedAccessToken: 'encryptedAccessToken',
+    tokenLast4: 'tokenLast4',
+    isActive: 'isActive',
+    isCoexistenceActive: 'isCoexistenceActive',
+    healthStatus: 'healthStatus',
+    lastHealthCheck: 'lastHealthCheck',
+    errorMessage: 'errorMessage',
+    webhookVerifyToken: 'webhookVerifyToken',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WhatsAppAccountScalarFieldEnum = (typeof WhatsAppAccountScalarFieldEnum)[keyof typeof WhatsAppAccountScalarFieldEnum]
+
+
+  export const WhatsAppTemplateScalarFieldEnum: {
+    id: 'id',
+    whatsappAccountId: 'whatsappAccountId',
+    name: 'name',
+    category: 'category',
+    language: 'language',
+    status: 'status',
+    bodyContent: 'bodyContent',
+    headerContent: 'headerContent',
+    footerContent: 'footerContent',
+    metaTemplateId: 'metaTemplateId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WhatsAppTemplateScalarFieldEnum = (typeof WhatsAppTemplateScalarFieldEnum)[keyof typeof WhatsAppTemplateScalarFieldEnum]
 
 
   export const OrganisationScalarFieldEnum: {
@@ -26812,6 +29597,7 @@ export namespace Prisma {
     remind3DaysBefore: 'remind3DaysBefore',
     remind1DayBefore: 'remind1DayBefore',
     remindExpiredToday: 'remindExpiredToday',
+    documentGroupingMode: 'documentGroupingMode',
     enableWhatsAppAlerts: 'enableWhatsAppAlerts',
     primaryWhatsAppNumber: 'primaryWhatsAppNumber',
     secondaryWhatsAppNumbers: 'secondaryWhatsAppNumbers',
@@ -27757,6 +30543,7 @@ export namespace Prisma {
     email?: StringNullableFilter<"Client"> | string | null
     phoneNumber?: StringNullableFilter<"Client"> | string | null
     whatsappNumber?: StringNullableFilter<"Client"> | string | null
+    whatsappOptIn?: BoolFilter<"Client"> | boolean
     trnNumber?: StringNullableFilter<"Client"> | string | null
     address?: StringNullableFilter<"Client"> | string | null
     status?: StringFilter<"Client"> | string
@@ -27781,6 +30568,7 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     phoneNumber?: SortOrderInput | SortOrder
     whatsappNumber?: SortOrderInput | SortOrder
+    whatsappOptIn?: SortOrder
     trnNumber?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -27808,6 +30596,7 @@ export namespace Prisma {
     email?: StringNullableFilter<"Client"> | string | null
     phoneNumber?: StringNullableFilter<"Client"> | string | null
     whatsappNumber?: StringNullableFilter<"Client"> | string | null
+    whatsappOptIn?: BoolFilter<"Client"> | boolean
     trnNumber?: StringNullableFilter<"Client"> | string | null
     address?: StringNullableFilter<"Client"> | string | null
     status?: StringFilter<"Client"> | string
@@ -27832,6 +30621,7 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     phoneNumber?: SortOrderInput | SortOrder
     whatsappNumber?: SortOrderInput | SortOrder
+    whatsappOptIn?: SortOrder
     trnNumber?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -27856,6 +30646,7 @@ export namespace Prisma {
     email?: StringNullableWithAggregatesFilter<"Client"> | string | null
     phoneNumber?: StringNullableWithAggregatesFilter<"Client"> | string | null
     whatsappNumber?: StringNullableWithAggregatesFilter<"Client"> | string | null
+    whatsappOptIn?: BoolWithAggregatesFilter<"Client"> | boolean
     trnNumber?: StringNullableWithAggregatesFilter<"Client"> | string | null
     address?: StringNullableWithAggregatesFilter<"Client"> | string | null
     status?: StringWithAggregatesFilter<"Client"> | string
@@ -28206,6 +30997,12 @@ export namespace Prisma {
     message?: StringFilter<"DocumentNotification"> | string
     status?: EnumNotificationStatusFilter<"DocumentNotification"> | $Enums.NotificationStatus
     sentAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    deliveredAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    readAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    wamid?: StringNullableFilter<"DocumentNotification"> | string | null
+    attemptCount?: IntFilter<"DocumentNotification"> | number
+    lastAttemptAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    templateName?: StringNullableFilter<"DocumentNotification"> | string | null
     errorDetails?: StringNullableFilter<"DocumentNotification"> | string | null
     createdAt?: DateTimeFilter<"DocumentNotification"> | Date | string
     updatedAt?: DateTimeFilter<"DocumentNotification"> | Date | string
@@ -28226,6 +31023,12 @@ export namespace Prisma {
     message?: SortOrder
     status?: SortOrder
     sentAt?: SortOrderInput | SortOrder
+    deliveredAt?: SortOrderInput | SortOrder
+    readAt?: SortOrderInput | SortOrder
+    wamid?: SortOrderInput | SortOrder
+    attemptCount?: SortOrder
+    lastAttemptAt?: SortOrderInput | SortOrder
+    templateName?: SortOrderInput | SortOrder
     errorDetails?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -28249,6 +31052,12 @@ export namespace Prisma {
     message?: StringFilter<"DocumentNotification"> | string
     status?: EnumNotificationStatusFilter<"DocumentNotification"> | $Enums.NotificationStatus
     sentAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    deliveredAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    readAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    wamid?: StringNullableFilter<"DocumentNotification"> | string | null
+    attemptCount?: IntFilter<"DocumentNotification"> | number
+    lastAttemptAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    templateName?: StringNullableFilter<"DocumentNotification"> | string | null
     errorDetails?: StringNullableFilter<"DocumentNotification"> | string | null
     createdAt?: DateTimeFilter<"DocumentNotification"> | Date | string
     updatedAt?: DateTimeFilter<"DocumentNotification"> | Date | string
@@ -28269,6 +31078,12 @@ export namespace Prisma {
     message?: SortOrder
     status?: SortOrder
     sentAt?: SortOrderInput | SortOrder
+    deliveredAt?: SortOrderInput | SortOrder
+    readAt?: SortOrderInput | SortOrder
+    wamid?: SortOrderInput | SortOrder
+    attemptCount?: SortOrder
+    lastAttemptAt?: SortOrderInput | SortOrder
+    templateName?: SortOrderInput | SortOrder
     errorDetails?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -28295,6 +31110,12 @@ export namespace Prisma {
     message?: StringWithAggregatesFilter<"DocumentNotification"> | string
     status?: EnumNotificationStatusWithAggregatesFilter<"DocumentNotification"> | $Enums.NotificationStatus
     sentAt?: DateTimeNullableWithAggregatesFilter<"DocumentNotification"> | Date | string | null
+    deliveredAt?: DateTimeNullableWithAggregatesFilter<"DocumentNotification"> | Date | string | null
+    readAt?: DateTimeNullableWithAggregatesFilter<"DocumentNotification"> | Date | string | null
+    wamid?: StringNullableWithAggregatesFilter<"DocumentNotification"> | string | null
+    attemptCount?: IntWithAggregatesFilter<"DocumentNotification"> | number
+    lastAttemptAt?: DateTimeNullableWithAggregatesFilter<"DocumentNotification"> | Date | string | null
+    templateName?: StringNullableWithAggregatesFilter<"DocumentNotification"> | string | null
     errorDetails?: StringNullableWithAggregatesFilter<"DocumentNotification"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"DocumentNotification"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"DocumentNotification"> | Date | string
@@ -28377,6 +31198,215 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"SystemNotification"> | Date | string
   }
 
+  export type WhatsAppAccountWhereInput = {
+    AND?: WhatsAppAccountWhereInput | WhatsAppAccountWhereInput[]
+    OR?: WhatsAppAccountWhereInput[]
+    NOT?: WhatsAppAccountWhereInput | WhatsAppAccountWhereInput[]
+    id?: StringFilter<"WhatsAppAccount"> | string
+    organisationId?: StringFilter<"WhatsAppAccount"> | string
+    phoneNumberId?: StringFilter<"WhatsAppAccount"> | string
+    wabaId?: StringFilter<"WhatsAppAccount"> | string
+    displayPhoneNumber?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    verifiedName?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    qualityRating?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    encryptedAccessToken?: StringFilter<"WhatsAppAccount"> | string
+    tokenLast4?: StringFilter<"WhatsAppAccount"> | string
+    isActive?: BoolFilter<"WhatsAppAccount"> | boolean
+    isCoexistenceActive?: BoolFilter<"WhatsAppAccount"> | boolean
+    healthStatus?: StringFilter<"WhatsAppAccount"> | string
+    lastHealthCheck?: DateTimeNullableFilter<"WhatsAppAccount"> | Date | string | null
+    errorMessage?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    webhookVerifyToken?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    createdAt?: DateTimeFilter<"WhatsAppAccount"> | Date | string
+    updatedAt?: DateTimeFilter<"WhatsAppAccount"> | Date | string
+    organisation?: XOR<OrganisationScalarRelationFilter, OrganisationWhereInput>
+    templates?: WhatsAppTemplateListRelationFilter
+  }
+
+  export type WhatsAppAccountOrderByWithRelationInput = {
+    id?: SortOrder
+    organisationId?: SortOrder
+    phoneNumberId?: SortOrder
+    wabaId?: SortOrder
+    displayPhoneNumber?: SortOrderInput | SortOrder
+    verifiedName?: SortOrderInput | SortOrder
+    qualityRating?: SortOrderInput | SortOrder
+    encryptedAccessToken?: SortOrder
+    tokenLast4?: SortOrder
+    isActive?: SortOrder
+    isCoexistenceActive?: SortOrder
+    healthStatus?: SortOrder
+    lastHealthCheck?: SortOrderInput | SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    webhookVerifyToken?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    organisation?: OrganisationOrderByWithRelationInput
+    templates?: WhatsAppTemplateOrderByRelationAggregateInput
+  }
+
+  export type WhatsAppAccountWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    organisationId?: string
+    AND?: WhatsAppAccountWhereInput | WhatsAppAccountWhereInput[]
+    OR?: WhatsAppAccountWhereInput[]
+    NOT?: WhatsAppAccountWhereInput | WhatsAppAccountWhereInput[]
+    phoneNumberId?: StringFilter<"WhatsAppAccount"> | string
+    wabaId?: StringFilter<"WhatsAppAccount"> | string
+    displayPhoneNumber?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    verifiedName?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    qualityRating?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    encryptedAccessToken?: StringFilter<"WhatsAppAccount"> | string
+    tokenLast4?: StringFilter<"WhatsAppAccount"> | string
+    isActive?: BoolFilter<"WhatsAppAccount"> | boolean
+    isCoexistenceActive?: BoolFilter<"WhatsAppAccount"> | boolean
+    healthStatus?: StringFilter<"WhatsAppAccount"> | string
+    lastHealthCheck?: DateTimeNullableFilter<"WhatsAppAccount"> | Date | string | null
+    errorMessage?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    webhookVerifyToken?: StringNullableFilter<"WhatsAppAccount"> | string | null
+    createdAt?: DateTimeFilter<"WhatsAppAccount"> | Date | string
+    updatedAt?: DateTimeFilter<"WhatsAppAccount"> | Date | string
+    organisation?: XOR<OrganisationScalarRelationFilter, OrganisationWhereInput>
+    templates?: WhatsAppTemplateListRelationFilter
+  }, "id" | "organisationId">
+
+  export type WhatsAppAccountOrderByWithAggregationInput = {
+    id?: SortOrder
+    organisationId?: SortOrder
+    phoneNumberId?: SortOrder
+    wabaId?: SortOrder
+    displayPhoneNumber?: SortOrderInput | SortOrder
+    verifiedName?: SortOrderInput | SortOrder
+    qualityRating?: SortOrderInput | SortOrder
+    encryptedAccessToken?: SortOrder
+    tokenLast4?: SortOrder
+    isActive?: SortOrder
+    isCoexistenceActive?: SortOrder
+    healthStatus?: SortOrder
+    lastHealthCheck?: SortOrderInput | SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    webhookVerifyToken?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WhatsAppAccountCountOrderByAggregateInput
+    _max?: WhatsAppAccountMaxOrderByAggregateInput
+    _min?: WhatsAppAccountMinOrderByAggregateInput
+  }
+
+  export type WhatsAppAccountScalarWhereWithAggregatesInput = {
+    AND?: WhatsAppAccountScalarWhereWithAggregatesInput | WhatsAppAccountScalarWhereWithAggregatesInput[]
+    OR?: WhatsAppAccountScalarWhereWithAggregatesInput[]
+    NOT?: WhatsAppAccountScalarWhereWithAggregatesInput | WhatsAppAccountScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WhatsAppAccount"> | string
+    organisationId?: StringWithAggregatesFilter<"WhatsAppAccount"> | string
+    phoneNumberId?: StringWithAggregatesFilter<"WhatsAppAccount"> | string
+    wabaId?: StringWithAggregatesFilter<"WhatsAppAccount"> | string
+    displayPhoneNumber?: StringNullableWithAggregatesFilter<"WhatsAppAccount"> | string | null
+    verifiedName?: StringNullableWithAggregatesFilter<"WhatsAppAccount"> | string | null
+    qualityRating?: StringNullableWithAggregatesFilter<"WhatsAppAccount"> | string | null
+    encryptedAccessToken?: StringWithAggregatesFilter<"WhatsAppAccount"> | string
+    tokenLast4?: StringWithAggregatesFilter<"WhatsAppAccount"> | string
+    isActive?: BoolWithAggregatesFilter<"WhatsAppAccount"> | boolean
+    isCoexistenceActive?: BoolWithAggregatesFilter<"WhatsAppAccount"> | boolean
+    healthStatus?: StringWithAggregatesFilter<"WhatsAppAccount"> | string
+    lastHealthCheck?: DateTimeNullableWithAggregatesFilter<"WhatsAppAccount"> | Date | string | null
+    errorMessage?: StringNullableWithAggregatesFilter<"WhatsAppAccount"> | string | null
+    webhookVerifyToken?: StringNullableWithAggregatesFilter<"WhatsAppAccount"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"WhatsAppAccount"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WhatsAppAccount"> | Date | string
+  }
+
+  export type WhatsAppTemplateWhereInput = {
+    AND?: WhatsAppTemplateWhereInput | WhatsAppTemplateWhereInput[]
+    OR?: WhatsAppTemplateWhereInput[]
+    NOT?: WhatsAppTemplateWhereInput | WhatsAppTemplateWhereInput[]
+    id?: StringFilter<"WhatsAppTemplate"> | string
+    whatsappAccountId?: StringFilter<"WhatsAppTemplate"> | string
+    name?: StringFilter<"WhatsAppTemplate"> | string
+    category?: StringFilter<"WhatsAppTemplate"> | string
+    language?: StringFilter<"WhatsAppTemplate"> | string
+    status?: StringFilter<"WhatsAppTemplate"> | string
+    bodyContent?: StringFilter<"WhatsAppTemplate"> | string
+    headerContent?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    footerContent?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    metaTemplateId?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    createdAt?: DateTimeFilter<"WhatsAppTemplate"> | Date | string
+    updatedAt?: DateTimeFilter<"WhatsAppTemplate"> | Date | string
+    whatsappAccount?: XOR<WhatsAppAccountScalarRelationFilter, WhatsAppAccountWhereInput>
+  }
+
+  export type WhatsAppTemplateOrderByWithRelationInput = {
+    id?: SortOrder
+    whatsappAccountId?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    status?: SortOrder
+    bodyContent?: SortOrder
+    headerContent?: SortOrderInput | SortOrder
+    footerContent?: SortOrderInput | SortOrder
+    metaTemplateId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    whatsappAccount?: WhatsAppAccountOrderByWithRelationInput
+  }
+
+  export type WhatsAppTemplateWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    whatsappAccountId_name_language?: WhatsAppTemplateWhatsappAccountIdNameLanguageCompoundUniqueInput
+    AND?: WhatsAppTemplateWhereInput | WhatsAppTemplateWhereInput[]
+    OR?: WhatsAppTemplateWhereInput[]
+    NOT?: WhatsAppTemplateWhereInput | WhatsAppTemplateWhereInput[]
+    whatsappAccountId?: StringFilter<"WhatsAppTemplate"> | string
+    name?: StringFilter<"WhatsAppTemplate"> | string
+    category?: StringFilter<"WhatsAppTemplate"> | string
+    language?: StringFilter<"WhatsAppTemplate"> | string
+    status?: StringFilter<"WhatsAppTemplate"> | string
+    bodyContent?: StringFilter<"WhatsAppTemplate"> | string
+    headerContent?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    footerContent?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    metaTemplateId?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    createdAt?: DateTimeFilter<"WhatsAppTemplate"> | Date | string
+    updatedAt?: DateTimeFilter<"WhatsAppTemplate"> | Date | string
+    whatsappAccount?: XOR<WhatsAppAccountScalarRelationFilter, WhatsAppAccountWhereInput>
+  }, "id" | "whatsappAccountId_name_language">
+
+  export type WhatsAppTemplateOrderByWithAggregationInput = {
+    id?: SortOrder
+    whatsappAccountId?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    status?: SortOrder
+    bodyContent?: SortOrder
+    headerContent?: SortOrderInput | SortOrder
+    footerContent?: SortOrderInput | SortOrder
+    metaTemplateId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WhatsAppTemplateCountOrderByAggregateInput
+    _max?: WhatsAppTemplateMaxOrderByAggregateInput
+    _min?: WhatsAppTemplateMinOrderByAggregateInput
+  }
+
+  export type WhatsAppTemplateScalarWhereWithAggregatesInput = {
+    AND?: WhatsAppTemplateScalarWhereWithAggregatesInput | WhatsAppTemplateScalarWhereWithAggregatesInput[]
+    OR?: WhatsAppTemplateScalarWhereWithAggregatesInput[]
+    NOT?: WhatsAppTemplateScalarWhereWithAggregatesInput | WhatsAppTemplateScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WhatsAppTemplate"> | string
+    whatsappAccountId?: StringWithAggregatesFilter<"WhatsAppTemplate"> | string
+    name?: StringWithAggregatesFilter<"WhatsAppTemplate"> | string
+    category?: StringWithAggregatesFilter<"WhatsAppTemplate"> | string
+    language?: StringWithAggregatesFilter<"WhatsAppTemplate"> | string
+    status?: StringWithAggregatesFilter<"WhatsAppTemplate"> | string
+    bodyContent?: StringWithAggregatesFilter<"WhatsAppTemplate"> | string
+    headerContent?: StringNullableWithAggregatesFilter<"WhatsAppTemplate"> | string | null
+    footerContent?: StringNullableWithAggregatesFilter<"WhatsAppTemplate"> | string | null
+    metaTemplateId?: StringNullableWithAggregatesFilter<"WhatsAppTemplate"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"WhatsAppTemplate"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WhatsAppTemplate"> | Date | string
+  }
+
   export type OrganisationWhereInput = {
     AND?: OrganisationWhereInput | OrganisationWhereInput[]
     OR?: OrganisationWhereInput[]
@@ -28394,6 +31424,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Organisation"> | Date | string
     users?: UserListRelationFilter
     notificationConfig?: XOR<NotificationConfigNullableScalarRelationFilter, NotificationConfigWhereInput> | null
+    whatsappAccount?: XOR<WhatsAppAccountNullableScalarRelationFilter, WhatsAppAccountWhereInput> | null
     auditLogs?: AuditLogListRelationFilter
     clients?: ClientListRelationFilter
     documents?: DocumentListRelationFilter
@@ -28422,6 +31453,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     users?: UserOrderByRelationAggregateInput
     notificationConfig?: NotificationConfigOrderByWithRelationInput
+    whatsappAccount?: WhatsAppAccountOrderByWithRelationInput
     auditLogs?: AuditLogOrderByRelationAggregateInput
     clients?: ClientOrderByRelationAggregateInput
     documents?: DocumentOrderByRelationAggregateInput
@@ -28453,6 +31485,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Organisation"> | Date | string
     users?: UserListRelationFilter
     notificationConfig?: XOR<NotificationConfigNullableScalarRelationFilter, NotificationConfigWhereInput> | null
+    whatsappAccount?: XOR<WhatsAppAccountNullableScalarRelationFilter, WhatsAppAccountWhereInput> | null
     auditLogs?: AuditLogListRelationFilter
     clients?: ClientListRelationFilter
     documents?: DocumentListRelationFilter
@@ -28676,6 +31709,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFilter<"Setting"> | boolean
     remind1DayBefore?: BoolFilter<"Setting"> | boolean
     remindExpiredToday?: BoolFilter<"Setting"> | boolean
+    documentGroupingMode?: StringFilter<"Setting"> | string
     enableWhatsAppAlerts?: BoolFilter<"Setting"> | boolean
     primaryWhatsAppNumber?: StringNullableFilter<"Setting"> | string | null
     secondaryWhatsAppNumbers?: JsonNullableFilter<"Setting">
@@ -28756,6 +31790,7 @@ export namespace Prisma {
     remind3DaysBefore?: SortOrder
     remind1DayBefore?: SortOrder
     remindExpiredToday?: SortOrder
+    documentGroupingMode?: SortOrder
     enableWhatsAppAlerts?: SortOrder
     primaryWhatsAppNumber?: SortOrderInput | SortOrder
     secondaryWhatsAppNumbers?: SortOrderInput | SortOrder
@@ -28839,6 +31874,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFilter<"Setting"> | boolean
     remind1DayBefore?: BoolFilter<"Setting"> | boolean
     remindExpiredToday?: BoolFilter<"Setting"> | boolean
+    documentGroupingMode?: StringFilter<"Setting"> | string
     enableWhatsAppAlerts?: BoolFilter<"Setting"> | boolean
     primaryWhatsAppNumber?: StringNullableFilter<"Setting"> | string | null
     secondaryWhatsAppNumbers?: JsonNullableFilter<"Setting">
@@ -28919,6 +31955,7 @@ export namespace Prisma {
     remind3DaysBefore?: SortOrder
     remind1DayBefore?: SortOrder
     remindExpiredToday?: SortOrder
+    documentGroupingMode?: SortOrder
     enableWhatsAppAlerts?: SortOrder
     primaryWhatsAppNumber?: SortOrderInput | SortOrder
     secondaryWhatsAppNumbers?: SortOrderInput | SortOrder
@@ -29005,6 +32042,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolWithAggregatesFilter<"Setting"> | boolean
     remind1DayBefore?: BoolWithAggregatesFilter<"Setting"> | boolean
     remindExpiredToday?: BoolWithAggregatesFilter<"Setting"> | boolean
+    documentGroupingMode?: StringWithAggregatesFilter<"Setting"> | string
     enableWhatsAppAlerts?: BoolWithAggregatesFilter<"Setting"> | boolean
     primaryWhatsAppNumber?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     secondaryWhatsAppNumbers?: JsonNullableWithAggregatesFilter<"Setting">
@@ -29972,6 +33010,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -29995,6 +33034,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -30016,6 +33056,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -30039,6 +33080,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -30061,6 +33103,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -30078,6 +33121,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -30095,6 +33139,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -30496,6 +33541,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -30516,6 +33567,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -30532,6 +33589,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30552,6 +33615,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30570,6 +33639,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -30586,6 +33661,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30604,6 +33685,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30700,6 +33787,253 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WhatsAppAccountCreateInput = {
+    id?: string
+    phoneNumberId: string
+    wabaId: string
+    displayPhoneNumber?: string | null
+    verifiedName?: string | null
+    qualityRating?: string | null
+    encryptedAccessToken: string
+    tokenLast4: string
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: string
+    lastHealthCheck?: Date | string | null
+    errorMessage?: string | null
+    webhookVerifyToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organisation: OrganisationCreateNestedOneWithoutWhatsappAccountInput
+    templates?: WhatsAppTemplateCreateNestedManyWithoutWhatsappAccountInput
+  }
+
+  export type WhatsAppAccountUncheckedCreateInput = {
+    id?: string
+    organisationId: string
+    phoneNumberId: string
+    wabaId: string
+    displayPhoneNumber?: string | null
+    verifiedName?: string | null
+    qualityRating?: string | null
+    encryptedAccessToken: string
+    tokenLast4: string
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: string
+    lastHealthCheck?: Date | string | null
+    errorMessage?: string | null
+    webhookVerifyToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    templates?: WhatsAppTemplateUncheckedCreateNestedManyWithoutWhatsappAccountInput
+  }
+
+  export type WhatsAppAccountUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phoneNumberId?: StringFieldUpdateOperationsInput | string
+    wabaId?: StringFieldUpdateOperationsInput | string
+    displayPhoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedName?: NullableStringFieldUpdateOperationsInput | string | null
+    qualityRating?: NullableStringFieldUpdateOperationsInput | string | null
+    encryptedAccessToken?: StringFieldUpdateOperationsInput | string
+    tokenLast4?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isCoexistenceActive?: BoolFieldUpdateOperationsInput | boolean
+    healthStatus?: StringFieldUpdateOperationsInput | string
+    lastHealthCheck?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookVerifyToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organisation?: OrganisationUpdateOneRequiredWithoutWhatsappAccountNestedInput
+    templates?: WhatsAppTemplateUpdateManyWithoutWhatsappAccountNestedInput
+  }
+
+  export type WhatsAppAccountUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organisationId?: StringFieldUpdateOperationsInput | string
+    phoneNumberId?: StringFieldUpdateOperationsInput | string
+    wabaId?: StringFieldUpdateOperationsInput | string
+    displayPhoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedName?: NullableStringFieldUpdateOperationsInput | string | null
+    qualityRating?: NullableStringFieldUpdateOperationsInput | string | null
+    encryptedAccessToken?: StringFieldUpdateOperationsInput | string
+    tokenLast4?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isCoexistenceActive?: BoolFieldUpdateOperationsInput | boolean
+    healthStatus?: StringFieldUpdateOperationsInput | string
+    lastHealthCheck?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookVerifyToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templates?: WhatsAppTemplateUncheckedUpdateManyWithoutWhatsappAccountNestedInput
+  }
+
+  export type WhatsAppAccountCreateManyInput = {
+    id?: string
+    organisationId: string
+    phoneNumberId: string
+    wabaId: string
+    displayPhoneNumber?: string | null
+    verifiedName?: string | null
+    qualityRating?: string | null
+    encryptedAccessToken: string
+    tokenLast4: string
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: string
+    lastHealthCheck?: Date | string | null
+    errorMessage?: string | null
+    webhookVerifyToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsAppAccountUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phoneNumberId?: StringFieldUpdateOperationsInput | string
+    wabaId?: StringFieldUpdateOperationsInput | string
+    displayPhoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedName?: NullableStringFieldUpdateOperationsInput | string | null
+    qualityRating?: NullableStringFieldUpdateOperationsInput | string | null
+    encryptedAccessToken?: StringFieldUpdateOperationsInput | string
+    tokenLast4?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isCoexistenceActive?: BoolFieldUpdateOperationsInput | boolean
+    healthStatus?: StringFieldUpdateOperationsInput | string
+    lastHealthCheck?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookVerifyToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsAppAccountUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organisationId?: StringFieldUpdateOperationsInput | string
+    phoneNumberId?: StringFieldUpdateOperationsInput | string
+    wabaId?: StringFieldUpdateOperationsInput | string
+    displayPhoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedName?: NullableStringFieldUpdateOperationsInput | string | null
+    qualityRating?: NullableStringFieldUpdateOperationsInput | string | null
+    encryptedAccessToken?: StringFieldUpdateOperationsInput | string
+    tokenLast4?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isCoexistenceActive?: BoolFieldUpdateOperationsInput | boolean
+    healthStatus?: StringFieldUpdateOperationsInput | string
+    lastHealthCheck?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookVerifyToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsAppTemplateCreateInput = {
+    id?: string
+    name: string
+    category?: string
+    language?: string
+    status?: string
+    bodyContent: string
+    headerContent?: string | null
+    footerContent?: string | null
+    metaTemplateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    whatsappAccount: WhatsAppAccountCreateNestedOneWithoutTemplatesInput
+  }
+
+  export type WhatsAppTemplateUncheckedCreateInput = {
+    id?: string
+    whatsappAccountId: string
+    name: string
+    category?: string
+    language?: string
+    status?: string
+    bodyContent: string
+    headerContent?: string | null
+    footerContent?: string | null
+    metaTemplateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsAppTemplateUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    bodyContent?: StringFieldUpdateOperationsInput | string
+    headerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    footerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    metaTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    whatsappAccount?: WhatsAppAccountUpdateOneRequiredWithoutTemplatesNestedInput
+  }
+
+  export type WhatsAppTemplateUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    whatsappAccountId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    bodyContent?: StringFieldUpdateOperationsInput | string
+    headerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    footerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    metaTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsAppTemplateCreateManyInput = {
+    id?: string
+    whatsappAccountId: string
+    name: string
+    category?: string
+    language?: string
+    status?: string
+    bodyContent: string
+    headerContent?: string | null
+    footerContent?: string | null
+    metaTemplateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsAppTemplateUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    bodyContent?: StringFieldUpdateOperationsInput | string
+    headerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    footerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    metaTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsAppTemplateUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    whatsappAccountId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    bodyContent?: StringFieldUpdateOperationsInput | string
+    headerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    footerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    metaTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type OrganisationCreateInput = {
     id?: string
     companyName: string
@@ -30714,6 +34048,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -30742,6 +34077,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -30770,6 +34106,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -30798,6 +34135,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -31033,6 +34371,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: string
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -31112,6 +34451,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: string
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -31189,6 +34529,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -31268,6 +34609,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -31346,6 +34688,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: string
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -31423,6 +34766,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -31500,6 +34844,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -32615,6 +35960,7 @@ export namespace Prisma {
     email?: SortOrder
     phoneNumber?: SortOrder
     whatsappNumber?: SortOrder
+    whatsappOptIn?: SortOrder
     trnNumber?: SortOrder
     address?: SortOrder
     status?: SortOrder
@@ -32633,6 +35979,7 @@ export namespace Prisma {
     email?: SortOrder
     phoneNumber?: SortOrder
     whatsappNumber?: SortOrder
+    whatsappOptIn?: SortOrder
     trnNumber?: SortOrder
     address?: SortOrder
     status?: SortOrder
@@ -32651,6 +35998,7 @@ export namespace Prisma {
     email?: SortOrder
     phoneNumber?: SortOrder
     whatsappNumber?: SortOrder
+    whatsappOptIn?: SortOrder
     trnNumber?: SortOrder
     address?: SortOrder
     status?: SortOrder
@@ -32976,6 +36324,12 @@ export namespace Prisma {
     message?: SortOrder
     status?: SortOrder
     sentAt?: SortOrder
+    deliveredAt?: SortOrder
+    readAt?: SortOrder
+    wamid?: SortOrder
+    attemptCount?: SortOrder
+    lastAttemptAt?: SortOrder
+    templateName?: SortOrder
     errorDetails?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -32983,6 +36337,7 @@ export namespace Prisma {
 
   export type DocumentNotificationAvgOrderByAggregateInput = {
     daysBeforeExpiry?: SortOrder
+    attemptCount?: SortOrder
   }
 
   export type DocumentNotificationMaxOrderByAggregateInput = {
@@ -32998,6 +36353,12 @@ export namespace Prisma {
     message?: SortOrder
     status?: SortOrder
     sentAt?: SortOrder
+    deliveredAt?: SortOrder
+    readAt?: SortOrder
+    wamid?: SortOrder
+    attemptCount?: SortOrder
+    lastAttemptAt?: SortOrder
+    templateName?: SortOrder
     errorDetails?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -33016,6 +36377,12 @@ export namespace Prisma {
     message?: SortOrder
     status?: SortOrder
     sentAt?: SortOrder
+    deliveredAt?: SortOrder
+    readAt?: SortOrder
+    wamid?: SortOrder
+    attemptCount?: SortOrder
+    lastAttemptAt?: SortOrder
+    templateName?: SortOrder
     errorDetails?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -33023,6 +36390,7 @@ export namespace Prisma {
 
   export type DocumentNotificationSumOrderByAggregateInput = {
     daysBeforeExpiry?: SortOrder
+    attemptCount?: SortOrder
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -33126,6 +36494,132 @@ export namespace Prisma {
     _min?: NestedEnumRoleNullableFilter<$PrismaModel>
     _max?: NestedEnumRoleNullableFilter<$PrismaModel>
   }
+
+  export type WhatsAppTemplateListRelationFilter = {
+    every?: WhatsAppTemplateWhereInput
+    some?: WhatsAppTemplateWhereInput
+    none?: WhatsAppTemplateWhereInput
+  }
+
+  export type WhatsAppTemplateOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WhatsAppAccountCountOrderByAggregateInput = {
+    id?: SortOrder
+    organisationId?: SortOrder
+    phoneNumberId?: SortOrder
+    wabaId?: SortOrder
+    displayPhoneNumber?: SortOrder
+    verifiedName?: SortOrder
+    qualityRating?: SortOrder
+    encryptedAccessToken?: SortOrder
+    tokenLast4?: SortOrder
+    isActive?: SortOrder
+    isCoexistenceActive?: SortOrder
+    healthStatus?: SortOrder
+    lastHealthCheck?: SortOrder
+    errorMessage?: SortOrder
+    webhookVerifyToken?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsAppAccountMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organisationId?: SortOrder
+    phoneNumberId?: SortOrder
+    wabaId?: SortOrder
+    displayPhoneNumber?: SortOrder
+    verifiedName?: SortOrder
+    qualityRating?: SortOrder
+    encryptedAccessToken?: SortOrder
+    tokenLast4?: SortOrder
+    isActive?: SortOrder
+    isCoexistenceActive?: SortOrder
+    healthStatus?: SortOrder
+    lastHealthCheck?: SortOrder
+    errorMessage?: SortOrder
+    webhookVerifyToken?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsAppAccountMinOrderByAggregateInput = {
+    id?: SortOrder
+    organisationId?: SortOrder
+    phoneNumberId?: SortOrder
+    wabaId?: SortOrder
+    displayPhoneNumber?: SortOrder
+    verifiedName?: SortOrder
+    qualityRating?: SortOrder
+    encryptedAccessToken?: SortOrder
+    tokenLast4?: SortOrder
+    isActive?: SortOrder
+    isCoexistenceActive?: SortOrder
+    healthStatus?: SortOrder
+    lastHealthCheck?: SortOrder
+    errorMessage?: SortOrder
+    webhookVerifyToken?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsAppAccountScalarRelationFilter = {
+    is?: WhatsAppAccountWhereInput
+    isNot?: WhatsAppAccountWhereInput
+  }
+
+  export type WhatsAppTemplateWhatsappAccountIdNameLanguageCompoundUniqueInput = {
+    whatsappAccountId: string
+    name: string
+    language: string
+  }
+
+  export type WhatsAppTemplateCountOrderByAggregateInput = {
+    id?: SortOrder
+    whatsappAccountId?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    status?: SortOrder
+    bodyContent?: SortOrder
+    headerContent?: SortOrder
+    footerContent?: SortOrder
+    metaTemplateId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsAppTemplateMaxOrderByAggregateInput = {
+    id?: SortOrder
+    whatsappAccountId?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    status?: SortOrder
+    bodyContent?: SortOrder
+    headerContent?: SortOrder
+    footerContent?: SortOrder
+    metaTemplateId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsAppTemplateMinOrderByAggregateInput = {
+    id?: SortOrder
+    whatsappAccountId?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    status?: SortOrder
+    bodyContent?: SortOrder
+    headerContent?: SortOrder
+    footerContent?: SortOrder
+    metaTemplateId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -33166,6 +36660,11 @@ export namespace Prisma {
   export type NotificationConfigNullableScalarRelationFilter = {
     is?: NotificationConfigWhereInput | null
     isNot?: NotificationConfigWhereInput | null
+  }
+
+  export type WhatsAppAccountNullableScalarRelationFilter = {
+    is?: WhatsAppAccountWhereInput | null
+    isNot?: WhatsAppAccountWhereInput | null
   }
 
   export type AuditLogListRelationFilter = {
@@ -33467,6 +36966,7 @@ export namespace Prisma {
     remind3DaysBefore?: SortOrder
     remind1DayBefore?: SortOrder
     remindExpiredToday?: SortOrder
+    documentGroupingMode?: SortOrder
     enableWhatsAppAlerts?: SortOrder
     primaryWhatsAppNumber?: SortOrder
     secondaryWhatsAppNumbers?: SortOrder
@@ -33560,6 +37060,7 @@ export namespace Prisma {
     remind3DaysBefore?: SortOrder
     remind1DayBefore?: SortOrder
     remindExpiredToday?: SortOrder
+    documentGroupingMode?: SortOrder
     enableWhatsAppAlerts?: SortOrder
     primaryWhatsAppNumber?: SortOrder
     enableEmailAlerts?: SortOrder
@@ -33636,6 +37137,7 @@ export namespace Prisma {
     remind3DaysBefore?: SortOrder
     remind1DayBefore?: SortOrder
     remindExpiredToday?: SortOrder
+    documentGroupingMode?: SortOrder
     enableWhatsAppAlerts?: SortOrder
     primaryWhatsAppNumber?: SortOrder
     enableEmailAlerts?: SortOrder
@@ -34794,6 +38296,76 @@ export namespace Prisma {
     set?: $Enums.Role | null
   }
 
+  export type OrganisationCreateNestedOneWithoutWhatsappAccountInput = {
+    create?: XOR<OrganisationCreateWithoutWhatsappAccountInput, OrganisationUncheckedCreateWithoutWhatsappAccountInput>
+    connectOrCreate?: OrganisationCreateOrConnectWithoutWhatsappAccountInput
+    connect?: OrganisationWhereUniqueInput
+  }
+
+  export type WhatsAppTemplateCreateNestedManyWithoutWhatsappAccountInput = {
+    create?: XOR<WhatsAppTemplateCreateWithoutWhatsappAccountInput, WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput> | WhatsAppTemplateCreateWithoutWhatsappAccountInput[] | WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput[]
+    connectOrCreate?: WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput | WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput[]
+    createMany?: WhatsAppTemplateCreateManyWhatsappAccountInputEnvelope
+    connect?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+  }
+
+  export type WhatsAppTemplateUncheckedCreateNestedManyWithoutWhatsappAccountInput = {
+    create?: XOR<WhatsAppTemplateCreateWithoutWhatsappAccountInput, WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput> | WhatsAppTemplateCreateWithoutWhatsappAccountInput[] | WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput[]
+    connectOrCreate?: WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput | WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput[]
+    createMany?: WhatsAppTemplateCreateManyWhatsappAccountInputEnvelope
+    connect?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+  }
+
+  export type OrganisationUpdateOneRequiredWithoutWhatsappAccountNestedInput = {
+    create?: XOR<OrganisationCreateWithoutWhatsappAccountInput, OrganisationUncheckedCreateWithoutWhatsappAccountInput>
+    connectOrCreate?: OrganisationCreateOrConnectWithoutWhatsappAccountInput
+    upsert?: OrganisationUpsertWithoutWhatsappAccountInput
+    connect?: OrganisationWhereUniqueInput
+    update?: XOR<XOR<OrganisationUpdateToOneWithWhereWithoutWhatsappAccountInput, OrganisationUpdateWithoutWhatsappAccountInput>, OrganisationUncheckedUpdateWithoutWhatsappAccountInput>
+  }
+
+  export type WhatsAppTemplateUpdateManyWithoutWhatsappAccountNestedInput = {
+    create?: XOR<WhatsAppTemplateCreateWithoutWhatsappAccountInput, WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput> | WhatsAppTemplateCreateWithoutWhatsappAccountInput[] | WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput[]
+    connectOrCreate?: WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput | WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput[]
+    upsert?: WhatsAppTemplateUpsertWithWhereUniqueWithoutWhatsappAccountInput | WhatsAppTemplateUpsertWithWhereUniqueWithoutWhatsappAccountInput[]
+    createMany?: WhatsAppTemplateCreateManyWhatsappAccountInputEnvelope
+    set?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+    disconnect?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+    delete?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+    connect?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+    update?: WhatsAppTemplateUpdateWithWhereUniqueWithoutWhatsappAccountInput | WhatsAppTemplateUpdateWithWhereUniqueWithoutWhatsappAccountInput[]
+    updateMany?: WhatsAppTemplateUpdateManyWithWhereWithoutWhatsappAccountInput | WhatsAppTemplateUpdateManyWithWhereWithoutWhatsappAccountInput[]
+    deleteMany?: WhatsAppTemplateScalarWhereInput | WhatsAppTemplateScalarWhereInput[]
+  }
+
+  export type WhatsAppTemplateUncheckedUpdateManyWithoutWhatsappAccountNestedInput = {
+    create?: XOR<WhatsAppTemplateCreateWithoutWhatsappAccountInput, WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput> | WhatsAppTemplateCreateWithoutWhatsappAccountInput[] | WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput[]
+    connectOrCreate?: WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput | WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput[]
+    upsert?: WhatsAppTemplateUpsertWithWhereUniqueWithoutWhatsappAccountInput | WhatsAppTemplateUpsertWithWhereUniqueWithoutWhatsappAccountInput[]
+    createMany?: WhatsAppTemplateCreateManyWhatsappAccountInputEnvelope
+    set?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+    disconnect?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+    delete?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+    connect?: WhatsAppTemplateWhereUniqueInput | WhatsAppTemplateWhereUniqueInput[]
+    update?: WhatsAppTemplateUpdateWithWhereUniqueWithoutWhatsappAccountInput | WhatsAppTemplateUpdateWithWhereUniqueWithoutWhatsappAccountInput[]
+    updateMany?: WhatsAppTemplateUpdateManyWithWhereWithoutWhatsappAccountInput | WhatsAppTemplateUpdateManyWithWhereWithoutWhatsappAccountInput[]
+    deleteMany?: WhatsAppTemplateScalarWhereInput | WhatsAppTemplateScalarWhereInput[]
+  }
+
+  export type WhatsAppAccountCreateNestedOneWithoutTemplatesInput = {
+    create?: XOR<WhatsAppAccountCreateWithoutTemplatesInput, WhatsAppAccountUncheckedCreateWithoutTemplatesInput>
+    connectOrCreate?: WhatsAppAccountCreateOrConnectWithoutTemplatesInput
+    connect?: WhatsAppAccountWhereUniqueInput
+  }
+
+  export type WhatsAppAccountUpdateOneRequiredWithoutTemplatesNestedInput = {
+    create?: XOR<WhatsAppAccountCreateWithoutTemplatesInput, WhatsAppAccountUncheckedCreateWithoutTemplatesInput>
+    connectOrCreate?: WhatsAppAccountCreateOrConnectWithoutTemplatesInput
+    upsert?: WhatsAppAccountUpsertWithoutTemplatesInput
+    connect?: WhatsAppAccountWhereUniqueInput
+    update?: XOR<XOR<WhatsAppAccountUpdateToOneWithWhereWithoutTemplatesInput, WhatsAppAccountUpdateWithoutTemplatesInput>, WhatsAppAccountUncheckedUpdateWithoutTemplatesInput>
+  }
+
   export type UserCreateNestedManyWithoutOrganisationInput = {
     create?: XOR<UserCreateWithoutOrganisationInput, UserUncheckedCreateWithoutOrganisationInput> | UserCreateWithoutOrganisationInput[] | UserUncheckedCreateWithoutOrganisationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganisationInput | UserCreateOrConnectWithoutOrganisationInput[]
@@ -34805,6 +38377,12 @@ export namespace Prisma {
     create?: XOR<NotificationConfigCreateWithoutOrganisationInput, NotificationConfigUncheckedCreateWithoutOrganisationInput>
     connectOrCreate?: NotificationConfigCreateOrConnectWithoutOrganisationInput
     connect?: NotificationConfigWhereUniqueInput
+  }
+
+  export type WhatsAppAccountCreateNestedOneWithoutOrganisationInput = {
+    create?: XOR<WhatsAppAccountCreateWithoutOrganisationInput, WhatsAppAccountUncheckedCreateWithoutOrganisationInput>
+    connectOrCreate?: WhatsAppAccountCreateOrConnectWithoutOrganisationInput
+    connect?: WhatsAppAccountWhereUniqueInput
   }
 
   export type AuditLogCreateNestedManyWithoutOrganisationInput = {
@@ -34901,6 +38479,12 @@ export namespace Prisma {
     create?: XOR<NotificationConfigCreateWithoutOrganisationInput, NotificationConfigUncheckedCreateWithoutOrganisationInput>
     connectOrCreate?: NotificationConfigCreateOrConnectWithoutOrganisationInput
     connect?: NotificationConfigWhereUniqueInput
+  }
+
+  export type WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput = {
+    create?: XOR<WhatsAppAccountCreateWithoutOrganisationInput, WhatsAppAccountUncheckedCreateWithoutOrganisationInput>
+    connectOrCreate?: WhatsAppAccountCreateOrConnectWithoutOrganisationInput
+    connect?: WhatsAppAccountWhereUniqueInput
   }
 
   export type AuditLogUncheckedCreateNestedManyWithoutOrganisationInput = {
@@ -35012,6 +38596,16 @@ export namespace Prisma {
     delete?: NotificationConfigWhereInput | boolean
     connect?: NotificationConfigWhereUniqueInput
     update?: XOR<XOR<NotificationConfigUpdateToOneWithWhereWithoutOrganisationInput, NotificationConfigUpdateWithoutOrganisationInput>, NotificationConfigUncheckedUpdateWithoutOrganisationInput>
+  }
+
+  export type WhatsAppAccountUpdateOneWithoutOrganisationNestedInput = {
+    create?: XOR<WhatsAppAccountCreateWithoutOrganisationInput, WhatsAppAccountUncheckedCreateWithoutOrganisationInput>
+    connectOrCreate?: WhatsAppAccountCreateOrConnectWithoutOrganisationInput
+    upsert?: WhatsAppAccountUpsertWithoutOrganisationInput
+    disconnect?: WhatsAppAccountWhereInput | boolean
+    delete?: WhatsAppAccountWhereInput | boolean
+    connect?: WhatsAppAccountWhereUniqueInput
+    update?: XOR<XOR<WhatsAppAccountUpdateToOneWithWhereWithoutOrganisationInput, WhatsAppAccountUpdateWithoutOrganisationInput>, WhatsAppAccountUncheckedUpdateWithoutOrganisationInput>
   }
 
   export type AuditLogUpdateManyWithoutOrganisationNestedInput = {
@@ -35200,6 +38794,16 @@ export namespace Prisma {
     delete?: NotificationConfigWhereInput | boolean
     connect?: NotificationConfigWhereUniqueInput
     update?: XOR<XOR<NotificationConfigUpdateToOneWithWhereWithoutOrganisationInput, NotificationConfigUpdateWithoutOrganisationInput>, NotificationConfigUncheckedUpdateWithoutOrganisationInput>
+  }
+
+  export type WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput = {
+    create?: XOR<WhatsAppAccountCreateWithoutOrganisationInput, WhatsAppAccountUncheckedCreateWithoutOrganisationInput>
+    connectOrCreate?: WhatsAppAccountCreateOrConnectWithoutOrganisationInput
+    upsert?: WhatsAppAccountUpsertWithoutOrganisationInput
+    disconnect?: WhatsAppAccountWhereInput | boolean
+    delete?: WhatsAppAccountWhereInput | boolean
+    connect?: WhatsAppAccountWhereUniqueInput
+    update?: XOR<XOR<WhatsAppAccountUpdateToOneWithWhereWithoutOrganisationInput, WhatsAppAccountUpdateWithoutOrganisationInput>, WhatsAppAccountUncheckedUpdateWithoutOrganisationInput>
   }
 
   export type AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput = {
@@ -36741,6 +40345,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
     documentNotifications?: DocumentNotificationCreateNestedManyWithoutOrganisationInput
@@ -36768,6 +40373,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
     documentNotifications?: DocumentNotificationUncheckedCreateNestedManyWithoutOrganisationInput
@@ -36884,6 +40490,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
     documentNotifications?: DocumentNotificationUpdateManyWithoutOrganisationNestedInput
@@ -36911,6 +40518,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
     documentNotifications?: DocumentNotificationUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -37017,6 +40625,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -37044,6 +40653,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -37131,6 +40741,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -37158,6 +40769,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -37252,6 +40864,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -37279,6 +40892,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -37403,6 +41017,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -37430,6 +41045,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -37489,6 +41105,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -37511,6 +41128,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -37541,6 +41159,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -37568,6 +41187,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -37644,6 +41264,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -37666,6 +41287,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -37702,6 +41324,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -37729,6 +41352,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -37815,6 +41439,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -37842,6 +41467,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -37989,6 +41615,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -38016,6 +41643,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -38122,6 +41750,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
     documentNotifications?: DocumentNotificationCreateNestedManyWithoutOrganisationInput
@@ -38149,6 +41778,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
     documentNotifications?: DocumentNotificationUncheckedCreateNestedManyWithoutOrganisationInput
@@ -38424,6 +42054,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
     documentNotifications?: DocumentNotificationUpdateManyWithoutOrganisationNestedInput
@@ -38451,6 +42082,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
     documentNotifications?: DocumentNotificationUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -38677,6 +42309,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documentNotifications?: DocumentNotificationCreateNestedManyWithoutOrganisationInput
@@ -38704,6 +42337,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documentNotifications?: DocumentNotificationUncheckedCreateNestedManyWithoutOrganisationInput
@@ -38731,6 +42365,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -38753,6 +42388,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -38853,6 +42489,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38871,6 +42513,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38955,6 +42603,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documentNotifications?: DocumentNotificationUpdateManyWithoutOrganisationNestedInput
@@ -38982,6 +42631,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documentNotifications?: DocumentNotificationUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -39015,6 +42665,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -39037,6 +42688,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -39159,6 +42811,12 @@ export namespace Prisma {
     message?: StringFilter<"DocumentNotification"> | string
     status?: EnumNotificationStatusFilter<"DocumentNotification"> | $Enums.NotificationStatus
     sentAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    deliveredAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    readAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    wamid?: StringNullableFilter<"DocumentNotification"> | string | null
+    attemptCount?: IntFilter<"DocumentNotification"> | number
+    lastAttemptAt?: DateTimeNullableFilter<"DocumentNotification"> | Date | string | null
+    templateName?: StringNullableFilter<"DocumentNotification"> | string | null
     errorDetails?: StringNullableFilter<"DocumentNotification"> | string | null
     createdAt?: DateTimeFilter<"DocumentNotification"> | Date | string
     updatedAt?: DateTimeFilter<"DocumentNotification"> | Date | string
@@ -39193,6 +42851,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -39220,6 +42879,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -39263,6 +42923,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -39290,6 +42951,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -39318,6 +42980,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -39345,6 +43008,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -39431,6 +43095,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -39458,6 +43123,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -39518,6 +43184,302 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     completionForServices?: ClientServiceItemUncheckedUpdateManyWithoutCompletionDocNestedInput
+  }
+
+  export type OrganisationCreateWithoutWhatsappAccountInput = {
+    id?: string
+    companyName: string
+    databaseName?: string | null
+    primaryLocation: string
+    subdomain: string
+    logo?: string | null
+    document?: string | null
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OrganisationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutOrganisationInput
+    notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
+    clients?: ClientCreateNestedManyWithoutOrganisationInput
+    documents?: DocumentCreateNestedManyWithoutOrganisationInput
+    documentNotifications?: DocumentNotificationCreateNestedManyWithoutOrganisationInput
+    setting?: SettingCreateNestedOneWithoutOrganisationInput
+    supportTokens?: SupportTokenCreateNestedManyWithoutOrganisationInput
+    serviceCategories?: ServiceCategoryCreateNestedManyWithoutOrganisationInput
+    serviceItems?: ServiceItemCreateNestedManyWithoutOrganisationInput
+    clientWallets?: ClientWalletCreateNestedManyWithoutOrganisationInput
+    walletTransactions?: WalletTransactionCreateNestedManyWithoutOrganisationInput
+    clientServiceItems?: ClientServiceItemCreateNestedManyWithoutOrganisationInput
+    proformaInvoices?: ProformaInvoiceCreateNestedManyWithoutOrganisationInput
+  }
+
+  export type OrganisationUncheckedCreateWithoutWhatsappAccountInput = {
+    id?: string
+    companyName: string
+    databaseName?: string | null
+    primaryLocation: string
+    subdomain: string
+    logo?: string | null
+    document?: string | null
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OrganisationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
+    notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
+    clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
+    documentNotifications?: DocumentNotificationUncheckedCreateNestedManyWithoutOrganisationInput
+    setting?: SettingUncheckedCreateNestedOneWithoutOrganisationInput
+    supportTokens?: SupportTokenUncheckedCreateNestedManyWithoutOrganisationInput
+    serviceCategories?: ServiceCategoryUncheckedCreateNestedManyWithoutOrganisationInput
+    serviceItems?: ServiceItemUncheckedCreateNestedManyWithoutOrganisationInput
+    clientWallets?: ClientWalletUncheckedCreateNestedManyWithoutOrganisationInput
+    walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutOrganisationInput
+    clientServiceItems?: ClientServiceItemUncheckedCreateNestedManyWithoutOrganisationInput
+    proformaInvoices?: ProformaInvoiceUncheckedCreateNestedManyWithoutOrganisationInput
+  }
+
+  export type OrganisationCreateOrConnectWithoutWhatsappAccountInput = {
+    where: OrganisationWhereUniqueInput
+    create: XOR<OrganisationCreateWithoutWhatsappAccountInput, OrganisationUncheckedCreateWithoutWhatsappAccountInput>
+  }
+
+  export type WhatsAppTemplateCreateWithoutWhatsappAccountInput = {
+    id?: string
+    name: string
+    category?: string
+    language?: string
+    status?: string
+    bodyContent: string
+    headerContent?: string | null
+    footerContent?: string | null
+    metaTemplateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput = {
+    id?: string
+    name: string
+    category?: string
+    language?: string
+    status?: string
+    bodyContent: string
+    headerContent?: string | null
+    footerContent?: string | null
+    metaTemplateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsAppTemplateCreateOrConnectWithoutWhatsappAccountInput = {
+    where: WhatsAppTemplateWhereUniqueInput
+    create: XOR<WhatsAppTemplateCreateWithoutWhatsappAccountInput, WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput>
+  }
+
+  export type WhatsAppTemplateCreateManyWhatsappAccountInputEnvelope = {
+    data: WhatsAppTemplateCreateManyWhatsappAccountInput | WhatsAppTemplateCreateManyWhatsappAccountInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type OrganisationUpsertWithoutWhatsappAccountInput = {
+    update: XOR<OrganisationUpdateWithoutWhatsappAccountInput, OrganisationUncheckedUpdateWithoutWhatsappAccountInput>
+    create: XOR<OrganisationCreateWithoutWhatsappAccountInput, OrganisationUncheckedCreateWithoutWhatsappAccountInput>
+    where?: OrganisationWhereInput
+  }
+
+  export type OrganisationUpdateToOneWithWhereWithoutWhatsappAccountInput = {
+    where?: OrganisationWhereInput
+    data: XOR<OrganisationUpdateWithoutWhatsappAccountInput, OrganisationUncheckedUpdateWithoutWhatsappAccountInput>
+  }
+
+  export type OrganisationUpdateWithoutWhatsappAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyName?: StringFieldUpdateOperationsInput | string
+    databaseName?: NullableStringFieldUpdateOperationsInput | string | null
+    primaryLocation?: StringFieldUpdateOperationsInput | string
+    subdomain?: StringFieldUpdateOperationsInput | string
+    logo?: NullableStringFieldUpdateOperationsInput | string | null
+    document?: NullableStringFieldUpdateOperationsInput | string | null
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOrganisationStatusFieldUpdateOperationsInput | $Enums.OrganisationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutOrganisationNestedInput
+    notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
+    clients?: ClientUpdateManyWithoutOrganisationNestedInput
+    documents?: DocumentUpdateManyWithoutOrganisationNestedInput
+    documentNotifications?: DocumentNotificationUpdateManyWithoutOrganisationNestedInput
+    setting?: SettingUpdateOneWithoutOrganisationNestedInput
+    supportTokens?: SupportTokenUpdateManyWithoutOrganisationNestedInput
+    serviceCategories?: ServiceCategoryUpdateManyWithoutOrganisationNestedInput
+    serviceItems?: ServiceItemUpdateManyWithoutOrganisationNestedInput
+    clientWallets?: ClientWalletUpdateManyWithoutOrganisationNestedInput
+    walletTransactions?: WalletTransactionUpdateManyWithoutOrganisationNestedInput
+    clientServiceItems?: ClientServiceItemUpdateManyWithoutOrganisationNestedInput
+    proformaInvoices?: ProformaInvoiceUpdateManyWithoutOrganisationNestedInput
+  }
+
+  export type OrganisationUncheckedUpdateWithoutWhatsappAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyName?: StringFieldUpdateOperationsInput | string
+    databaseName?: NullableStringFieldUpdateOperationsInput | string | null
+    primaryLocation?: StringFieldUpdateOperationsInput | string
+    subdomain?: StringFieldUpdateOperationsInput | string
+    logo?: NullableStringFieldUpdateOperationsInput | string | null
+    document?: NullableStringFieldUpdateOperationsInput | string | null
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOrganisationStatusFieldUpdateOperationsInput | $Enums.OrganisationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
+    notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
+    clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
+    documentNotifications?: DocumentNotificationUncheckedUpdateManyWithoutOrganisationNestedInput
+    setting?: SettingUncheckedUpdateOneWithoutOrganisationNestedInput
+    supportTokens?: SupportTokenUncheckedUpdateManyWithoutOrganisationNestedInput
+    serviceCategories?: ServiceCategoryUncheckedUpdateManyWithoutOrganisationNestedInput
+    serviceItems?: ServiceItemUncheckedUpdateManyWithoutOrganisationNestedInput
+    clientWallets?: ClientWalletUncheckedUpdateManyWithoutOrganisationNestedInput
+    walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutOrganisationNestedInput
+    clientServiceItems?: ClientServiceItemUncheckedUpdateManyWithoutOrganisationNestedInput
+    proformaInvoices?: ProformaInvoiceUncheckedUpdateManyWithoutOrganisationNestedInput
+  }
+
+  export type WhatsAppTemplateUpsertWithWhereUniqueWithoutWhatsappAccountInput = {
+    where: WhatsAppTemplateWhereUniqueInput
+    update: XOR<WhatsAppTemplateUpdateWithoutWhatsappAccountInput, WhatsAppTemplateUncheckedUpdateWithoutWhatsappAccountInput>
+    create: XOR<WhatsAppTemplateCreateWithoutWhatsappAccountInput, WhatsAppTemplateUncheckedCreateWithoutWhatsappAccountInput>
+  }
+
+  export type WhatsAppTemplateUpdateWithWhereUniqueWithoutWhatsappAccountInput = {
+    where: WhatsAppTemplateWhereUniqueInput
+    data: XOR<WhatsAppTemplateUpdateWithoutWhatsappAccountInput, WhatsAppTemplateUncheckedUpdateWithoutWhatsappAccountInput>
+  }
+
+  export type WhatsAppTemplateUpdateManyWithWhereWithoutWhatsappAccountInput = {
+    where: WhatsAppTemplateScalarWhereInput
+    data: XOR<WhatsAppTemplateUpdateManyMutationInput, WhatsAppTemplateUncheckedUpdateManyWithoutWhatsappAccountInput>
+  }
+
+  export type WhatsAppTemplateScalarWhereInput = {
+    AND?: WhatsAppTemplateScalarWhereInput | WhatsAppTemplateScalarWhereInput[]
+    OR?: WhatsAppTemplateScalarWhereInput[]
+    NOT?: WhatsAppTemplateScalarWhereInput | WhatsAppTemplateScalarWhereInput[]
+    id?: StringFilter<"WhatsAppTemplate"> | string
+    whatsappAccountId?: StringFilter<"WhatsAppTemplate"> | string
+    name?: StringFilter<"WhatsAppTemplate"> | string
+    category?: StringFilter<"WhatsAppTemplate"> | string
+    language?: StringFilter<"WhatsAppTemplate"> | string
+    status?: StringFilter<"WhatsAppTemplate"> | string
+    bodyContent?: StringFilter<"WhatsAppTemplate"> | string
+    headerContent?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    footerContent?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    metaTemplateId?: StringNullableFilter<"WhatsAppTemplate"> | string | null
+    createdAt?: DateTimeFilter<"WhatsAppTemplate"> | Date | string
+    updatedAt?: DateTimeFilter<"WhatsAppTemplate"> | Date | string
+  }
+
+  export type WhatsAppAccountCreateWithoutTemplatesInput = {
+    id?: string
+    phoneNumberId: string
+    wabaId: string
+    displayPhoneNumber?: string | null
+    verifiedName?: string | null
+    qualityRating?: string | null
+    encryptedAccessToken: string
+    tokenLast4: string
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: string
+    lastHealthCheck?: Date | string | null
+    errorMessage?: string | null
+    webhookVerifyToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organisation: OrganisationCreateNestedOneWithoutWhatsappAccountInput
+  }
+
+  export type WhatsAppAccountUncheckedCreateWithoutTemplatesInput = {
+    id?: string
+    organisationId: string
+    phoneNumberId: string
+    wabaId: string
+    displayPhoneNumber?: string | null
+    verifiedName?: string | null
+    qualityRating?: string | null
+    encryptedAccessToken: string
+    tokenLast4: string
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: string
+    lastHealthCheck?: Date | string | null
+    errorMessage?: string | null
+    webhookVerifyToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsAppAccountCreateOrConnectWithoutTemplatesInput = {
+    where: WhatsAppAccountWhereUniqueInput
+    create: XOR<WhatsAppAccountCreateWithoutTemplatesInput, WhatsAppAccountUncheckedCreateWithoutTemplatesInput>
+  }
+
+  export type WhatsAppAccountUpsertWithoutTemplatesInput = {
+    update: XOR<WhatsAppAccountUpdateWithoutTemplatesInput, WhatsAppAccountUncheckedUpdateWithoutTemplatesInput>
+    create: XOR<WhatsAppAccountCreateWithoutTemplatesInput, WhatsAppAccountUncheckedCreateWithoutTemplatesInput>
+    where?: WhatsAppAccountWhereInput
+  }
+
+  export type WhatsAppAccountUpdateToOneWithWhereWithoutTemplatesInput = {
+    where?: WhatsAppAccountWhereInput
+    data: XOR<WhatsAppAccountUpdateWithoutTemplatesInput, WhatsAppAccountUncheckedUpdateWithoutTemplatesInput>
+  }
+
+  export type WhatsAppAccountUpdateWithoutTemplatesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phoneNumberId?: StringFieldUpdateOperationsInput | string
+    wabaId?: StringFieldUpdateOperationsInput | string
+    displayPhoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedName?: NullableStringFieldUpdateOperationsInput | string | null
+    qualityRating?: NullableStringFieldUpdateOperationsInput | string | null
+    encryptedAccessToken?: StringFieldUpdateOperationsInput | string
+    tokenLast4?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isCoexistenceActive?: BoolFieldUpdateOperationsInput | boolean
+    healthStatus?: StringFieldUpdateOperationsInput | string
+    lastHealthCheck?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookVerifyToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organisation?: OrganisationUpdateOneRequiredWithoutWhatsappAccountNestedInput
+  }
+
+  export type WhatsAppAccountUncheckedUpdateWithoutTemplatesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organisationId?: StringFieldUpdateOperationsInput | string
+    phoneNumberId?: StringFieldUpdateOperationsInput | string
+    wabaId?: StringFieldUpdateOperationsInput | string
+    displayPhoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedName?: NullableStringFieldUpdateOperationsInput | string | null
+    qualityRating?: NullableStringFieldUpdateOperationsInput | string | null
+    encryptedAccessToken?: StringFieldUpdateOperationsInput | string
+    tokenLast4?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isCoexistenceActive?: BoolFieldUpdateOperationsInput | boolean
+    healthStatus?: StringFieldUpdateOperationsInput | string
+    lastHealthCheck?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookVerifyToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UserCreateWithoutOrganisationInput = {
@@ -39639,6 +43601,51 @@ export namespace Prisma {
     create: XOR<NotificationConfigCreateWithoutOrganisationInput, NotificationConfigUncheckedCreateWithoutOrganisationInput>
   }
 
+  export type WhatsAppAccountCreateWithoutOrganisationInput = {
+    id?: string
+    phoneNumberId: string
+    wabaId: string
+    displayPhoneNumber?: string | null
+    verifiedName?: string | null
+    qualityRating?: string | null
+    encryptedAccessToken: string
+    tokenLast4: string
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: string
+    lastHealthCheck?: Date | string | null
+    errorMessage?: string | null
+    webhookVerifyToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    templates?: WhatsAppTemplateCreateNestedManyWithoutWhatsappAccountInput
+  }
+
+  export type WhatsAppAccountUncheckedCreateWithoutOrganisationInput = {
+    id?: string
+    phoneNumberId: string
+    wabaId: string
+    displayPhoneNumber?: string | null
+    verifiedName?: string | null
+    qualityRating?: string | null
+    encryptedAccessToken: string
+    tokenLast4: string
+    isActive?: boolean
+    isCoexistenceActive?: boolean
+    healthStatus?: string
+    lastHealthCheck?: Date | string | null
+    errorMessage?: string | null
+    webhookVerifyToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    templates?: WhatsAppTemplateUncheckedCreateNestedManyWithoutWhatsappAccountInput
+  }
+
+  export type WhatsAppAccountCreateOrConnectWithoutOrganisationInput = {
+    where: WhatsAppAccountWhereUniqueInput
+    create: XOR<WhatsAppAccountCreateWithoutOrganisationInput, WhatsAppAccountUncheckedCreateWithoutOrganisationInput>
+  }
+
   export type AuditLogCreateWithoutOrganisationInput = {
     id?: string
     action: string
@@ -39680,6 +43687,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -39701,6 +43709,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -39782,6 +43791,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39800,6 +43815,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39878,6 +43899,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: string
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -39955,6 +43977,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: string
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -40345,6 +44368,57 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WhatsAppAccountUpsertWithoutOrganisationInput = {
+    update: XOR<WhatsAppAccountUpdateWithoutOrganisationInput, WhatsAppAccountUncheckedUpdateWithoutOrganisationInput>
+    create: XOR<WhatsAppAccountCreateWithoutOrganisationInput, WhatsAppAccountUncheckedCreateWithoutOrganisationInput>
+    where?: WhatsAppAccountWhereInput
+  }
+
+  export type WhatsAppAccountUpdateToOneWithWhereWithoutOrganisationInput = {
+    where?: WhatsAppAccountWhereInput
+    data: XOR<WhatsAppAccountUpdateWithoutOrganisationInput, WhatsAppAccountUncheckedUpdateWithoutOrganisationInput>
+  }
+
+  export type WhatsAppAccountUpdateWithoutOrganisationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phoneNumberId?: StringFieldUpdateOperationsInput | string
+    wabaId?: StringFieldUpdateOperationsInput | string
+    displayPhoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedName?: NullableStringFieldUpdateOperationsInput | string | null
+    qualityRating?: NullableStringFieldUpdateOperationsInput | string | null
+    encryptedAccessToken?: StringFieldUpdateOperationsInput | string
+    tokenLast4?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isCoexistenceActive?: BoolFieldUpdateOperationsInput | boolean
+    healthStatus?: StringFieldUpdateOperationsInput | string
+    lastHealthCheck?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookVerifyToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templates?: WhatsAppTemplateUpdateManyWithoutWhatsappAccountNestedInput
+  }
+
+  export type WhatsAppAccountUncheckedUpdateWithoutOrganisationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phoneNumberId?: StringFieldUpdateOperationsInput | string
+    wabaId?: StringFieldUpdateOperationsInput | string
+    displayPhoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedName?: NullableStringFieldUpdateOperationsInput | string | null
+    qualityRating?: NullableStringFieldUpdateOperationsInput | string | null
+    encryptedAccessToken?: StringFieldUpdateOperationsInput | string
+    tokenLast4?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isCoexistenceActive?: BoolFieldUpdateOperationsInput | boolean
+    healthStatus?: StringFieldUpdateOperationsInput | string
+    lastHealthCheck?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookVerifyToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templates?: WhatsAppTemplateUncheckedUpdateManyWithoutWhatsappAccountNestedInput
+  }
+
   export type AuditLogUpsertWithWhereUniqueWithoutOrganisationInput = {
     where: AuditLogWhereUniqueInput
     update: XOR<AuditLogUpdateWithoutOrganisationInput, AuditLogUncheckedUpdateWithoutOrganisationInput>
@@ -40405,6 +44479,7 @@ export namespace Prisma {
     email?: StringNullableFilter<"Client"> | string | null
     phoneNumber?: StringNullableFilter<"Client"> | string | null
     whatsappNumber?: StringNullableFilter<"Client"> | string | null
+    whatsappOptIn?: BoolFilter<"Client"> | boolean
     trnNumber?: StringNullableFilter<"Client"> | string | null
     address?: StringNullableFilter<"Client"> | string | null
     status?: StringFilter<"Client"> | string
@@ -40519,6 +44594,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -40596,6 +44672,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -40781,6 +44858,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -40803,6 +44881,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -40833,6 +44912,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -40860,6 +44940,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -40971,6 +45052,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -40993,6 +45075,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -41029,6 +45112,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -41056,6 +45140,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -41162,6 +45247,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -41189,6 +45275,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -41305,6 +45392,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -41332,6 +45420,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -41438,6 +45527,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -41465,6 +45555,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -41609,6 +45700,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -41636,6 +45728,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -42161,6 +46254,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -42188,6 +46282,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -42350,6 +46445,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: string
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -42428,6 +46524,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: string
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -42534,6 +46631,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -42556,6 +46654,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -42820,6 +46919,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -42847,6 +46947,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -42976,6 +47077,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFilter<"Setting"> | boolean
     remind1DayBefore?: BoolFilter<"Setting"> | boolean
     remindExpiredToday?: BoolFilter<"Setting"> | boolean
+    documentGroupingMode?: StringFilter<"Setting"> | string
     enableWhatsAppAlerts?: BoolFilter<"Setting"> | boolean
     primaryWhatsAppNumber?: StringNullableFilter<"Setting"> | string | null
     secondaryWhatsAppNumbers?: JsonNullableFilter<"Setting">
@@ -43095,6 +47197,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -43117,6 +47220,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -43302,6 +47406,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganisationInput
     clients?: ClientCreateNestedManyWithoutOrganisationInput
     documents?: DocumentCreateNestedManyWithoutOrganisationInput
@@ -43329,6 +47434,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganisationInput
     notificationConfig?: NotificationConfigUncheckedCreateNestedOneWithoutOrganisationInput
+    whatsappAccount?: WhatsAppAccountUncheckedCreateNestedOneWithoutOrganisationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganisationInput
     clients?: ClientUncheckedCreateNestedManyWithoutOrganisationInput
     documents?: DocumentUncheckedCreateNestedManyWithoutOrganisationInput
@@ -43367,6 +47473,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -43389,6 +47496,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -43598,6 +47706,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUpdateManyWithoutOrganisationNestedInput
@@ -43625,6 +47734,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganisationNestedInput
     notificationConfig?: NotificationConfigUncheckedUpdateOneWithoutOrganisationNestedInput
+    whatsappAccount?: WhatsAppAccountUncheckedUpdateOneWithoutOrganisationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganisationNestedInput
     clients?: ClientUncheckedUpdateManyWithoutOrganisationNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutOrganisationNestedInput
@@ -44044,6 +48154,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -44077,6 +48193,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44095,6 +48217,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44112,6 +48240,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44168,6 +48302,62 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WhatsAppTemplateCreateManyWhatsappAccountInput = {
+    id?: string
+    name: string
+    category?: string
+    language?: string
+    status?: string
+    bodyContent: string
+    headerContent?: string | null
+    footerContent?: string | null
+    metaTemplateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsAppTemplateUpdateWithoutWhatsappAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    bodyContent?: StringFieldUpdateOperationsInput | string
+    headerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    footerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    metaTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsAppTemplateUncheckedUpdateWithoutWhatsappAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    bodyContent?: StringFieldUpdateOperationsInput | string
+    headerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    footerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    metaTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsAppTemplateUncheckedUpdateManyWithoutWhatsappAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    bodyContent?: StringFieldUpdateOperationsInput | string
+    headerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    footerContent?: NullableStringFieldUpdateOperationsInput | string | null
+    metaTemplateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateManyOrganisationInput = {
     id?: string
     fullName?: string | null
@@ -44212,6 +48402,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -44249,6 +48440,12 @@ export namespace Prisma {
     message: string
     status?: $Enums.NotificationStatus
     sentAt?: Date | string | null
+    deliveredAt?: Date | string | null
+    readAt?: Date | string | null
+    wamid?: string | null
+    attemptCount?: number
+    lastAttemptAt?: Date | string | null
+    templateName?: string | null
     errorDetails?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -44489,6 +48686,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -44510,6 +48708,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -44531,6 +48730,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -44605,6 +48805,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44623,6 +48829,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44640,6 +48852,12 @@ export namespace Prisma {
     message?: StringFieldUpdateOperationsInput | string
     status?: EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wamid?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    lastAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
     errorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45108,6 +49326,7 @@ export namespace Prisma {
     remind3DaysBefore?: boolean
     remind1DayBefore?: boolean
     remindExpiredToday?: boolean
+    documentGroupingMode?: string
     enableWhatsAppAlerts?: boolean
     primaryWhatsAppNumber?: string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -45157,6 +49376,7 @@ export namespace Prisma {
     email?: string | null
     phoneNumber?: string | null
     whatsappNumber?: string | null
+    whatsappOptIn?: boolean
     trnNumber?: string | null
     address?: string | null
     status?: string
@@ -45454,6 +49674,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -45532,6 +49753,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -45609,6 +49831,7 @@ export namespace Prisma {
     remind3DaysBefore?: BoolFieldUpdateOperationsInput | boolean
     remind1DayBefore?: BoolFieldUpdateOperationsInput | boolean
     remindExpiredToday?: BoolFieldUpdateOperationsInput | boolean
+    documentGroupingMode?: StringFieldUpdateOperationsInput | string
     enableWhatsAppAlerts?: BoolFieldUpdateOperationsInput | boolean
     primaryWhatsAppNumber?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryWhatsAppNumbers?: NullableJsonNullValueInput | InputJsonValue
@@ -45711,6 +49934,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -45733,6 +49957,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -45754,6 +49979,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
     whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappOptIn?: BoolFieldUpdateOperationsInput | boolean
     trnNumber?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string

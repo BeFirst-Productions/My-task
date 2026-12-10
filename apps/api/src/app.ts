@@ -21,6 +21,7 @@ import { workOrderRoutes } from "./modules/work-order/work-order.routes.js";
 import { proformaRoutes } from "./modules/proforma/proforma.routes.js";
 import { serviceRoutes } from "./modules/service/service.routes.js";
 import { notificationRoutes } from "./modules/notification/notification.routes.js";
+import { whatsappRoutes } from "./modules/notification/whatsapp.routes.js";
 import { reportRoutes } from "./modules/report/report.routes.js";
 import { enquiryRoutes } from "./modules/enquiry/enquiry.routes.js";
 import { searchRoutes } from "./modules/search/search.routes.js";
@@ -98,6 +99,7 @@ export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
   app.register(proformaRoutes, { prefix: "/api/proforma" });
   app.register(serviceRoutes, { prefix: "/api/services" });
   app.register(notificationRoutes, { prefix: "/api/notifications" });
+  app.register(whatsappRoutes, { prefix: "/api/whatsapp" });
   app.register(reportRoutes, { prefix: "/api/reports" });
   app.register(enquiryRoutes, { prefix: "/api/enquiries" });
   app.register(searchRoutes, { prefix: "/api/search" });
