@@ -74,6 +74,12 @@ model DocumentNotification {
   message      String              @map("message") @db.Text
   status       NotificationStatus  @default(PENDING) @map("status")
   sentAt       DateTime?           @map("sent_at")
+  deliveredAt  DateTime?           @map("delivered_at")
+  readAt       DateTime?           @map("read_at")
+  wamid        String?             @map("wamid")
+  attemptCount Int                 @default(0) @map("attempt_count")
+  lastAttemptAt DateTime?          @map("last_attempt_at")
+  templateName String?             @map("template_name")
   errorDetails String?             @map("error_details") @db.Text
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -88,6 +94,7 @@ model DocumentNotification {
   @@index([status])
   @@index([scheduledFor])
   @@index([daysBeforeExpiry])
+  @@index([wamid])
   @@map("document_notifications")
 }
 
@@ -108,4 +115,60 @@ model SystemNotification {
   @@index([organisationId])
   @@index([isRead])
   @@map("system_notifications")
+}
+
+model WhatsAppAccount {
+  id                    String              @id @default(uuid())
+  organisationId        String              @unique @map("organisation_id")
+
+  // Meta Cloud API Setup
+  phoneNumberId         String              @map("phone_number_id")
+  wabaId                String              @map("waba_id")
+  displayPhoneNumber    String?             @map("display_phone_number")
+  verifiedName          String?             @map("verified_name")
+  qualityRating         String?             @default("GREEN") @map("quality_rating")
+
+  // Encrypted System User Permanent Access Token
+  encryptedAccessToken  String              @map("encrypted_access_token") @db.Text
+  tokenLast4            String              @map("token_last_4")
+
+  // Operational State & Coexistence
+  isActive              Boolean             @default(true) @map("is_active")
+  isCoexistenceActive   Boolean             @default(true) @map("is_coexistence_active")
+  healthStatus          String              @default("HEALTHY") @map("health_status")
+  lastHealthCheck       DateTime?           @map("last_health_check")
+  errorMessage          String?             @map("error_message") @db.Text
+
+  // Webhook Secret
+  webhookVerifyToken    String?             @map("webhook_verify_token")
+
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+
+  // Relations
+  organisation          Organisation        @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  templates             WhatsAppTemplate[]
+
+  @@map("whatsapp_accounts")
+}
+
+model WhatsAppTemplate {
+  id                String          @id @default(uuid())
+  whatsappAccountId String          @map("whatsapp_account_id")
+  name              String          @map("name")
+  category          String          @default("UTILITY") @map("category")
+  language          String          @default("en") @map("language")
+  status            String          @default("APPROVED") @map("status")
+  bodyContent       String          @map("body_content") @db.Text
+  headerContent     String?         @map("header_content")
+  footerContent     String?         @map("footer_content")
+  metaTemplateId    String?         @map("meta_template_id")
+
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  whatsappAccount   WhatsAppAccount @relation(fields: [whatsappAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([whatsappAccountId, name, language])
+  @@map("whatsapp_templates")
 }

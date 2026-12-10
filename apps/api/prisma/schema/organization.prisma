@@ -16,6 +16,7 @@ model Organisation {
   // Relationships
   users                 User[]
   notificationConfig    NotificationConfig?
+  whatsappAccount       WhatsAppAccount?
   auditLogs             AuditLog[]
   clients               Client[]
   documents             Document[]

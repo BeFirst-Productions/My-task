@@ -1,4 +1,5 @@
 import { getDbForOrganisation } from "../document/document.service.js";
+import { sendWhatsAppTemplateMessage } from "./whatsapp.service.js";
 import type {
   NotificationQueryParams,
   FormattedNotificationResponse,
@@ -443,7 +444,38 @@ export async function updateNotificationStatus(
  * Resend a failed or pending notification
  */
 export async function resendNotification(id: string, organisationId?: string) {
-  const { targetDb } = await getDbForOrganisation(organisationId);
+  const { targetDb, organisation } = await getDbForOrganisation(organisationId);
+  const existing = await targetDb.documentNotification.findUnique({
+    where: { id },
+    include: {
+      document: {
+        include: { client: true },
+      },
+    },
+  });
+
+  if (existing && existing.channel === "WHATSAPP") {
+    const client = existing.document?.client;
+    const clientName = client?.contactPerson || client?.companyName || "Valued Client";
+    const orgName = organisation?.companyName || "Our Organization";
+    const docType = existing.document?.documentType || "Document";
+    const docRef = existing.document?.description || existing.document?.documentName || existing.documentId.slice(0, 8);
+    const expDate = existing.document?.expiryDate
+      ? new Date(existing.document.expiryDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+      : "-";
+
+    await sendWhatsAppTemplateMessage({
+      organisationId: existing.organisationId,
+      recipientPhone: existing.recipient,
+      templateName: existing.templateName || "document_expiry_alert_v1",
+      languageCode: "en",
+      parameters: [clientName, orgName, docType, docRef, expDate, String(existing.daysBeforeExpiry), "+971 50 123 4567"],
+      documentNotificationId: existing.id,
+    });
+
+    return await targetDb.documentNotification.findUnique({ where: { id } });
+  }
+
   const updated = await targetDb.documentNotification.update({
     where: { id },
     data: {

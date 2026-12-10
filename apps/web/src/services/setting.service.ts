@@ -79,6 +79,7 @@ export interface SettingData {
   remind3DaysBefore: boolean;
   remind1DayBefore: boolean;
   remindExpiredToday: boolean;
+  documentGroupingMode?: string;
   enableWhatsAppAlerts: boolean;
   primaryWhatsAppNumber: string | null;
   secondaryWhatsAppNumbers: string[] | null;

@@ -32,6 +32,7 @@ model Client {
   email          String?  @map("email")
   phoneNumber    String?  @map("phone_number")
   whatsappNumber String?  @map("whatsapp_number")
+  whatsappOptIn  Boolean  @default(true) @map("whatsapp_opt_in")
   trnNumber      String?  @map("trn_number")
   address        String?  @db.Text
   status         String   @default("ACTIVE") @map("status")

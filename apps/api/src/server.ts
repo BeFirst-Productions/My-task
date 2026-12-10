@@ -2,13 +2,15 @@ import { buildApp } from "./app.js";
 import { env } from "./config/index.js";
 import { connectDatabase, disconnectDatabase } from "./database/index.js";
 import { ensureDefaultAccounts } from "./modules/auth/auth.service.js";
+import { startExpiryCronScheduler, stopExpiryCronScheduler } from "./modules/notification/expiry-scheduler.service.js";
 
 async function main() {
   const app = buildApp();
 
-  const shutdown = async (signal: string) => {
+    const shutdown = async (signal: string) => {
     console.log(`\n🛑 Received ${signal}. Shutting down gracefully...`);
     try {
+      stopExpiryCronScheduler();
       await app.close();
       await disconnectDatabase();
       console.log("✅ Server and database connections successfully closed.");
@@ -41,6 +43,7 @@ async function main() {
     // Verify and log Database connection
     await connectDatabase();
     await ensureDefaultAccounts();
+    startExpiryCronScheduler();
     console.log("========================================\n");
   } catch (err) {
     console.error("❌ Failed to start API server:", err);

@@ -188,6 +188,33 @@ export function OrganisationListingView({
     setEditingOrg(org);
   };
 
+  const handleSendWhatsAppRenewal = (org: OrganisationListItem) => {
+    const rawPhone =
+      org.notificationConfig?.primaryWhatsAppNumber ||
+      (org.users as any[])?.find((u: any) => u.role === "SUPER_ADMIN")?.phoneNumber ||
+      (org.users as any[])?.[0]?.phoneNumber;
+
+    if (!rawPhone) {
+      alert(`No WhatsApp number registered for ${org.companyName}. Please add a contact number in Edit Organisation.`);
+      return;
+    }
+
+    let clean = rawPhone.replace(/\D/g, "");
+    if (clean.startsWith("05") && clean.length === 10) {
+      clean = "971" + clean.slice(1);
+    } else if (clean.startsWith("5") && clean.length === 9) {
+      clean = "971" + clean;
+    }
+
+    const adminUser = (org.users as any[])?.find((u: any) => u.role === "SUPER_ADMIN") || (org.users as any[])?.[0];
+    const adminName = adminUser?.fullName || adminUser?.username || org.companyName;
+
+    const message = `Hello ${adminName},\n\nThis is an official notice regarding your Befirst SaaS Subscription for "${org.companyName}".\nYour platform plan is due for renewal.\n\nPlease visit your billing portal or contact platform management to ensure uninterrupted access.\n\nThank you,\nPlatform Administration`;
+
+    const url = `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank");
+  };
+
   const handleDelete = (org: OrganisationListItem) => {
     setDeletingOrg(org);
     setDeleteError(null);
@@ -618,6 +645,17 @@ export function OrganisationListingView({
                             <ExternalLink className="h-3 w-3 text-indigo-400" />
                             <span>Dashboard</span>
                           </Link>
+
+                          {/* WhatsApp Renewal Button */}
+                          <button
+                            type="button"
+                            onClick={() => handleSendWhatsAppRenewal(org)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-white text-xs font-semibold transition-all shadow-sm"
+                            title="Send 1-Click WhatsApp plan renewal notice"
+                          >
+                            <MessageSquare className="h-3 w-3 text-emerald-400" />
+                            <span>WhatsApp</span>
+                          </button>
 
                           {/* Edit Button */}
                           <button

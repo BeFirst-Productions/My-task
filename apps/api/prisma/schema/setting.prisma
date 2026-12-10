@@ -84,6 +84,7 @@ model Setting {
   remind3DaysBefore        Boolean @default(true) @map("remind_3_days_before")
   remind1DayBefore         Boolean @default(true) @map("remind_1_day_before")
   remindExpiredToday       Boolean @default(true) @map("remind_expired_today")
+  documentGroupingMode     String  @default("PER_DOCUMENT") @map("document_grouping_mode")
   enableWhatsAppAlerts     Boolean @default(true) @map("enable_whatsapp_alerts")
   primaryWhatsAppNumber    String? @map("primary_whatsapp_number")
   secondaryWhatsAppNumbers Json?   @map("secondary_whatsapp_numbers")

@@ -196,6 +196,7 @@ model Client {
   email          String?  @map("email")
   phoneNumber    String?  @map("phone_number")
   whatsappNumber String?  @map("whatsapp_number")
+  whatsappOptIn  Boolean  @default(true) @map("whatsapp_opt_in")
   trnNumber      String?  @map("trn_number")
   address        String?  @db.Text
   status         String   @default("ACTIVE") @map("status")
@@ -355,13 +356,19 @@ model DocumentNotification {
   scheduledFor     DateTime            @map("scheduled_for") // Trigger timestamp (expiryDate - X days)
 
   // Dispatch & Delivery Details
-  channel      NotificationChannel @default(WHATSAPP) @map("channel")
-  recipient    String              @map("recipient") // Target WhatsApp number or email
-  title        String              @map("title")
-  message      String              @map("message") @db.Text
-  status       NotificationStatus  @default(PENDING) @map("status")
-  sentAt       DateTime?           @map("sent_at")
-  errorDetails String?             @map("error_details") @db.Text
+  channel       NotificationChannel @default(WHATSAPP) @map("channel")
+  recipient     String              @map("recipient") // Target WhatsApp number or email
+  title         String              @map("title")
+  message       String              @map("message") @db.Text
+  status        NotificationStatus  @default(PENDING) @map("status")
+  sentAt        DateTime?           @map("sent_at")
+  deliveredAt   DateTime?           @map("delivered_at")
+  readAt        DateTime?           @map("read_at")
+  wamid         String?             @map("wamid")
+  attemptCount  Int                 @default(0) @map("attempt_count")
+  lastAttemptAt DateTime?           @map("last_attempt_at")
+  templateName  String?             @map("template_name")
+  errorDetails  String?             @map("error_details") @db.Text
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -375,6 +382,7 @@ model DocumentNotification {
   @@index([status])
   @@index([scheduledFor])
   @@index([daysBeforeExpiry])
+  @@index([wamid])
   @@map("document_notifications")
 }
 
@@ -397,6 +405,62 @@ model SystemNotification {
   @@map("system_notifications")
 }
 
+model WhatsAppAccount {
+  id             String @id @default(uuid())
+  organisationId String @unique @map("organisation_id")
+
+  // Meta Cloud API Setup
+  phoneNumberId      String  @map("phone_number_id")
+  wabaId             String  @map("waba_id")
+  displayPhoneNumber String? @map("display_phone_number")
+  verifiedName       String? @map("verified_name")
+  qualityRating      String? @default("GREEN") @map("quality_rating")
+
+  // Encrypted System User Permanent Access Token
+  encryptedAccessToken String @map("encrypted_access_token") @db.Text
+  tokenLast4           String @map("token_last_4")
+
+  // Operational State & Coexistence
+  isActive            Boolean   @default(true) @map("is_active")
+  isCoexistenceActive Boolean   @default(true) @map("is_coexistence_active")
+  healthStatus        String    @default("HEALTHY") @map("health_status")
+  lastHealthCheck     DateTime? @map("last_health_check")
+  errorMessage        String?   @map("error_message") @db.Text
+
+  // Webhook Secret
+  webhookVerifyToken String? @map("webhook_verify_token")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  organisation Organisation       @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  templates    WhatsAppTemplate[]
+
+  @@map("whatsapp_accounts")
+}
+
+model WhatsAppTemplate {
+  id                String  @id @default(uuid())
+  whatsappAccountId String  @map("whatsapp_account_id")
+  name              String  @map("name")
+  category          String  @default("UTILITY") @map("category")
+  language          String  @default("en") @map("language")
+  status            String  @default("APPROVED") @map("status")
+  bodyContent       String  @map("body_content") @db.Text
+  headerContent     String? @map("header_content")
+  footerContent     String? @map("footer_content")
+  metaTemplateId    String? @map("meta_template_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  whatsappAccount WhatsAppAccount @relation(fields: [whatsappAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([whatsappAccountId, name, language])
+  @@map("whatsapp_templates")
+}
+
 model Organisation {
   id              String  @id @default(uuid())
   companyName     String  @map("company_name")
@@ -415,6 +479,7 @@ model Organisation {
   // Relationships
   users                 User[]
   notificationConfig    NotificationConfig?
+  whatsappAccount       WhatsAppAccount?
   auditLogs             AuditLog[]
   clients               Client[]
   documents             Document[]
@@ -549,6 +614,7 @@ model Setting {
   remind3DaysBefore        Boolean @default(true) @map("remind_3_days_before")
   remind1DayBefore         Boolean @default(true) @map("remind_1_day_before")
   remindExpiredToday       Boolean @default(true) @map("remind_expired_today")
+  documentGroupingMode     String  @default("PER_DOCUMENT") @map("document_grouping_mode")
   enableWhatsAppAlerts     Boolean @default(true) @map("enable_whatsapp_alerts")
   primaryWhatsAppNumber    String? @map("primary_whatsapp_number")
   secondaryWhatsAppNumbers Json?   @map("secondary_whatsapp_numbers")
