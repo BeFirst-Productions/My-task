@@ -58,7 +58,7 @@ export function ServiceManageView({
 
   // Inline Quick Add states per category
   const [quickAddRow, setQuickAddRow] = useState<{
-    [mainId: string]: { name: string; price: string };
+    [mainId: string]: { name: string; price: string; vat: string };
   }>({});
 
   // Modals state
@@ -226,6 +226,7 @@ export function ServiceManageView({
       description: string;
       governmentFee?: number;
       serviceFee?: number;
+      vat?: number | null;
       status: "ACTIVE" | "INACTIVE";
     }>;
   }) => {
@@ -242,6 +243,7 @@ export function ServiceManageView({
             price: row.price,
             currency: row.currency,
             description: row.description,
+            vat: row.vat ?? null,
             status: row.status,
           })),
         },
@@ -310,6 +312,7 @@ export function ServiceManageView({
       description: string;
       governmentFee?: number;
       serviceFee?: number;
+      vat?: number | null;
       status: "ACTIVE" | "INACTIVE";
     }
   ) => {
@@ -370,7 +373,7 @@ export function ServiceManageView({
 
   // Inline Quick Add Handler
   const handleQuickAddSubcategory = async (mainServiceId: string) => {
-    const current = quickAddRow[mainServiceId] || { name: "", price: "" };
+    const current = quickAddRow[mainServiceId] || { name: "", price: "", vat: "" };
     if (!current.name.trim()) {
       showFeedback("error", "Please enter a subcategory name.");
       return;
@@ -381,6 +384,16 @@ export function ServiceManageView({
       return;
     }
 
+    let vatVal: number | null = null;
+    if (current.vat && current.vat.trim() !== "") {
+      const parsedVat = Number(current.vat);
+      if (isNaN(parsedVat) || parsedVat < 0 || parsedVat > 100) {
+        showFeedback("error", "VAT (%) must be between 0 and 100.");
+        return;
+      }
+      vatVal = parsedVat;
+    }
+
     try {
       const updated = await addInnerService(
         mainServiceId,
@@ -388,6 +401,7 @@ export function ServiceManageView({
           name: current.name.trim(),
           price: priceNum,
           currency: "AED",
+          vat: vatVal,
           description: "",
           status: "ACTIVE",
         },
@@ -396,7 +410,7 @@ export function ServiceManageView({
       setServices((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
       setQuickAddRow((prev) => ({
         ...prev,
-        [mainServiceId]: { name: "", price: "" },
+        [mainServiceId]: { name: "", price: "", vat: "" },
       }));
       showFeedback("success", `Added "${current.name.trim()}" successfully.`);
     } catch (err) {
@@ -419,12 +433,12 @@ export function ServiceManageView({
 
   const handleExportCSV = () => {
     const rows = [
-      ["Category", "Status", "Subcategory Name", "Price", "Currency", "Subcategory Status"],
+      ["Category", "Status", "Subcategory Name", "Price", "Currency", "VAT (%)", "Subcategory Status"],
     ];
 
     services.forEach((main) => {
       if (!main.innerServices || main.innerServices.length === 0) {
-        rows.push([`"${main.name.replace(/"/g, '""')}"`, main.status, "", "", "", ""]);
+        rows.push([`"${main.name.replace(/"/g, '""')}"`, main.status, "", "", "", "", ""]);
       } else {
         main.innerServices.forEach((inner) => {
           rows.push([
@@ -433,6 +447,7 @@ export function ServiceManageView({
             `"${inner.name.replace(/"/g, '""')}"`,
             String(inner.price),
             inner.currency || "AED",
+            inner.vat !== undefined && inner.vat !== null ? String(inner.vat) : "",
             inner.status,
           ]);
         });
@@ -731,6 +746,7 @@ export function ServiceManageView({
             const inlineRow = quickAddRow[main.id] || {
               name: "",
               price: "",
+              vat: "",
             };
 
             return (
@@ -880,6 +896,7 @@ export function ServiceManageView({
                               <th className="py-3 px-4 font-extrabold text-amber-600 dark:text-amber-400">
                                 Price (AED)
                               </th>
+                              <th className="py-3 px-4">VAT</th>
                               <th className="py-3 px-4 text-center">Status</th>
                               <th className="py-3 px-4 text-right">Actions</th>
                             </tr>
@@ -909,6 +926,16 @@ export function ServiceManageView({
                                   <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs border border-amber-500/20">
                                     {inner.currency || "AED"} {inner.price.toLocaleString()}
                                   </span>
+                                </td>
+
+                                <td className="py-3 px-4">
+                                  {inner.vat !== undefined && inner.vat !== null ? (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono font-semibold text-[11px] border border-sky-500/20">
+                                      {inner.vat}%
+                                    </span>
+                                  ) : (
+                                    <span className="text-[11px] text-slate-400 italic">—</span>
+                                  )}
                                 </td>
 
                                 <td className="py-3 px-4 text-center">
@@ -971,7 +998,7 @@ export function ServiceManageView({
                         </div>
 
                         <div className="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2">
-                          <div className="sm:col-span-8">
+                          <div className="sm:col-span-6">
                             <input
                               type="text"
                               value={inlineRow.name}
@@ -986,10 +1013,11 @@ export function ServiceManageView({
                             />
                           </div>
 
-                          <div className="sm:col-span-4">
+                          <div className="sm:col-span-3">
                             <input
                               type="number"
                               min="0"
+                              step="any"
                               value={inlineRow.price}
                               onChange={(e) =>
                                 setQuickAddRow((prev) => ({
@@ -1000,6 +1028,29 @@ export function ServiceManageView({
                               placeholder="Price in AED"
                               className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161824] text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
                             />
+                          </div>
+
+                          <div className="sm:col-span-3">
+                            <div className="relative">
+                              <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="any"
+                                value={inlineRow.vat}
+                                onChange={(e) =>
+                                  setQuickAddRow((prev) => ({
+                                    ...prev,
+                                    [main.id]: { ...inlineRow, vat: e.target.value },
+                                  }))
+                                }
+                                placeholder="VAT % (Opt.)"
+                                className="w-full pl-3 pr-7 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161824] text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                              />
+                              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 pointer-events-none">
+                                %
+                              </span>
+                            </div>
                           </div>
                         </div>
 

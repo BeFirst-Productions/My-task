@@ -22,6 +22,7 @@ interface SubcategoryFormRow {
   description: string;
   governmentFee?: string | number;
   serviceFee?: string | number;
+  vat?: string | number;
   status: "ACTIVE" | "INACTIVE";
 }
 
@@ -44,6 +45,7 @@ interface CreateOrEditMainServiceModalProps {
       description: string;
       governmentFee?: number;
       serviceFee?: number;
+      vat?: number | null;
       status: "ACTIVE" | "INACTIVE";
     }>;
   }) => Promise<void>;
@@ -90,6 +92,7 @@ export function CreateOrEditMainServiceModal({
             description: is.description || "",
             governmentFee: is.governmentFee ?? "",
             serviceFee: is.serviceFee ?? "",
+            vat: is.vat !== undefined && is.vat !== null ? is.vat : "",
             status: is.status || "ACTIVE",
           }))
         );
@@ -178,6 +181,12 @@ export function CreateOrEditMainServiceModal({
       if (row.price === "" || isNaN(Number(row.price)) || Number(row.price) < 0) {
         newErrors[`sub_price_${i}`] = `Valid price is required for "${row.name}".`;
       }
+      if (row.vat !== undefined && String(row.vat).trim() !== "") {
+        const vatNum = Number(row.vat);
+        if (isNaN(vatNum) || vatNum < 0 || vatNum > 100) {
+          newErrors[`sub_vat_${i}`] = `VAT (%) must be 0–100.`;
+        }
+      }
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -202,6 +211,10 @@ export function CreateOrEditMainServiceModal({
           description: row.description.trim(),
           governmentFee: row.governmentFee ? Number(row.governmentFee) : undefined,
           serviceFee: row.serviceFee ? Number(row.serviceFee) : undefined,
+          vat:
+            row.vat !== undefined && String(row.vat).trim() !== ""
+              ? Number(row.vat)
+              : null,
           status: row.status,
         })),
       });
@@ -375,7 +388,7 @@ export function CreateOrEditMainServiceModal({
                     </div>
 
                     {/* Subcategory Name */}
-                    <div className="sm:col-span-6">
+                    <div className="sm:col-span-5">
                       <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                         Subcategory Name <span className="text-rose-500">*</span>
                       </label>
@@ -389,12 +402,12 @@ export function CreateOrEditMainServiceModal({
                     </div>
 
                     {/* Price */}
-                    <div className="sm:col-span-4">
+                    <div className="sm:col-span-3">
                       <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                         Service Price ({row.currency || currency}) <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-500 pointer-events-none">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-amber-500 pointer-events-none">
                           {row.currency || currency}
                         </span>
                         <input
@@ -404,12 +417,39 @@ export function CreateOrEditMainServiceModal({
                           value={row.price}
                           onChange={(e) => handleSubcategoryChange(idx, "price", e.target.value)}
                           placeholder="0.00"
-                          className="w-full pl-12 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-[#11131c] text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                          className="w-full pl-11 pr-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-[#11131c] text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
                         />
                       </div>
                       {errors[`sub_price_${idx}`] && (
                         <p className="text-[10px] text-rose-500 mt-1 font-medium">
                           {errors[`sub_price_${idx}`]}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* VAT % (Optional) */}
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                        VAT % <span className="text-slate-400 font-normal">(Opt.)</span>
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="any"
+                          value={row.vat ?? ""}
+                          onChange={(e) => handleSubcategoryChange(idx, "vat", e.target.value)}
+                          placeholder="0"
+                          className="w-full pl-2.5 pr-6 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-[#11131c] text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                        />
+                        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 pointer-events-none">
+                          %
+                        </span>
+                      </div>
+                      {errors[`sub_vat_${idx}`] && (
+                        <p className="text-[10px] text-rose-500 mt-1 font-medium">
+                          {errors[`sub_vat_${idx}`]}
                         </p>
                       )}
                     </div>

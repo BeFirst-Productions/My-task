@@ -157,6 +157,7 @@ exports.Prisma.ServiceItemScalarFieldEnum = {
   currency: 'currency',
   governmentFee: 'governmentFee',
   serviceFee: 'serviceFee',
+  vat: 'vat',
   isActive: 'isActive',
   status: 'status',
   createdAt: 'createdAt',
