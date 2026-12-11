@@ -1,3 +1,5 @@
+import { getRootDomain, isIpHostname, isLocalHostname, shouldUseWildcardSubdomains } from "@/lib/tenant-routing";
+
 /**
  * Authentication Service for Next.js Web Application
  * Handles authentication, token persistence, and role-based redirects.
@@ -142,24 +144,18 @@ export async function loginUser(credentials: LoginCredentials): Promise<{ token:
       console.warn("[Auth] localStorage access failed or restricted:", storageErr);
     }
 
-    // Support sharing session across wildcard subdomains in custom production domains
+    // Share session cookie across wildcard subdomains only when wildcard subdomains are enabled on a real domain
     const hostname = window.location.hostname.toLowerCase();
-    const isLocalhost =
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname.endsWith(".localhost") ||
-      hostname.endsWith(".lvh.me");
     let domainClause = "";
 
-    // On *.vercel.app, wildcard domain cookies are blocked by browsers (Public Suffix List),
-    // so we keep domainClause empty to scope the cookie to the current origin host.
-    if (!isLocalhost && !hostname.endsWith(".vercel.app") && hostname.includes(".")) {
-      const parts = hostname.split(".");
-      // Extracts root domain, e.g. "ibh.yourdomain.com" -> "yourdomain.com"
-      if (parts.length >= 2) {
-        const rootDomain = parts.slice(-2).join(".");
-        domainClause = `; domain=.${rootDomain}`;
-      }
+    if (
+      !isLocalHostname(hostname) &&
+      !isIpHostname(hostname) &&
+      !hostname.endsWith(".vercel.app") &&
+      shouldUseWildcardSubdomains(hostname) &&
+      hostname.includes(".")
+    ) {
+      domainClause = `; domain=.${getRootDomain(hostname)}`;
     }
 
     const secureClause = window.location.protocol === "https:" ? "; Secure" : "";
@@ -219,20 +215,22 @@ export function logoutUser(): void {
     // Clear local host cookie
     document.cookie = `${TOKEN_KEY}=; path=/; max-age=0; SameSite=Lax`;
 
-    // Clear wildcard root domain cookie (production only)
+    // Clear wildcard root domain cookie (if set)
     const hostname = window.location.hostname.toLowerCase();
-    const isLocalhost =
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname.endsWith(".localhost") ||
-      hostname.endsWith(".lvh.me");
 
-    if (!isLocalhost && !hostname.endsWith(".vercel.app") && hostname.includes(".")) {
-      const parts = hostname.split(".");
-      if (parts.length >= 2) {
-        const rootDomain = parts.slice(-2).join(".");
-        document.cookie = `${TOKEN_KEY}=; path=/; domain=.${rootDomain}; max-age=0; SameSite=Lax`;
-      }
+    if (
+      !isLocalHostname(hostname) &&
+      !isIpHostname(hostname) &&
+      !hostname.endsWith(".vercel.app") &&
+      hostname.includes(".")
+    ) {
+      document.cookie = `${TOKEN_KEY}=; path=/; domain=.${getRootDomain(hostname)}; max-age=0; SameSite=Lax`;
+    }
+
+    const orgPathMatch = window.location.pathname.match(/^\/org\/([^/]+)(?:\/|$)/i);
+    if (orgPathMatch && orgPathMatch[1] && orgPathMatch[1].toLowerCase() !== "dashboard") {
+      window.location.href = `/org/${orgPathMatch[1].toLowerCase()}/login`;
+      return;
     }
 
     window.location.href = "/login";

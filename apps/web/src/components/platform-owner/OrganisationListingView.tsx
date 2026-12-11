@@ -26,6 +26,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
+import { getTenantLoginUrl, getRootDomain, shouldUseWildcardSubdomains } from "@/lib/tenant-routing";
 import {
   getOrganisations,
   deleteOrganisation,
@@ -483,23 +484,12 @@ export function OrganisationListingView({
                               {resolvedName}
                             </span>
                             {(() => {
-                              const isLocal =
-                                typeof window !== "undefined" &&
-                                (window.location.hostname === "localhost" ||
-                                  window.location.hostname.endsWith(".localhost") ||
-                                  window.location.hostname.endsWith(".lvh.me"));
-                              const port =
-                                typeof window !== "undefined" && window.location.port
-                                  ? `:${window.location.port}`
-                                  : "";
-                              const rootDomain =
-                                typeof window !== "undefined" && !isLocal
-                                  ? window.location.hostname.replace(/^(admin|platform|www)\./, "")
-                                  : process.env.NEXT_PUBLIC_ROOT_DOMAIN || "mytask.com";
-                              const targetHref = isLocal
-                                ? `http://${org.subdomain}.localhost${port}`
-                                : `https://${org.subdomain}.${rootDomain}`;
-                              const displayDomain = `${org.subdomain}.${rootDomain}`;
+                              const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+                              const targetHref = getTenantLoginUrl(org.subdomain);
+                              const displayDomain =
+                                typeof window !== "undefined" && shouldUseWildcardSubdomains(hostname)
+                                  ? `${org.subdomain}.${hostname.endsWith(".localhost") || hostname === "localhost" ? "localhost" : getRootDomain(hostname)}`
+                                  : `/org/${org.subdomain}/login`;
 
                               return (
                                 <a
@@ -507,7 +497,7 @@ export function OrganisationListingView({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 text-[11px] font-mono text-sky-400 hover:text-sky-300 hover:underline truncate mt-0.5"
-                                  title={displayDomain}
+                                  title={targetHref}
                                 >
                                   <Globe className="h-3 w-3 shrink-0 text-slate-500" />
                                   <span>{displayDomain}</span>

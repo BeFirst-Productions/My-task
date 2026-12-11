@@ -18,6 +18,7 @@ import { TaskCreateView } from "@/components/organization/TaskCreateView";
 import { OrgTokensView } from "@/components/tokens/OrgTokensView";
 import { ShieldAlert, Armchair } from "lucide-react";
 import { getAuthHeaders } from "@/services/auth.service";
+import { extractSubdomainFromHost } from "@/lib/tenant-routing";
 
 // New Workflow Components
 import { ClientCreateView } from "@/components/clients/ClientCreateView";
@@ -62,8 +63,13 @@ function DynamicOrgDashboardContent() {
   useEffect(() => {
     if (!authLoading) {
       if (!isAuthenticated || !user) {
-        const returnUrl = window.location.pathname + window.location.search;
-        router.replace(`/login?redirect=${encodeURIComponent(returnUrl)}`);
+        const hostSub = typeof window !== "undefined" ? extractSubdomainFromHost(window.location.hostname) : null;
+        if (hostSub) {
+          const returnUrl = window.location.pathname + window.location.search;
+          router.replace(`/login?redirect=${encodeURIComponent(returnUrl)}`);
+        } else {
+          router.replace(`/org/${slug.toLowerCase()}/login`);
+        }
         return;
       }
 

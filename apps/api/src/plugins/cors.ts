@@ -29,7 +29,8 @@ export const corsPlugin: FastifyPluginAsync = async (fastify) => {
       // Support wildcard subdomains: e.g. https://*.yourdomain.com or http://*.localhost:3000
       const isWildcardMatch = configuredOrigins.some((allowed) => {
         try {
-          const allowedHost = new URL(allowed).hostname.replace(/^www\./, "");
+          const normalizedAllowed = allowed.includes("://") ? allowed : `https://${allowed}`;
+          const allowedHost = new URL(normalizedAllowed).hostname.replace(/^(\*\.|www\.)/, "");
           const originHost = new URL(cleanOrigin).hostname;
           return originHost === allowedHost || originHost.endsWith(`.${allowedHost}`);
         } catch {
