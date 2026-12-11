@@ -7,6 +7,7 @@ export interface ServiceItemData {
   description?: string | null;
   basePrice: number | string;
   estimatedDays?: number | null;
+  vat?: number | string | null;
   isActive: boolean;
 }
 
@@ -19,20 +20,61 @@ export interface ServiceCategoryData {
 }
 
 export async function fetchServiceCatalog(organisationId?: string): Promise<ServiceCategoryData[]> {
+  const q = organisationId ? `?organisationId=${encodeURIComponent(organisationId)}` : "";
+
   try {
-    const q = organisationId ? `?organisationId=${encodeURIComponent(organisationId)}` : "";
     const res = await fetch(`/api/service-catalog${q}`, {
       headers: getAuthHeaders(),
+      credentials: "include",
+      cache: "no-store",
     });
     if (res.ok) {
       const json = await res.json();
-      if (json.success && Array.isArray(json.data)) {
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
         return json.data;
       }
+    } else {
+      console.warn(`/api/service-catalog responded with status ${res.status}`);
     }
   } catch (err) {
     console.error("Failed to fetch service catalog:", err);
   }
+
+  // Fallback to /api/services in case /api/service-catalog returned empty or failed
+  try {
+    const fallbackRes = await fetch(`/api/services${q}`, {
+      headers: getAuthHeaders(),
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (fallbackRes.ok) {
+      const json = await fallbackRes.json();
+      if (json.success && Array.isArray(json.data)) {
+        return (json.data as MainService[])
+          .filter((cat) => cat.status !== "INACTIVE")
+          .map((cat) => ({
+            id: cat.id,
+            name: cat.name,
+            type: cat.department || "CUSTOM",
+            description: cat.description || "",
+            services: (cat.innerServices || [])
+              .filter((sub) => sub.status !== "INACTIVE")
+              .map((sub) => ({
+                id: sub.id,
+                categoryId: cat.id,
+                name: sub.name,
+                description: sub.description || "",
+                basePrice: sub.price,
+                vat: sub.vat ?? null,
+                isActive: sub.status === "ACTIVE",
+              })),
+          }));
+      }
+    }
+  } catch (fallbackErr) {
+    console.error("Fallback /api/services failed:", fallbackErr);
+  }
+
   return [];
 }
 

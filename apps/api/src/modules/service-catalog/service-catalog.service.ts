@@ -66,7 +66,7 @@ export async function getOrSeedServiceCatalog(organisationId?: string) {
   });
 
   if (existingCategories.length > 0) {
-    return existingCategories;
+    return existingCategories.filter((cat) => cat.status !== "INACTIVE");
   }
 
   // Seed default catalog for this organisation

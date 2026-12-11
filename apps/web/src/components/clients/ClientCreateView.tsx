@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   ArrowLeft,
   Building2,
@@ -78,54 +78,52 @@ export function ClientCreateView({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    async function loadData() {
-      setIsLoadingCatalog(true);
-      try {
-        const [cats, staffData] = await Promise.all([
-          fetchServiceCatalog(orgId || orgSubdomain),
-          fetchSalesStaff(orgId || orgSubdomain),
-        ]);
+  const loadCatalogAndStaff = useCallback(async () => {
+    setIsLoadingCatalog(true);
+    try {
+      const [cats, staffData] = await Promise.all([
+        fetchServiceCatalog(orgId || orgSubdomain),
+        fetchSalesStaff(orgId || orgSubdomain),
+      ]);
 
-        if (mounted) {
-          setCatalog(cats);
-          if (cats.length > 0) {
-            setActiveCategoryId(cats[0].id);
-          }
-
-          // Strictly real sales staff from the database (role SALES_STAFF)
-          const salesStaffOnly = staffData
-            .filter((s: any) => s.role === "SALES_STAFF" || !s.role) // in case backend returns only SALES_STAFF
-            .map((s: any) => ({
-              id: s.id,
-              name: s.fullName || s.name || s.username,
-              role: s.role || "SALES_STAFF",
-              department: s.department,
-              email: s.email,
-            }));
-
-          setStaffList(salesStaffOnly);
-
-          // Select logged-in user if they are SALES_STAFF, otherwise leave unassigned by default
-          if (user?.role === "SALES_STAFF" && user?.id) {
-            setSelectedSalesStaffId(user.id);
-          } else {
-            setSelectedSalesStaffId("");
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to load catalog or sales staff:", err);
-      } finally {
-        if (mounted) setIsLoadingCatalog(false);
+      setCatalog(cats);
+      if (cats.length > 0) {
+        setActiveCategoryId((prev) =>
+          prev && cats.some((c) => c.id === prev) ? prev : cats[0].id
+        );
+      } else {
+        setActiveCategoryId("");
       }
-    }
 
-    loadData();
-    return () => {
-      mounted = false;
-    };
+      // Strictly real sales staff from the database (role SALES_STAFF)
+      const salesStaffOnly = staffData
+        .filter((s: any) => s.role === "SALES_STAFF" || !s.role) // in case backend returns only SALES_STAFF
+        .map((s: any) => ({
+          id: s.id,
+          name: s.fullName || s.name || s.username,
+          role: s.role || "SALES_STAFF",
+          department: s.department,
+          email: s.email,
+        }));
+
+      setStaffList(salesStaffOnly);
+
+      // Select logged-in user if they are SALES_STAFF, otherwise leave unassigned by default
+      if (user?.role === "SALES_STAFF" && user?.id) {
+        setSelectedSalesStaffId(user.id);
+      } else {
+        setSelectedSalesStaffId("");
+      }
+    } catch (err) {
+      console.warn("Failed to load catalog or sales staff:", err);
+    } finally {
+      setIsLoadingCatalog(false);
+    }
   }, [orgId, orgSubdomain, user]);
+
+  useEffect(() => {
+    loadCatalogAndStaff();
+  }, [loadCatalogAndStaff]);
 
   // Handle phone changes with auto-sync to WhatsApp if "same as contact" is checked
   const handlePhoneChange = (val: string) => {
@@ -598,25 +596,43 @@ export function ClientCreateView({
 
               {/* Service Category Dropdown Selector */}
               <div className="mb-6">
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
-                  Service Category <span className="text-rose-500">*</span>
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+                    Service Category <span className="text-rose-500">*</span>
+                  </label>
+                  {!isLoadingCatalog && catalog.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={loadCatalogAndStaff}
+                      className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                    >
+                      Retry Loading Services
+                    </button>
+                  )}
+                </div>
                 <div className="relative">
                   <Layers className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                   <select
                     value={activeCategoryId}
                     onChange={(e) => setActiveCategoryId(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-9 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/20 cursor-pointer shadow-2xs"
+                    disabled={isLoadingCatalog || catalog.length === 0}
+                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-9 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/20 cursor-pointer shadow-2xs disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {catalog.map((cat) => {
-                      const countSelected = selectedServices.filter((s) => s.categoryName === cat.name).length;
-                      return (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.name} ({cat.services?.length || 0} services)
-                          {countSelected > 0 ? ` — ${countSelected} selected` : ""}
-                        </option>
-                      );
-                    })}
+                    {isLoadingCatalog ? (
+                      <option value="">Loading service categories...</option>
+                    ) : catalog.length === 0 ? (
+                      <option value="">No service categories available</option>
+                    ) : (
+                      catalog.map((cat) => {
+                        const countSelected = selectedServices.filter((s) => s.categoryName === cat.name).length;
+                        return (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name} ({cat.services?.length || 0} services)
+                            {countSelected > 0 ? ` — ${countSelected} selected` : ""}
+                          </option>
+                        );
+                      })
+                    )}
                   </select>
                   <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                 </div>

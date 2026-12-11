@@ -6,7 +6,8 @@ export async function getServiceCatalogHandler(
   reply: FastifyReply
 ) {
   try {
-    const orgId = request.query.organisationId;
+    const user = (request as any).user;
+    const orgId = request.query.organisationId || user?.organisationId;
     const catalog = await getOrSeedServiceCatalog(orgId);
     return reply.status(200).send({
       success: true,
