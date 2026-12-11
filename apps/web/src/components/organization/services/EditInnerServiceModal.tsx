@@ -28,6 +28,7 @@ export function EditInnerServiceModal({
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [currency, setCurrency] = useState("AED");
+  const [vat, setVat] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<"ACTIVE" | "INACTIVE">("ACTIVE");
 
@@ -39,6 +40,11 @@ export function EditInnerServiceModal({
       setName(innerService.name || "");
       setPrice(String(innerService.price ?? ""));
       setCurrency(innerService.currency || "AED");
+      setVat(
+        innerService.vat !== undefined && innerService.vat !== null
+          ? String(innerService.vat)
+          : ""
+      );
       setDescription(innerService.description || "");
       setStatus(innerService.status || "ACTIVE");
       setErrors({});
@@ -59,6 +65,13 @@ export function EditInnerServiceModal({
       newErrors.price = "A valid positive price is required.";
     }
 
+    if (vat.trim() !== "") {
+      const vatNum = Number(vat);
+      if (isNaN(vatNum) || vatNum < 0 || vatNum > 100) {
+        newErrors.vat = "VAT (%) must be between 0 and 100.";
+      }
+    }
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -70,6 +83,7 @@ export function EditInnerServiceModal({
         name: name.trim(),
         price: Number(price),
         currency,
+        vat: vat.trim() !== "" ? Number(vat) : null,
         description: description.trim(),
         status,
       });
@@ -171,6 +185,29 @@ export function EditInnerServiceModal({
                 ))}
               </select>
             </div>
+          </div>
+
+          {/* VAT (Optional) */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              VAT (%) <span className="text-slate-400 font-normal">(Optional)</span>
+            </label>
+            <div className="relative">
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="any"
+                value={vat}
+                onChange={(e) => setVat(e.target.value)}
+                placeholder="e.g. 5 (leave blank if not applicable)"
+                className="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d28] text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              />
+              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">
+                %
+              </span>
+            </div>
+            {errors.vat && <p className="text-[11px] text-rose-500 mt-1">{errors.vat}</p>}
           </div>
 
           <div>

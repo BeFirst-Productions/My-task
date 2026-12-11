@@ -14,9 +14,7 @@ import {
   SlidersHorizontal,
   ChevronDown,
   RefreshCw,
-  Printer,
   FileSpreadsheet,
-  FileJson,
   Building2,
   Clock,
   ShieldCheck,
@@ -174,6 +172,7 @@ export function OrgReportsAnalyticsView({
   const [timeframe, setTimeframe] = useState<string>("this_year");
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>("all");
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [showCustomizeModal, setShowCustomizeModal] = useState(false);
 
   // Interactive Hover Tooltips
@@ -312,22 +311,205 @@ export function OrgReportsAnalyticsView({
     setShowExportMenu(false);
   };
 
-  // JSON Export Handler
-  const handleExportJSON = () => {
-    if (!data) return;
-    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(data, null, 2))}`;
-    const link = document.createElement("a");
-    link.setAttribute("href", jsonString);
-    link.setAttribute("download", `${orgSubdomain || "organisation"}_analytics_${timeframe}.json`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setShowExportMenu(false);
-  };
+  // PDF Export Handler
+  const handleExportPDF = async () => {
+    if (!data || isExportingPdf) return;
+    setIsExportingPdf(true);
+    try {
+      const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+        import("jspdf"),
+        import("jspdf-autotable"),
+      ]);
 
-  const handlePrint = () => {
-    setShowExportMenu(false);
-    window.print();
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const timeframeLabel =
+        timeframe === "this_year"
+          ? "This Year"
+          : timeframe === "last_6_months"
+          ? "Last 6 Months"
+          : "This Month";
+      const formatAed = (val: number) =>
+        `AED ${Number(val || 0).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`;
+
+      // Header Banner
+      doc.setFillColor(17, 19, 26);
+      doc.rect(0, 0, pageWidth, 34, "F");
+
+      doc.setFillColor(245, 158, 11);
+      doc.rect(0, 32, pageWidth, 2, "F");
+
+      doc.setTextColor(245, 158, 11);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text("MY TASK • EXECUTIVE REPORT & ANALYTICS", 14, 12);
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(17);
+      doc.text(orgName, 14, 21);
+
+      doc.setTextColor(203, 213, 225);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.text(
+        `Period: ${timeframeLabel}   |   Generated: ${new Date().toLocaleString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })}`,
+        14,
+        28
+      );
+
+      let cursorY = 42;
+
+      const addSectionTitle = (title: string) => {
+        if (cursorY > 260) {
+          doc.addPage();
+          cursorY = 16;
+        }
+        doc.setTextColor(15, 23, 42);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.text(title, 14, cursorY);
+        cursorY += 3;
+      };
+
+      const getNextY = (fallback: number) =>
+        ((doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? fallback) + 8;
+
+      // 1. Primary KPI Summary
+      addSectionTitle("1. Executive KPI Summary");
+      autoTable(doc, {
+        startY: cursorY,
+        head: [["Metric", "Value", "Notes / Growth"]],
+        body: [
+          ["Total Clients", String(data.kpis.totalClients), `${data.kpis.clientGrowthPct >= 0 ? "+" : ""}${data.kpis.clientGrowthPct}% vs prior period`],
+          ["Total Documents", String(data.kpis.totalDocuments), `${data.kpis.documentGrowthPct >= 0 ? "+" : ""}${data.kpis.documentGrowthPct}% vs prior period`],
+          ["Active Tasks", String(data.kpis.activeTasks), `${data.kpis.taskGrowthPct >= 0 ? "+" : ""}${data.kpis.taskGrowthPct}% vs prior period`],
+          ["Total Invoices", String(data.kpis.totalInvoices), `${data.kpis.invoiceGrowthPct >= 0 ? "+" : ""}${data.kpis.invoiceGrowthPct}% vs prior period`],
+          ["Total Revenue", formatAed(data.kpis.totalRevenue), `${data.kpis.revenueGrowthPct >= 0 ? "+" : ""}${data.kpis.revenueGrowthPct}% vs prior period`],
+          ["Escrow Wallet Funds", formatAed(data.kpis.totalWalletBalance), "Liquid client deposit funds"],
+          ["Avg. Revenue / Client", formatAed(data.kpis.avgRevenuePerClient), "Average revenue per account"],
+          ["Service Delivery Rate", `${data.kpis.taskCompletionRate}%`, "Completed tasks ratio"],
+          ["Compliance Vault Health", `${data.kpis.complianceRate}%`, "Documents in good standing"],
+        ],
+        theme: "striped",
+        headStyles: { fillColor: [245, 158, 11], textColor: [15, 23, 42], fontStyle: "bold" },
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        margin: { left: 14, right: 14 },
+      });
+      cursorY = getNextY(cursorY + 50);
+
+      // 2. Invoicing & Document Compliance
+      addSectionTitle("2. Invoicing Realization & Document Compliance");
+      autoTable(doc, {
+        startY: cursorY,
+        head: [["Category", "Status", "Count", "Share / Amount"]],
+        body: [
+          ["Invoicing", "Converted / Paid", String(data.invoiceStatus.paid.count), `${data.invoiceStatus.paid.percentage}% (${formatAed(data.invoiceStatus.paid.amount)})`],
+          ["Invoicing", "Pending Settlement", String(data.invoiceStatus.pending.count), `${data.invoiceStatus.pending.percentage}% (${formatAed(data.invoiceStatus.pending.amount)})`],
+          ["Invoicing", "Cancelled / Overdue", String(data.invoiceStatus.overdue.count), `${data.invoiceStatus.overdue.percentage}% (${formatAed(data.invoiceStatus.overdue.amount)})`],
+          ["Documents", "Valid / Good Standing", String(data.documentStatus.valid.count), `${data.documentStatus.valid.percentage}%`],
+          ["Documents", "Expiring Soon (<30 Days)", String(data.documentStatus.expiringSoon.count), `${data.documentStatus.expiringSoon.percentage}%`],
+          ["Documents", "Expired / Urgent", String(data.documentStatus.expired.count), `${data.documentStatus.expired.percentage}%`],
+        ],
+        theme: "grid",
+        headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        margin: { left: 14, right: 14 },
+      });
+      cursorY = getNextY(cursorY + 40);
+
+      // 3. Top Corporate Services
+      if (data.topServices && data.topServices.length > 0) {
+        addSectionTitle("3. Top In-Demand Corporate Services");
+        autoTable(doc, {
+          startY: cursorY,
+          head: [["Service Name", "Category", "Orders", "Revenue (AED)"]],
+          body: data.topServices.map((s) => [
+            s.serviceName,
+            s.category || "General",
+            String(s.orderCount),
+            formatAed(s.totalRevenue),
+          ]),
+          theme: "striped",
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+          styles: { fontSize: 8.5, cellPadding: 2.5 },
+          margin: { left: 14, right: 14 },
+        });
+        cursorY = getNextY(cursorY + 35);
+      }
+
+      // 4. Staff Performance & Workload
+      if (data.staffPerformance && data.staffPerformance.length > 0) {
+        addSectionTitle("4. Staff Performance & Workload");
+        autoTable(doc, {
+          startY: cursorY,
+          head: [["Staff Member", "Assigned Tasks", "Completed Tasks", "Completion Rate"]],
+          body: data.staffPerformance.map((st) => [
+            st.staffName,
+            String(st.assignedTasks),
+            String(st.completedTasks),
+            `${st.completionRate}%`,
+          ]),
+          theme: "striped",
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+          styles: { fontSize: 8.5, cellPadding: 2.5 },
+          margin: { left: 14, right: 14 },
+        });
+        cursorY = getNextY(cursorY + 35);
+      }
+
+      // 5. Top Grossing Clients
+      if (data.topClients && data.topClients.length > 0) {
+        addSectionTitle("5. Top Grossing Clients");
+        autoTable(doc, {
+          startY: cursorY,
+          head: [["Client Name", "Total Invoices", "Revenue (AED)"]],
+          body: data.topClients.map((c) => [
+            c.clientName,
+            String(c.totalInvoices),
+            formatAed(c.revenue),
+          ]),
+          theme: "striped",
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+          styles: { fontSize: 8.5, cellPadding: 2.5 },
+          margin: { left: 14, right: 14 },
+        });
+      }
+
+      // Footer on every page
+      const totalPages = doc.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(148, 163, 184);
+        doc.text(
+          `${orgName} • Confidential Analytics Report`,
+          14,
+          doc.internal.pageSize.getHeight() - 8
+        );
+        doc.text(
+          `Page ${i} of ${totalPages}`,
+          pageWidth - 14,
+          doc.internal.pageSize.getHeight() - 8,
+          { align: "right" }
+        );
+      }
+
+      doc.save(`${orgSubdomain || "organisation"}_executive_report_${timeframe}.pdf`);
+      setShowExportMenu(false);
+    } catch (err) {
+      console.error("Failed to generate PDF report:", err);
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const renderGrowthBadge = (pct: number) => {
@@ -494,27 +676,21 @@ export function OrgReportsAnalyticsView({
               <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-[#161924] border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 z-40 animate-in fade-in zoom-in-95">
                 <button
                   type="button"
+                  onClick={handleExportPDF}
+                  disabled={!data || isExportingPdf}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-amber-500/10 hover:text-amber-500 transition-colors text-left cursor-pointer disabled:opacity-50"
+                >
+                  <FileText className="h-4 w-4 text-rose-500" />
+                  <span>{isExportingPdf ? "Generating PDF..." : "Export as PDF (.pdf)"}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleExportCSV}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-amber-500/10 hover:text-amber-500 transition-colors text-left cursor-pointer"
+                  disabled={!data}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-amber-500/10 hover:text-amber-500 transition-colors text-left cursor-pointer disabled:opacity-50"
                 >
                   <FileSpreadsheet className="h-4 w-4 text-emerald-500" />
                   <span>Export as CSV (.csv)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExportJSON}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-amber-500/10 hover:text-amber-500 transition-colors text-left cursor-pointer"
-                >
-                  <FileJson className="h-4 w-4 text-sky-500" />
-                  <span>Export as JSON (.json)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePrint}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-amber-500/10 hover:text-amber-500 transition-colors text-left cursor-pointer border-t border-slate-100 dark:border-slate-800 mt-1"
-                >
-                  <Printer className="h-4 w-4 text-purple-500" />
-                  <span>Print Official Report</span>
                 </button>
               </div>
             )}

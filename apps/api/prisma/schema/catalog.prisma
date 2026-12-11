@@ -38,6 +38,7 @@ model ServiceItem {
   currency       String          @default("AED") @map("currency")
   governmentFee  Decimal?        @default(0.00) @map("government_fee") @db.Decimal(12, 2)
   serviceFee     Decimal?        @default(0.00) @map("service_fee") @db.Decimal(12, 2)
+  vat            Decimal?        @map("vat") @db.Decimal(5, 2)
   isActive       Boolean         @default(true) @map("is_active")
   status         String          @default("ACTIVE") @map("status")
   createdAt      DateTime        @default(now()) @map("created_at")

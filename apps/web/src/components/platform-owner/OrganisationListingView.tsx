@@ -50,6 +50,36 @@ interface OrganisationListingViewProps {
   onCreateClick: () => void;
 }
 
+function OrganisationLogo({ logo, name }: { logo?: string | null; name: string }) {
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [logo]);
+
+  if (logo && !hasError) {
+    return (
+      <div className="h-10 w-10 rounded-xl bg-[#161924] border border-[#282d3e] flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-inner">
+        <img
+          src={logo}
+          alt={name}
+          className="h-full w-full object-contain"
+          onError={() => setHasError(true)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="h-10 w-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-[#800020]/25 border border-amber-500/30 flex items-center justify-center text-amber-400 font-black text-sm shrink-0 shadow-inner"
+      aria-hidden="true"
+    >
+      {name ? name.charAt(0).toUpperCase() : <Building2 className="h-4 w-4 text-amber-400" />}
+    </div>
+  );
+}
+
 function getPageNumbers(currentPage: number, totalPages: number): (number | "...")[] {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -445,20 +475,7 @@ export function OrganisationListingView({
                       {/* Organisation Name & Subdomain */}
                       <td className="px-5 py-4 min-w-[240px]">
                         <div className="flex items-center gap-3">
-                          {org.logo ? (
-                            <img
-                              src={org.logo}
-                              alt={resolvedName}
-                              className="h-10 w-10 rounded-xl object-contain bg-[#161924] border border-[#282d3e] p-1 shrink-0 shadow-inner"
-                              onError={(e) => {
-                                (e.target as HTMLElement).style.display = "none";
-                              }}
-                            />
-                          ) : (
-                            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-[#800020]/25 border border-amber-500/30 flex items-center justify-center text-amber-400 font-black text-sm shrink-0">
-                              {resolvedName.charAt(0).toUpperCase()}
-                            </div>
-                          )}
+                          <OrganisationLogo logo={org.logo} name={resolvedName} />
                           <div className="min-w-0 flex-1">
                             <span
                               className="font-bold text-white text-sm block truncate group-hover:text-amber-400 transition-colors"

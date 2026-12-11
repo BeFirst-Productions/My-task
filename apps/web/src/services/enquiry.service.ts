@@ -201,6 +201,39 @@ export async function fetchEnquiryStats(): Promise<{ success: boolean; data: Enq
 }
 
 /**
+ * Retrieves a single enquiry by ID for the Platform Owner.
+ */
+export async function fetchEnquiryById(
+  id: string
+): Promise<{ success: boolean; data: EnquiryItem }> {
+  const baseUrl = getApiBaseUrl();
+  const url = `${baseUrl}/api/enquiries/${encodeURIComponent(id)}`;
+
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new EnquiryApiError(data.message || "Failed to fetch enquiry details.", res.status);
+    }
+
+    return data;
+  } catch (error) {
+    if (error instanceof EnquiryApiError) throw error;
+    throw new EnquiryApiError(
+      error instanceof Error ? error.message : "Network error fetching enquiry.",
+      500
+    );
+  }
+}
+
+/**
  * Updates an enquiry (status, notes, etc.).
  */
 export async function updateEnquiry(

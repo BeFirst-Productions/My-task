@@ -5687,6 +5687,7 @@ export namespace Prisma {
     estimatedDays: number | null
     governmentFee: Decimal | null
     serviceFee: Decimal | null
+    vat: Decimal | null
   }
 
   export type ServiceItemSumAggregateOutputType = {
@@ -5694,6 +5695,7 @@ export namespace Prisma {
     estimatedDays: number | null
     governmentFee: Decimal | null
     serviceFee: Decimal | null
+    vat: Decimal | null
   }
 
   export type ServiceItemMinAggregateOutputType = {
@@ -5707,6 +5709,7 @@ export namespace Prisma {
     currency: string | null
     governmentFee: Decimal | null
     serviceFee: Decimal | null
+    vat: Decimal | null
     isActive: boolean | null
     status: string | null
     createdAt: Date | null
@@ -5724,6 +5727,7 @@ export namespace Prisma {
     currency: string | null
     governmentFee: Decimal | null
     serviceFee: Decimal | null
+    vat: Decimal | null
     isActive: boolean | null
     status: string | null
     createdAt: Date | null
@@ -5741,6 +5745,7 @@ export namespace Prisma {
     currency: number
     governmentFee: number
     serviceFee: number
+    vat: number
     isActive: number
     status: number
     createdAt: number
@@ -5754,6 +5759,7 @@ export namespace Prisma {
     estimatedDays?: true
     governmentFee?: true
     serviceFee?: true
+    vat?: true
   }
 
   export type ServiceItemSumAggregateInputType = {
@@ -5761,6 +5767,7 @@ export namespace Prisma {
     estimatedDays?: true
     governmentFee?: true
     serviceFee?: true
+    vat?: true
   }
 
   export type ServiceItemMinAggregateInputType = {
@@ -5774,6 +5781,7 @@ export namespace Prisma {
     currency?: true
     governmentFee?: true
     serviceFee?: true
+    vat?: true
     isActive?: true
     status?: true
     createdAt?: true
@@ -5791,6 +5799,7 @@ export namespace Prisma {
     currency?: true
     governmentFee?: true
     serviceFee?: true
+    vat?: true
     isActive?: true
     status?: true
     createdAt?: true
@@ -5808,6 +5817,7 @@ export namespace Prisma {
     currency?: true
     governmentFee?: true
     serviceFee?: true
+    vat?: true
     isActive?: true
     status?: true
     createdAt?: true
@@ -5912,6 +5922,7 @@ export namespace Prisma {
     currency: string
     governmentFee: Decimal | null
     serviceFee: Decimal | null
+    vat: Decimal | null
     isActive: boolean
     status: string
     createdAt: Date
@@ -5948,6 +5959,7 @@ export namespace Prisma {
     currency?: boolean
     governmentFee?: boolean
     serviceFee?: boolean
+    vat?: boolean
     isActive?: boolean
     status?: boolean
     createdAt?: boolean
@@ -5969,6 +5981,7 @@ export namespace Prisma {
     currency?: boolean
     governmentFee?: boolean
     serviceFee?: boolean
+    vat?: boolean
     isActive?: boolean
     status?: boolean
     createdAt?: boolean
@@ -5988,6 +6001,7 @@ export namespace Prisma {
     currency?: boolean
     governmentFee?: boolean
     serviceFee?: boolean
+    vat?: boolean
     isActive?: boolean
     status?: boolean
     createdAt?: boolean
@@ -6007,13 +6021,14 @@ export namespace Prisma {
     currency?: boolean
     governmentFee?: boolean
     serviceFee?: boolean
+    vat?: boolean
     isActive?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ServiceItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "categoryId" | "name" | "description" | "basePrice" | "estimatedDays" | "currency" | "governmentFee" | "serviceFee" | "isActive" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["serviceItem"]>
+  export type ServiceItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "categoryId" | "name" | "description" | "basePrice" | "estimatedDays" | "currency" | "governmentFee" | "serviceFee" | "vat" | "isActive" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["serviceItem"]>
   export type ServiceItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | ServiceCategoryDefaultArgs<ExtArgs>
     organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
@@ -6047,6 +6062,7 @@ export namespace Prisma {
       currency: string
       governmentFee: Prisma.Decimal | null
       serviceFee: Prisma.Decimal | null
+      vat: Prisma.Decimal | null
       isActive: boolean
       status: string
       createdAt: Date
@@ -6487,6 +6503,7 @@ export namespace Prisma {
     readonly currency: FieldRef<"ServiceItem", 'String'>
     readonly governmentFee: FieldRef<"ServiceItem", 'Decimal'>
     readonly serviceFee: FieldRef<"ServiceItem", 'Decimal'>
+    readonly vat: FieldRef<"ServiceItem", 'Decimal'>
     readonly isActive: FieldRef<"ServiceItem", 'Boolean'>
     readonly status: FieldRef<"ServiceItem", 'String'>
     readonly createdAt: FieldRef<"ServiceItem", 'DateTime'>
@@ -29287,6 +29304,7 @@ export namespace Prisma {
     currency: 'currency',
     governmentFee: 'governmentFee',
     serviceFee: 'serviceFee',
+    vat: 'vat',
     isActive: 'isActive',
     status: 'status',
     createdAt: 'createdAt',
@@ -30265,6 +30283,7 @@ export namespace Prisma {
     currency?: StringFilter<"ServiceItem"> | string
     governmentFee?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
     serviceFee?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
+    vat?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFilter<"ServiceItem"> | boolean
     status?: StringFilter<"ServiceItem"> | string
     createdAt?: DateTimeFilter<"ServiceItem"> | Date | string
@@ -30285,6 +30304,7 @@ export namespace Prisma {
     currency?: SortOrder
     governmentFee?: SortOrderInput | SortOrder
     serviceFee?: SortOrderInput | SortOrder
+    vat?: SortOrderInput | SortOrder
     isActive?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -30308,6 +30328,7 @@ export namespace Prisma {
     currency?: StringFilter<"ServiceItem"> | string
     governmentFee?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
     serviceFee?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
+    vat?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFilter<"ServiceItem"> | boolean
     status?: StringFilter<"ServiceItem"> | string
     createdAt?: DateTimeFilter<"ServiceItem"> | Date | string
@@ -30328,6 +30349,7 @@ export namespace Prisma {
     currency?: SortOrder
     governmentFee?: SortOrderInput | SortOrder
     serviceFee?: SortOrderInput | SortOrder
+    vat?: SortOrderInput | SortOrder
     isActive?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -30353,6 +30375,7 @@ export namespace Prisma {
     currency?: StringWithAggregatesFilter<"ServiceItem"> | string
     governmentFee?: DecimalNullableWithAggregatesFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
     serviceFee?: DecimalNullableWithAggregatesFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
+    vat?: DecimalNullableWithAggregatesFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolWithAggregatesFilter<"ServiceItem"> | boolean
     status?: StringWithAggregatesFilter<"ServiceItem"> | string
     createdAt?: DateTimeWithAggregatesFilter<"ServiceItem"> | Date | string
@@ -32715,6 +32738,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -32735,6 +32759,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -32751,6 +32776,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32771,6 +32797,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32789,6 +32816,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -32804,6 +32832,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32821,6 +32850,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35666,6 +35696,7 @@ export namespace Prisma {
     currency?: SortOrder
     governmentFee?: SortOrder
     serviceFee?: SortOrder
+    vat?: SortOrder
     isActive?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -35677,6 +35708,7 @@ export namespace Prisma {
     estimatedDays?: SortOrder
     governmentFee?: SortOrder
     serviceFee?: SortOrder
+    vat?: SortOrder
   }
 
   export type ServiceItemMaxOrderByAggregateInput = {
@@ -35690,6 +35722,7 @@ export namespace Prisma {
     currency?: SortOrder
     governmentFee?: SortOrder
     serviceFee?: SortOrder
+    vat?: SortOrder
     isActive?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -35707,6 +35740,7 @@ export namespace Prisma {
     currency?: SortOrder
     governmentFee?: SortOrder
     serviceFee?: SortOrder
+    vat?: SortOrder
     isActive?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -35718,6 +35752,7 @@ export namespace Prisma {
     estimatedDays?: SortOrder
     governmentFee?: SortOrder
     serviceFee?: SortOrder
+    vat?: SortOrder
   }
 
   export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
@@ -40681,6 +40716,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -40699,6 +40735,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -40813,6 +40850,7 @@ export namespace Prisma {
     currency?: StringFilter<"ServiceItem"> | string
     governmentFee?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
     serviceFee?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
+    vat?: DecimalNullableFilter<"ServiceItem"> | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFilter<"ServiceItem"> | boolean
     status?: StringFilter<"ServiceItem"> | string
     createdAt?: DateTimeFilter<"ServiceItem"> | Date | string
@@ -44088,6 +44126,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -44106,6 +44145,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -47246,6 +47286,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -47265,6 +47306,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -47528,6 +47570,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47547,6 +47590,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47758,6 +47802,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -47773,6 +47818,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47791,6 +47837,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47808,6 +47855,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48490,6 +48538,7 @@ export namespace Prisma {
     currency?: string
     governmentFee?: Decimal | DecimalJsLike | number | string | null
     serviceFee?: Decimal | DecimalJsLike | number | string | null
+    vat?: Decimal | DecimalJsLike | number | string | null
     isActive?: boolean
     status?: string
     createdAt?: Date | string
@@ -48963,6 +49012,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48981,6 +49031,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48998,6 +49049,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     governmentFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     serviceFee?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    vat?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

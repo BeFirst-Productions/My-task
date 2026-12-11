@@ -51,6 +51,7 @@ export interface InnerService {
   description?: string;
   governmentFee?: number;
   serviceFee?: number;
+  vat?: number | null;
   status: "ACTIVE" | "INACTIVE";
   createdAt?: string;
   updatedAt?: string;
@@ -156,6 +157,7 @@ export async function createMainService(
       description?: string;
       governmentFee?: number;
       serviceFee?: number;
+      vat?: number | null;
       status?: "ACTIVE" | "INACTIVE";
     }>;
   },
@@ -175,6 +177,7 @@ export async function createMainService(
       description: inner.description?.trim() || "",
       governmentFee: inner.governmentFee ? Number(inner.governmentFee) : undefined,
       serviceFee: inner.serviceFee ? Number(inner.serviceFee) : undefined,
+      vat: inner.vat !== undefined && inner.vat !== null ? Number(inner.vat) : null,
       status: inner.status || "ACTIVE",
     })),
   };
@@ -219,6 +222,7 @@ export async function createMainService(
       description: inner.description?.trim() || "",
       governmentFee: inner.governmentFee ? Number(inner.governmentFee) : undefined,
       serviceFee: inner.serviceFee ? Number(inner.serviceFee) : undefined,
+      vat: inner.vat !== undefined && inner.vat !== null ? Number(inner.vat) : undefined,
       status: inner.status || "ACTIVE",
       createdAt: now,
       updatedAt: now,
@@ -257,6 +261,7 @@ export async function updateMainService(
       description: inner.description?.trim() || "",
       governmentFee: inner.governmentFee ? Number(inner.governmentFee) : undefined,
       serviceFee: inner.serviceFee ? Number(inner.serviceFee) : undefined,
+      vat: inner.vat !== undefined ? (inner.vat === null ? null : Number(inner.vat)) : undefined,
       status: inner.status || "ACTIVE",
     }));
   }
@@ -348,6 +353,7 @@ export async function addInnerService(
     description?: string;
     governmentFee?: number;
     serviceFee?: number;
+    vat?: number | null;
     status?: "ACTIVE" | "INACTIVE";
   },
   orgIdentifier: string = "default"
@@ -367,6 +373,7 @@ export async function addInnerService(
         description: innerPayload.description?.trim() || "",
         governmentFee: innerPayload.governmentFee,
         serviceFee: innerPayload.serviceFee,
+        vat: innerPayload.vat !== undefined && innerPayload.vat !== null ? Number(innerPayload.vat) : null,
         status: innerPayload.status || "ACTIVE",
       }),
     });
@@ -399,6 +406,7 @@ export async function addInnerService(
     price: Number(innerPayload.price) || 0,
     currency: innerPayload.currency || "AED",
     description: innerPayload.description?.trim() || "",
+    vat: innerPayload.vat !== undefined && innerPayload.vat !== null ? Number(innerPayload.vat) : undefined,
     status: innerPayload.status || "ACTIVE",
     createdAt: now,
     updatedAt: now,
@@ -432,6 +440,7 @@ export async function updateInnerService(
         price: payload.price !== undefined ? Number(payload.price) : undefined,
         currency: payload.currency,
         description: payload.description?.trim(),
+        vat: payload.vat !== undefined ? (payload.vat === null ? null : Number(payload.vat)) : undefined,
         status: payload.status,
       }),
     });

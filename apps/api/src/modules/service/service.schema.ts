@@ -7,6 +7,7 @@ export const CreateSubcategorySchema = z.object({
   description: z.string().optional().default(""),
   governmentFee: z.number().optional(),
   serviceFee: z.number().optional(),
+  vat: z.number().min(0, "VAT must be 0 or greater").max(100, "VAT cannot exceed 100%").nullable().optional(),
   status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
 });
 

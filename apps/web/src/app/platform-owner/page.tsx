@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { ShieldAlert } from "lucide-react";
 import { Sidebar } from "@/components/platform-owner/Sidebar";
 import { TopHeader } from "@/components/platform-owner/TopHeader";
@@ -14,9 +15,11 @@ import { UserManagementView } from "@/components/platform-owner/UserManagementVi
 import { SettingsModule } from "@/components/settings/SettingsModule";
 import { PlatformTokensView } from "@/components/platform-owner/PlatformTokensView";
 import { EnquiryManagementView } from "@/components/platform-owner/EnquiryManagementView";
+import { PlatformNotificationsView } from "@/components/platform-owner/PlatformNotificationsView";
 
 function PlatformOwnerContent() {
   const { user, isAuthenticated, isLoading: authLoading, logout } = useAuth();
+  const { theme } = useTheme();
   const router = useRouter();
 
   // Authentication & Platform Owner Guard
@@ -47,6 +50,7 @@ function PlatformOwnerContent() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null);
+  const [selectedEnquiryId, setSelectedEnquiryId] = useState<string | null>(null);
 
   // Sync tab with URL search params changes
   useEffect(() => {
@@ -158,18 +162,20 @@ function PlatformOwnerContent() {
       <div
         className={`flex-1 flex flex-col min-w-0 md:pl-64 ${
           activeTab === "settings" ? "h-screen overflow-hidden" : "min-h-screen"
-        } bg-[#0b0c10] text-slate-100`}
+        } bg-[#f4f6fa] dark:bg-[#0b0c10] text-slate-900 dark:text-slate-100 transition-colors`}
       >
         <TopHeader
           breadcrumb={getBreadcrumb()}
           onMenuToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
-          onNavigateTab={(tab, tokenId) => {
+          onNavigateTab={(tab, referenceId) => {
             setActiveTab(tab as any);
-            if (tokenId) {
-              setSelectedTokenId(tokenId);
+            if (tab === "enquiries") {
+              setSelectedEnquiryId(referenceId || null);
+            } else if (tab === "tokens") {
+              setSelectedTokenId(referenceId || null);
             }
           }}
-          theme="dark"
+          theme={theme}
         />
 
         <main
@@ -200,11 +206,24 @@ function PlatformOwnerContent() {
           )}
 
           {activeTab === "enquiries" && (
-            <EnquiryManagementView />
+            <EnquiryManagementView initialEnquiryId={selectedEnquiryId} />
+          )}
+
+          {activeTab === "notifications" && (
+            <PlatformNotificationsView
+              onNavigateTab={(tab, referenceId) => {
+                setActiveTab(tab);
+                if (tab === "enquiries") {
+                  setSelectedEnquiryId(referenceId || null);
+                } else if (tab === "tokens") {
+                  setSelectedTokenId(referenceId || null);
+                }
+              }}
+            />
           )}
 
           {activeTab === "user-management" && (
-            <UserManagementView initialFilterRole="ALL" />
+            <UserManagementView initialFilterRole="SUPER_ADMIN" />
           )}
 
           {activeTab === "org-status" && (
@@ -235,6 +254,7 @@ function PlatformOwnerContent() {
 
           {activeTab !== "dashboard" &&
             activeTab !== "enquiries" &&
+            activeTab !== "notifications" &&
             activeTab !== "org-create" &&
             activeTab !== "org-listing" &&
             activeTab !== "org-status" &&

@@ -612,7 +612,7 @@ export function EditOrganisationView({
                             </span>
                           ) : (
                             <span className="text-[11px] text-amber-400 font-medium">
-                              Bunny CDN Active
+                              Document Vault Active
                             </span>
                           )}
                           <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1">
@@ -691,7 +691,7 @@ export function EditOrganisationView({
                           rel="noopener noreferrer"
                           className="mt-1 text-[11px] text-amber-400 hover:text-white hover:underline flex items-center gap-1 font-semibold"
                         >
-                          <span>Open in Bunny CDN</span>
+                          <span>View Document</span>
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       )}

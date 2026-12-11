@@ -20,6 +20,7 @@ import {
   Inbox,
 } from "lucide-react";
 import { fetchEnquiryStats } from "@/services/enquiry.service";
+import { fetchSystemNotifications } from "@/services/token.service";
 
 interface SidebarProps {
   activeTab: string;
@@ -29,22 +30,39 @@ interface SidebarProps {
 export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
   const [orgMenuOpen, setOrgMenuOpen] = useState(true);
   const [pendingEnquiriesCount, setPendingEnquiriesCount] = useState<number>(0);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
 
   useEffect(() => {
     let mounted = true;
     const loadStats = async () => {
       try {
-        const res = await fetchEnquiryStats();
-        if (mounted && res.success && res.data) {
-          setPendingEnquiriesCount(res.data.pending || 0);
+        const [enqRes, notifRes] = await Promise.all([
+          fetchEnquiryStats().catch(() => null),
+          fetchSystemNotifications("PLATFORM_OWNER").catch(() => null),
+        ]);
+        if (mounted && enqRes?.success && enqRes.data) {
+          setPendingEnquiriesCount(enqRes.data.pending || 0);
+        }
+        if (mounted && notifRes) {
+          setUnreadNotificationsCount(notifRes.unreadCount || 0);
         }
       } catch {}
     };
     loadStats();
-    const interval = setInterval(loadStats, 15000);
+    const interval = setInterval(loadStats, 10000);
+    const handleRefresh = () => loadStats();
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "mytask_token_ping") {
+        loadStats();
+      }
+    };
+    window.addEventListener("token-notification-refresh", handleRefresh);
+    window.addEventListener("storage", handleStorage);
     return () => {
       mounted = false;
       clearInterval(interval);
+      window.removeEventListener("token-notification-refresh", handleRefresh);
+      window.removeEventListener("storage", handleStorage);
     };
   }, []);
 
@@ -61,17 +79,21 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
         </div>
 
         {/* Navigation Items */}
-        <div className="p-3.5 space-y-1 text-sm font-medium">
+        <div className="p-3 space-y-1 text-[13px] font-medium">
           {/* Dashboard */}
           <button
             onClick={() => setActiveTab("dashboard")}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-all text-left cursor-pointer ${
               activeTab === "dashboard"
                 ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-semibold shadow-lg shadow-amber-500/20"
                 : "text-slate-400 hover:text-white hover:bg-[#161822]"
             }`}
           >
-            <LayoutDashboard className="h-4 w-4 shrink-0" />
+            <LayoutDashboard
+              className={`h-4 w-4 shrink-0 ${
+                activeTab === "dashboard" ? "text-white" : "text-amber-500"
+              }`}
+            />
             <span>Dashboard</span>
           </button>
 
@@ -79,35 +101,35 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           <div>
             <button
               onClick={() => setOrgMenuOpen(!orgMenuOpen)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg transition-all ${
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg transition-all text-left cursor-pointer ${
                 activeTab.startsWith("org-")
                   ? "bg-[#181a24] text-amber-400 border border-amber-500/20"
                   : "text-slate-400 hover:text-white hover:bg-[#161822]"
               }`}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <Building2 className="h-4 w-4 shrink-0 text-amber-500" />
-                <span>Organisation Management</span>
+                <span className="whitespace-nowrap">Organisation Management</span>
               </div>
               {orgMenuOpen ? (
-                <ChevronDown className="h-4 w-4 text-slate-400" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
               ) : (
-                <ChevronRight className="h-4 w-4 text-slate-400" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
               )}
             </button>
 
             {orgMenuOpen && (
-              <div className="pl-9 pr-2 py-1.5 space-y-1 text-xs">
+              <div className="pl-8 pr-2 py-1.5 space-y-1 text-xs">
                 <button
                   onClick={() => setActiveTab("org-create")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-left cursor-pointer ${
                     activeTab === "org-create"
                       ? "text-amber-400 bg-amber-500/15 font-semibold border border-amber-500/30"
                       : "text-slate-400 hover:text-white hover:bg-[#161822]"
                   }`}
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${
+                    className={`h-2 w-2 rounded-full shrink-0 ${
                       activeTab === "org-create"
                         ? "bg-amber-400 ring-2 ring-amber-400/40"
                         : "border border-slate-500"
@@ -117,14 +139,14 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
                 </button>
                 <button
                   onClick={() => setActiveTab("org-listing")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-left cursor-pointer ${
                     activeTab === "org-listing"
                       ? "text-amber-400 bg-amber-500/15 font-semibold border border-amber-500/30"
                       : "text-slate-400 hover:text-white hover:bg-[#161822]"
                   }`}
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${
+                    className={`h-2 w-2 rounded-full shrink-0 ${
                       activeTab === "org-listing"
                         ? "bg-amber-400 ring-2 ring-amber-400/40"
                         : "border border-slate-500"
@@ -134,14 +156,14 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
                 </button>
                 <button
                   onClick={() => setActiveTab("org-status")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-left cursor-pointer ${
                     activeTab === "org-status"
                       ? "text-amber-300 bg-gradient-to-r from-amber-500/25 to-amber-500/10 font-bold border border-amber-500/40 shadow-sm"
                       : "text-slate-400 hover:text-white hover:bg-[#161822]"
                   }`}
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${
+                    className={`h-2 w-2 rounded-full shrink-0 ${
                       activeTab === "org-status"
                         ? "bg-amber-400 ring-4 ring-amber-400/30 shadow-sm shadow-amber-400"
                         : "border border-slate-500"
@@ -156,23 +178,33 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           {/* Enquiries Module */}
           <button
             onClick={() => setActiveTab("enquiries")}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg transition-all ${
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg transition-all text-left cursor-pointer ${
               activeTab === "enquiries"
                 ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md shadow-amber-500/20"
                 : "text-slate-400 hover:text-white hover:bg-[#161822]"
             }`}
           >
-            <div className="flex items-center gap-3">
-              <Inbox className="h-4 w-4 shrink-0 text-amber-500" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Inbox
+                className={`h-4 w-4 shrink-0 ${
+                  activeTab === "enquiries" ? "text-white" : "text-amber-500"
+                }`}
+              />
               <span>Enquiries</span>
             </div>
             {pendingEnquiriesCount > 0 ? (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-amber-500 text-slate-950 animate-pulse">
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${
+                  activeTab === "enquiries"
+                    ? "bg-slate-950/25 text-slate-950"
+                    : "bg-amber-500 text-slate-950 animate-pulse"
+                }`}
+              >
                 {pendingEnquiriesCount} New
               </span>
             ) : (
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${
                   activeTab === "enquiries"
                     ? "bg-slate-950/30 text-slate-950"
                     : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
@@ -184,7 +216,7 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           </button>
 
           {/* Super Admins */}
-          <button
+          {/* <button
             onClick={() => setActiveTab("super-admins")}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
               activeTab === "super-admins"
@@ -194,23 +226,27 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           >
             <ShieldAlert className="h-4 w-4 shrink-0 text-amber-500" />
             <span>Super Admins</span>
-          </button>
+          </button> */}
 
           {/* User Management */}
           <button
             onClick={() => setActiveTab("user-management")}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-all text-left cursor-pointer ${
               activeTab === "user-management"
                 ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md shadow-amber-500/20"
                 : "text-slate-400 hover:text-white hover:bg-[#161822]"
             }`}
           >
-            <Users className="h-4 w-4 shrink-0 text-amber-500" />
+            <Users
+              className={`h-4 w-4 shrink-0 ${
+                activeTab === "user-management" ? "text-white" : "text-amber-500"
+              }`}
+            />
             <span>User Management</span>
           </button>
 
           {/* Reports & Analytics */}
-          <button
+          {/* <button
             onClick={() => setActiveTab("reports")}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
               activeTab === "reports"
@@ -220,22 +256,32 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           >
             <BarChart3 className="h-4 w-4 shrink-0 text-amber-500" />
             <span>Reports & Analytics</span>
-          </button>
+          </button> */}
 
           {/* Support Center */}
           <button
             onClick={() => setActiveTab("tokens")}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg transition-all ${
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg transition-all text-left cursor-pointer ${
               activeTab === "tokens"
                 ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md shadow-amber-500/20"
                 : "text-slate-400 hover:text-white hover:bg-[#161822]"
             }`}
           >
-            <div className="flex items-center gap-3">
-              <MessageSquare className="h-4 w-4 shrink-0 text-amber-500" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <MessageSquare
+                className={`h-4 w-4 shrink-0 ${
+                  activeTab === "tokens" ? "text-white" : "text-amber-500"
+                }`}
+              />
               <span>Support Center</span>
             </div>
-            <span className="text-[10px] px-1.5 py-0.2 rounded font-mono font-bold bg-amber-500/20 text-amber-400">
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-bold shrink-0 ${
+                activeTab === "tokens"
+                  ? "bg-slate-950/25 text-slate-950"
+                  : "bg-amber-500/20 text-amber-400"
+              }`}
+            >
               New
             </span>
           </button>
@@ -243,21 +289,41 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           {/* Alerts & Notifications */}
           <button
             onClick={() => setActiveTab("notifications")}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg transition-all ${
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg transition-all text-left cursor-pointer ${
               activeTab === "notifications"
                 ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md shadow-amber-500/20"
                 : "text-slate-400 hover:text-white hover:bg-[#161822]"
             }`}
           >
-            <div className="flex items-center gap-3">
-              <Bell className="h-4 w-4 shrink-0 text-amber-500" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Bell
+                className={`h-4 w-4 shrink-0 ${
+                  activeTab === "notifications" ? "text-white" : "text-amber-500"
+                }`}
+              />
               <span>Alerts & Notifications</span>
             </div>
-            <span className="h-2 w-2 rounded-full bg-amber-500 shadow-sm shadow-amber-500/50" />
+            {unreadNotificationsCount > 0 ? (
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${
+                  activeTab === "notifications"
+                    ? "bg-slate-950/25 text-slate-950"
+                    : "bg-amber-500 text-slate-950"
+                }`}
+              >
+                {unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}
+              </span>
+            ) : (
+              <span
+                className={`h-2 w-2 rounded-full shrink-0 ${
+                  activeTab === "notifications" ? "bg-white" : "bg-amber-500/40"
+                }`}
+              />
+            )}
           </button>
 
           {/* Audit Logs */}
-          <button
+          {/* <button
             onClick={() => setActiveTab("audit-logs")}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
               activeTab === "audit-logs"
@@ -267,18 +333,22 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           >
             <ScrollText className="h-4 w-4 shrink-0 text-amber-500" />
             <span>Audit Logs</span>
-          </button>
+          </button> */}
 
           {/* Platform Settings */}
           <button
             onClick={() => setActiveTab("settings")}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-all text-left cursor-pointer ${
               activeTab === "settings"
                 ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md shadow-amber-500/20"
                 : "text-slate-400 hover:text-white hover:bg-[#161822]"
             }`}
           >
-            <Settings className="h-4 w-4 shrink-0 text-amber-500" />
+            <Settings
+              className={`h-4 w-4 shrink-0 ${
+                activeTab === "settings" ? "text-white" : "text-amber-500"
+              }`}
+            />
             <span>Platform Settings</span>
           </button>
         </div>
