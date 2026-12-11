@@ -377,13 +377,19 @@ export default function LandingPageView() {
         {/* ── Integrated Top Navbar ── */}
         <div className="relative z-20 w-full border-b border-white/10 bg-black/25 backdrop-blur-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 sm:h-28 flex items-center justify-between">
-            {/* Logo Box */}
-            <div
+            {/* Logo */}
+            <button
+              type="button"
               onClick={() => scrollToSection("home")}
-              className="cursor-pointer bg-[#cbd5e1] hover:bg-white text-slate-900 font-black text-base sm:text-lg tracking-widest px-8 py-3 rounded-xs shadow-xs transition-colors"
+              aria-label="BFDESK Home"
+              className="cursor-pointer bg-[#e4e2e3] hover:brightness-105 px-3.5 py-1.5 rounded-xl shadow-md border border-white/25 transition-all flex items-center shrink-0"
             >
-              LOGO
-            </div>
+              <img
+                src="/bfdesk-logo.png"
+                alt="BFDESK - CRM by BeFirst Media"
+                className="h-12 sm:h-14 w-auto object-contain select-none"
+              />
+            </button>
 
             {/* Navigation Links */}
             <nav className="flex items-center gap-8 sm:gap-12 text-base sm:text-lg font-medium text-white/95">
