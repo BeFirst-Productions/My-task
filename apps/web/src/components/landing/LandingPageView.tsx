@@ -47,6 +47,7 @@ export function formatToUAE_E164(phone: string): string {
 
 export default function LandingPageView() {
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "one_time">("monthly");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -85,7 +86,7 @@ export default function LandingPageView() {
     documentSize: "",
     email: "",
     mobileNumber: "",
-    subscriptionPlan: "GROWTH",
+    subscriptionPlan: "STANDARD_MONTHLY",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -160,7 +161,18 @@ export default function LandingPageView() {
         return null;
       case "subscriptionPlan":
         if (!value) return "Please select a software package.";
-        if (!["STARTER", "GROWTH", "PREMIUM"].includes(value)) {
+        if (
+          ![
+            "STANDARD_MONTHLY",
+            "ADVANCED_MONTHLY",
+            "STANDARD_ONETIME",
+            "ADVANCED_ONETIME",
+            "CUSTOM",
+            "STARTER",
+            "GROWTH",
+            "PREMIUM",
+          ].includes(value)
+        ) {
           return "Please select a valid package.";
         }
         return null;
@@ -414,46 +426,54 @@ export default function LandingPageView() {
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 w-full my-auto">
           <div className="max-w-2xl text-white">
             {/* Tagline */}
-            <p className="text-[11px] sm:text-xs font-bold tracking-widest uppercase text-blue-400 mb-4">
-              UAE BUSINESS SETUP • MADE SIMPLE
+            <p className="text-xs sm:text-sm font-medium text-amber-400 mb-3">
+              CRM for UAE business setup companies
             </p>
 
             {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
-              Start Your Business <br />
-              in the UAE with Confidence
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-extrabold text-white tracking-tight leading-[1.08]">
+              Your Business. <br />
+              One Desk.
             </h1>
 
             {/* Subtitle */}
-            <p className="mt-4 text-xs sm:text-sm text-slate-200 leading-relaxed max-w-lg">
-              Comprehensive mainland and free zone company formation, DED licensing,
-              investor visas, and corporate PRO services designed to accelerate your growth in Dubai.
+            <p className="mt-5 text-xs sm:text-sm text-slate-200 leading-relaxed max-w-xl">
+              Manage customers, proposals, billing, accounts, tasks and expiry
+              reminders from one organised workspace, built for UAE business setup
+              and corporate service companies.
             </p>
 
-            {/* CTA Button */}
-            <div className="mt-6">
+            {/* CTA Buttons */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => scrollToSection("register")}
-                className="px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-xl shadow-blue-600/30 transition-all cursor-pointer"
+                className="px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition-all cursor-pointer"
               >
-                Register Now
+                Get Started
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("packages")}
+                className="px-6 py-2.5 rounded-lg border border-white/75 hover:bg-white/10 active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+              >
+                Explore Packages
               </button>
             </div>
 
             {/* Trust Checkmarks */}
-            <div className="mt-4 flex flex-wrap items-center gap-6 text-[11px] sm:text-xs text-slate-300 font-medium">
-              <div className="flex items-center gap-1.5">
-                <span className="text-white font-bold">✓</span>
-                <span>Personalised guidance</span>
+            <div className="mt-6 flex flex-col gap-2 text-xs sm:text-sm text-slate-200 font-medium">
+              <div className="flex items-center gap-2">
+                <span className="text-amber-400 font-bold">✓</span>
+                <span>Built for the UAE business setup industry</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-white font-bold">✓</span>
-                <span>Clear next steps</span>
+              <div className="flex items-center gap-2">
+                <span className="text-amber-400 font-bold">✓</span>
+                <span>Monthly or one-time payment</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-white font-bold">✓</span>
-                <span>100% compliant process</span>
+              <div className="flex items-center gap-2">
+                <span className="text-amber-400 font-bold">✓</span>
+                <span>Lifetime hosting and updates with one-time plans</span>
               </div>
             </div>
           </div>
@@ -497,26 +517,45 @@ export default function LandingPageView() {
 
           {/* Right Column: Copy & Bar Accent */}
           <div className="lg:pl-6">
-            <div className="border-l-4 border-blue-600 pl-4 mb-6">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
-                Empowering Business Setup <br />
-                & Corporate Growth
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-extrabold text-slate-900 leading-tight">
+              Simplifying business <br />
+              operations through <br />
+              smart technology
+            </h2>
+            <div className="w-12 h-0.5 bg-amber-500 mt-3 mb-6 rounded-full" />
 
             <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
               <p>
-                Navigating the UAE business ecosystem requires strategic clarity, from selecting
-                between Mainland, Free Zone, and Offshore jurisdictions to securing commercial approvals
-                from the Department of Economy and Tourism (DET / DED). Our team delivers seamless, end-to-end
-                incorporation support tailored precisely to your operational vision.
+                BFDESK is a specialised CRM and business management software designed
+                for the operational needs of UAE business setup companies and corporate
+                service providers.
               </p>
               <p>
-                From trade name reservation, MOA drafting, and Ejari documentation to investor residency visas,
-                corporate bank account opening, and ongoing government PRO liaisons, we eliminate procedural
-                bottlenecks so you can focus entirely on scaling your venture across Dubai and the Emirates.
+                Managing customers, preparing proposals, handling invoices, tracking
+                payments, coordinating employees and following up on expiry dates is
+                hard when it&apos;s scattered across spreadsheets and chats. BFDESK
+                brings these tools together on one centralised platform.
               </p>
             </div>
+
+            <div className="mt-6 space-y-2.5 text-xs sm:text-sm text-slate-700 font-medium">
+              <div className="flex items-center gap-2.5">
+                <span className="text-amber-500 font-bold">✓</span>
+                <span>One shared view of every customer</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="text-amber-500 font-bold">✓</span>
+                <span>Tasks that reach the right person</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="text-amber-500 font-bold">✓</span>
+                <span>Reminders before deadlines, not after</span>
+              </div>
+            </div>
+
+            <p className="mt-6 text-xs text-slate-500 font-medium">
+              BFDESK is a product of BeFirst Media and Publishing FZE.
+            </p>
           </div>
         </div>
       </section>
@@ -524,162 +563,181 @@ export default function LandingPageView() {
       {/* ── 3. Package Section ── */}
       <section
         id="packages"
-        className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-slate-50/70 border-t border-slate-200/80"
+        className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#1e0b36] text-white border-t border-purple-900/40"
       >
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           {/* Header */}
-          <div className="border-l-4 border-blue-600 pl-4 mb-12">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-              Choose a package for your next step
+          <div className="mb-8">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-extrabold text-white tracking-tight">
+              Simple pricing. Powerful business management.
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Transparent, all-inclusive corporate formation packages tailored to your commercial scope.
+            <div className="w-12 h-0.5 bg-amber-500 mt-3 mb-4 rounded-full" />
+            <p className="text-xs sm:text-sm text-slate-300">
+              Choose the right package for your business.
             </p>
           </div>
 
-          {/* Pricing Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-            {/* Card 1: Starter */}
-            <div className="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+          {/* Billing Cycle Toggle Pill */}
+          <div className="inline-flex items-center rounded-full border border-purple-700/60 bg-[#2a124a]/70 p-1 mb-8">
+            <button
+              type="button"
+              onClick={() => setBillingCycle("monthly")}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                billingCycle === "monthly"
+                  ? "bg-purple-300 text-slate-950 shadow-sm"
+                  : "text-slate-200 hover:text-white"
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle("one_time")}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                billingCycle === "one_time"
+                  ? "bg-purple-300 text-slate-950 shadow-sm"
+                  : "text-slate-200 hover:text-white"
+              }`}
+            >
+              One-time payment
+            </button>
+          </div>
+
+          {/* Pricing Grid (Standard & Advanced) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+            {/* Card 1: Standard */}
+            <div className="bg-[#230e3d]/70 rounded-2xl p-7 border border-purple-700/50 shadow-lg flex flex-col justify-between hover:border-purple-400/70 transition-all">
               <div>
-                <h3 className="text-xl font-bold text-slate-900">Starter</h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Ideal for solo founders & freelancers launching a streamlined consultancy.
-                </p>
-
-                <div className="mt-6 mb-1">
-                  <div className="text-3xl font-black text-slate-900">AED 5,500</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Starting price (excl. gov fees)
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-6 border-t border-slate-100 space-y-3">
-                  {[
-                    "Free Zone or Mainland jurisdiction advisory",
-                    "Trade name reservation & initial DET approval",
-                    "Standard commercial / service license issuance",
-                    "Digital Memorandum of Association (MOA)",
-                    "1 Investor / Partner residency visa quota",
-                    "Digital document vault & compliance dashboard",
-                  ].map((feat, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
-                      <Check className="h-4 w-4 text-blue-600 shrink-0 mt-0.5 stroke-[2.5]" />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-8 mt-6 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => handleSelectPackage("STARTER")}
-                  className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
-                >
-                  Choose Starter
-                </button>
-              </div>
-            </div>
-
-            {/* Card 2: Growth (MOST POPULAR) */}
-            <div className="bg-[#0b172a] text-white rounded-2xl p-7 border-2 border-blue-500 shadow-2xl relative flex flex-col justify-between ring-1 ring-blue-500/20">
-              <div className="absolute -top-3.5 right-6 bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md border border-blue-400/40">
-                MOST POPULAR
-              </div>
-
-              <div>
-                <h3 className="text-xl font-bold text-white">Growth</h3>
+                <h3 className="text-lg font-bold text-white">Standard</h3>
                 <p className="text-xs text-slate-300 mt-1">
-                  For expanding commercial companies with active operational staff.
+                  The essentials for setup consultancies.
                 </p>
 
-                <div className="mt-6 mb-1">
-                  <div className="text-3xl font-black text-white">AED 9,999</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Comprehensive setup package
+                <div className="mt-5 mb-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-4xl font-serif font-extrabold text-white">
+                      {billingCycle === "monthly" ? "AED 89" : "AED 1,800"}
+                    </span>
+                    <span className="text-xs text-slate-300">
+                      {billingCycle === "monthly" ? "/ month" : "one-time"}
+                    </span>
                   </div>
+                  {billingCycle === "one_time" && (
+                    <p className="text-[11px] text-slate-300 mt-1.5">
+                      Lifetime access, hosting and updates. No monthly fees.
+                    </p>
+                  )}
                 </div>
 
-                <div className="mt-6 pt-6 border-t border-slate-800 space-y-3">
+                <div className="mt-6 pt-5 border-t border-purple-800/60 space-y-2.5">
                   {[
-                    "Everything in Starter plan",
-                    "Dual-activity Commercial / Professional license",
-                    "Up to 3 Investor / Partner visa allocations",
-                    "Labour Establishment Card (MOHRE) registration",
-                    "Corporate bank account opening assistance",
-                    "Ejari lease agreement / virtual office registration",
-                    "VIP fast-track medical fitness & Emirates ID",
+                    "Proposal Management",
+                    "Billing & Invoice Management",
+                    "Customer Management",
+                    "Business Operations Management",
+                    "Task Management",
+                    "Customer Reminders",
+                    "Expiry Alerts",
+                    "Office Management",
                   ].map((feat, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-200">
-                      <Check className="h-4 w-4 text-blue-400 shrink-0 mt-0.5 stroke-[2.5]" />
+                    <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-100">
+                      <Check className="h-3.5 w-3.5 text-purple-300 shrink-0 mt-0.5 stroke-[2.5]" />
                       <span>{feat}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-8 mt-6 border-t border-slate-800">
+              <div className="pt-7 mt-6">
                 <button
                   type="button"
-                  onClick={() => handleSelectPackage("GROWTH")}
-                  className="w-full py-2.5 rounded-lg bg-white hover:bg-slate-100 text-blue-900 font-bold text-xs shadow-md transition-all cursor-pointer"
+                  onClick={() =>
+                    handleSelectPackage(
+                      billingCycle === "monthly" ? "STANDARD_MONTHLY" : "STANDARD_ONETIME"
+                    )
+                  }
+                  className="w-full py-2.5 rounded-lg bg-purple-300 hover:bg-purple-200 text-slate-950 font-bold text-xs shadow-sm transition-all cursor-pointer"
                 >
-                  Choose Growth
+                  Get Standard Package
                 </button>
               </div>
             </div>
 
-            {/* Card 3: Premium */}
-            <div className="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            {/* Card 2: Advanced */}
+            <div className="bg-[#230e3d]/70 rounded-2xl p-7 border border-purple-500/70 shadow-xl flex flex-col justify-between hover:border-purple-300 transition-all">
               <div>
-                <h3 className="text-xl font-bold text-slate-900">Premium</h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  For multi-partner corporations, branch offices & foreign subsidiaries.
+                <h3 className="text-lg font-bold text-white">Advanced</h3>
+                <p className="text-xs text-slate-300 mt-1">
+                  For companies that need accounts, HR and tax tools.
                 </p>
 
-                <div className="mt-6 mb-1">
-                  <div className="text-3xl font-black text-slate-900">AED 15,999</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Turnkey enterprise advisory
+                <div className="mt-5 mb-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-4xl font-serif font-extrabold text-white">
+                      {billingCycle === "monthly" ? "AED 120" : "AED 2,600"}
+                    </span>
+                    <span className="text-xs text-slate-300">
+                      {billingCycle === "monthly" ? "/ month" : "one-time"}
+                    </span>
                   </div>
+                  {billingCycle === "one_time" && (
+                    <p className="text-[11px] text-slate-300 mt-1.5">
+                      Lifetime access, hosting and updates. No monthly fees.
+                    </p>
+                  )}
                 </div>
 
-                <div className="mt-6 pt-6 border-t border-slate-100 space-y-3">
+                <div className="mt-6 pt-5 border-t border-purple-800/60 space-y-2.5">
                   {[
-                    "Everything in Growth plan",
-                    "Mainland LLC or specialized Free Zone jurisdiction",
-                    "Comprehensive legal drafting & notary attestation",
-                    "Up to 6 residency visa allocations + family sponsorship",
-                    "Corporate tax & FTA VAT registration onboarding",
-                    "Dedicated executive corporate banking introduction",
-                    "Annual PRO compliance liaison & renewal retainer",
+                    "All Standard Package features",
+                    "Custom Functions",
+                    "Advanced Accounts Module",
+                    "HR Management Module",
+                    "Tax Filing Module",
+                    "Additional business management capabilities",
                   ].map((feat, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
-                      <Check className="h-4 w-4 text-blue-600 shrink-0 mt-0.5 stroke-[2.5]" />
+                    <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-100">
+                      <Check className="h-3.5 w-3.5 text-purple-300 shrink-0 mt-0.5 stroke-[2.5]" />
                       <span>{feat}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-8 mt-6 border-t border-slate-100">
+              <div className="pt-7 mt-6">
                 <button
                   type="button"
-                  onClick={() => handleSelectPackage("PREMIUM")}
-                  className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
+                  onClick={() =>
+                    handleSelectPackage(
+                      billingCycle === "monthly" ? "ADVANCED_MONTHLY" : "ADVANCED_ONETIME"
+                    )
+                  }
+                  className="w-full py-2.5 rounded-lg bg-purple-300 hover:bg-purple-200 text-slate-950 font-bold text-xs shadow-sm transition-all cursor-pointer"
                 >
-                  Choose Premium
+                  Get Advanced Package
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Pricing Disclaimer Note */}
-          <p className="text-center text-xs text-slate-400 mt-10">
-            Package names, inclusions and prices are design placeholders. Confirm final
-            scope and pricing before publishing.
-          </p>
+          {/* Customised Inquiry Box */}
+          <div className="mt-6 rounded-2xl border border-purple-700/50 bg-[#230e3d]/60 px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h4 className="text-base font-serif font-bold text-white">
+                Need something more customised?
+              </h4>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Tell us your team size and workflow requirements for a tailored setup.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleSelectPackage("CUSTOM")}
+              className="px-5 py-2 rounded-lg border border-purple-300/70 hover:bg-purple-300 hover:text-slate-950 text-white font-semibold text-xs transition-all shrink-0 cursor-pointer"
+            >
+              Request Custom Package
+            </button>
+          </div>
         </div>
       </section>
 
@@ -769,7 +827,7 @@ export default function LandingPageView() {
                           documentSize: "",
                           email: "",
                           mobileNumber: "",
-                          subscriptionPlan: "GROWTH",
+                          subscriptionPlan: "STANDARD_MONTHLY",
                         });
                         setHasSubmitted(false);
                       }}
@@ -1065,9 +1123,11 @@ export default function LandingPageView() {
                             : "border-slate-200 focus:border-blue-500 focus:ring-blue-500"
                         }`}
                       >
-                        <option value="STARTER">Starter — AED 5,500</option>
-                        <option value="GROWTH">Growth (Most Popular) — AED 9,999</option>
-                        <option value="PREMIUM">Premium — AED 15,999</option>
+                        <option value="STANDARD_MONTHLY">Standard (Monthly) — AED 89 / month</option>
+                        <option value="ADVANCED_MONTHLY">Advanced (Monthly) — AED 120 / month</option>
+                        <option value="STANDARD_ONETIME">Standard (One-time payment) — AED 1,800</option>
+                        <option value="ADVANCED_ONETIME">Advanced (One-time payment) — AED 2,600</option>
+                        <option value="CUSTOM">Customised Package</option>
                       </select>
                       {errors.subscriptionPlan && (
                         <p className="text-[11px] text-rose-600 mt-1 flex items-center gap-1">

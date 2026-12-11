@@ -79,21 +79,21 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
         {label}
         {required && <span className="text-rose-500 ml-0.5">*</span>}
       </label>
       {children}
-      {hint && <p className="mt-1 text-[11px] text-slate-400">{hint}</p>}
+      {hint && <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">{hint}</p>}
     </div>
   );
 }
 
 const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition";
+  "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181a24] px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 dark:focus:ring-amber-500/20 outline-none transition";
 
 const selectCls =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition appearance-none cursor-pointer";
+  "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181a24] px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 dark:focus:ring-amber-500/20 outline-none transition appearance-none cursor-pointer";
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
@@ -449,20 +449,20 @@ export function InvoiceCreateView({
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors shadow-sm"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                 Create Tax Invoice
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/20">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                 UAE Standard
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Draft or issue a compliant Tax Invoice with dynamic organization branding, client TRN, and itemized calculations.
             </p>
           </div>
@@ -472,9 +472,9 @@ export function InvoiceCreateView({
         <button
           type="button"
           onClick={() => setShowLivePreviewModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-amber-300 bg-amber-50/70 hover:bg-amber-100 text-amber-900 font-bold text-xs shadow-xs transition cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-amber-300 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-900 dark:text-amber-300 font-bold text-xs shadow-xs transition cursor-pointer self-start sm:self-auto"
         >
-          <Eye className="h-3.5 w-3.5 text-amber-600" />
+          <Eye className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
           <span>Live Document Preview</span>
         </button>
       </div>
@@ -484,26 +484,26 @@ export function InvoiceCreateView({
           {/* ── Left column ── */}
           <div className="space-y-5">
             {/* ─ Client Section ─ */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
-                  <div className="h-7 w-7 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center">
+                  <div className="h-7 w-7 rounded-lg bg-orange-50 dark:bg-orange-950/50 border border-orange-100 dark:border-orange-900/60 flex items-center justify-center">
                     <User className="h-3.5 w-3.5 text-orange-500" />
                   </div>
-                  <h2 className="text-sm font-bold text-slate-800">Billed Client Information</h2>
+                  <h2 className="text-sm font-bold text-slate-800 dark:text-white">Billed Client Information</h2>
                 </div>
 
                 {/* Mode tabs */}
-                <div className="flex rounded-xl bg-slate-100 p-1 w-fit gap-1">
+                <div className="flex rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1 w-fit gap-1">
                   {(["new", "existing"] as ClientMode[]).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setClientMode(m)}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         clientMode === m
-                          ? "bg-white text-orange-600 shadow-sm"
-                          : "text-slate-500 hover:text-slate-700"
+                          ? "bg-white dark:bg-[#12141c] text-orange-600 dark:text-amber-400 shadow-sm"
+                          : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white"
                       }`}
                     >
                       {m === "new" ? "New Client" : "Existing Client"}
@@ -529,7 +529,7 @@ export function InvoiceCreateView({
                   </Field>
 
                   {/* Client list */}
-                  <div className="border border-slate-200 rounded-xl overflow-hidden max-h-52 overflow-y-auto divide-y divide-slate-100">
+                  <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-52 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
                     {isLoadingClients ? (
                       <div className="py-6 text-center text-xs text-slate-400">
                         <div className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-orange-400 border-t-transparent" />
@@ -547,27 +547,27 @@ export function InvoiceCreateView({
                           onClick={() => setSelectedExistingClientId(c.id)}
                           className={`w-full text-left px-4 py-3 text-xs flex items-center gap-3 transition-colors ${
                             selectedExistingClientId === c.id
-                              ? "bg-orange-50 text-orange-700"
-                              : "hover:bg-slate-50 text-slate-700"
+                              ? "bg-orange-50 dark:bg-amber-500/10 text-orange-700 dark:text-amber-300"
+                              : "hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-200"
                           }`}
                         >
                           <div
                             className={`h-7 w-7 rounded-full flex items-center justify-center text-[11px] font-black shrink-0 ${
                               selectedExistingClientId === c.id
-                                ? "bg-orange-200 text-orange-700"
-                                : "bg-slate-200 text-slate-600"
+                                ? "bg-orange-200 dark:bg-amber-500 text-orange-700 dark:text-slate-950"
+                                : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                             }`}
                           >
                             {(c.contactPerson || c.companyName || "?")[0].toUpperCase()}
                           </div>
                           <div className="min-w-0">
                             <div className="font-semibold truncate">{c.companyName || c.contactPerson}</div>
-                            <div className="text-[10px] text-slate-400 truncate">
+                            <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
                               {c.contactPerson ? `${c.contactPerson} · ` : ""}{c.trnNumber ? `TRN: ${c.trnNumber}` : c.clientNumber}
                             </div>
                           </div>
                           {selectedExistingClientId === c.id && (
-                            <CheckCircle2 className="h-4 w-4 text-orange-500 ml-auto shrink-0" />
+                            <CheckCircle2 className="h-4 w-4 text-orange-500 dark:text-amber-400 ml-auto shrink-0" />
                           )}
                         </button>
                       ))
@@ -672,12 +672,12 @@ export function InvoiceCreateView({
             </div>
 
             {/* ─ Service / Reference Metadata (Matches Reference Card) ─ */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <div className="h-7 w-7 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
-                  <FileText className="h-3.5 w-3.5 text-amber-600" />
+                <div className="h-7 w-7 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-100 dark:border-amber-900/60 flex items-center justify-center">
+                  <FileText className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 </div>
-                <h2 className="text-sm font-bold text-slate-800">
+                <h2 className="text-sm font-bold text-slate-800 dark:text-white">
                   Service / Reference Header Details
                 </h2>
               </div>
@@ -712,14 +712,14 @@ export function InvoiceCreateView({
             </div>
 
             {/* ─ Service Catalog ─ */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <div className="h-7 w-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center">
-                  <Layers className="h-3.5 w-3.5 text-blue-500" />
+                <div className="h-7 w-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/60 flex items-center justify-center">
+                  <Layers className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
                 </div>
-                <h2 className="text-sm font-bold text-slate-800">Select Corporate Services</h2>
+                <h2 className="text-sm font-bold text-slate-800 dark:text-white">Select Corporate Services</h2>
                 {lineItems.length > 0 && (
-                  <span className="ml-auto text-[11px] font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
+                  <span className="ml-auto text-[11px] font-bold text-orange-600 dark:text-amber-400 bg-orange-50 dark:bg-amber-500/10 border border-orange-200 dark:border-amber-500/30 px-2 py-0.5 rounded-full">
                     {lineItems.length} selected
                   </span>
                 )}
@@ -732,7 +732,7 @@ export function InvoiceCreateView({
                 </div>
               ) : catalog.length === 0 ? (
                 <div className="py-8 text-center text-slate-400 text-xs">
-                  <Layers className="h-8 w-8 mx-auto text-slate-300 mb-2" />
+                  <Layers className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
                   <p>No services found in database. Add services in Service Management.</p>
                 </div>
               ) : (
@@ -744,10 +744,10 @@ export function InvoiceCreateView({
                         key={cat.id}
                         type="button"
                         onClick={() => setActiveCategoryId(cat.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                           activeCategoryId === cat.id
-                            ? "bg-slate-900 text-white shadow-xs"
-                            : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
+                            ? "bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 shadow-xs"
+                            : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white"
                         }`}
                       >
                         {cat.name}
@@ -771,27 +771,27 @@ export function InvoiceCreateView({
                               onClick={() =>
                                 toggleService(svc, activeCategory.name)
                               }
-                              className={`w-full text-left p-3 rounded-xl border transition-all ${
+                              className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
                                 selected
-                                  ? "border-amber-500 bg-amber-50/50 ring-1 ring-amber-500/30"
-                                  : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                                  ? "border-amber-500 bg-amber-50/50 dark:bg-amber-500/10 ring-1 ring-amber-500/30"
+                                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-[#161824]"
                               }`}
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-slate-800 truncate">
+                                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
                                     {svc.name}
                                   </p>
-                                  <p className="text-[11px] text-slate-400 mt-0.5">
+                                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
                                     {activeCategory.name}
                                   </p>
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <p className="text-xs font-bold text-slate-700">
+                                  <p className="text-xs font-bold text-slate-700 dark:text-amber-400">
                                     AED {Number(svc.basePrice).toLocaleString()}
                                   </p>
                                   {selected && (
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-amber-600 mt-0.5 ml-auto" />
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 mt-0.5 ml-auto" />
                                   )}
                                 </div>
                               </div>
@@ -806,12 +806,12 @@ export function InvoiceCreateView({
 
             {/* ─ Line Items Table (Matches Invoice Document SL / QTY / UNIT / TOTAL) ─ */}
             {lineItems.length > 0 && (
-              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+              <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="h-7 w-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+                  <div className="h-7 w-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-900/60 flex items-center justify-center">
                     <Receipt className="h-3.5 w-3.5 text-emerald-500" />
                   </div>
-                  <h2 className="text-sm font-bold text-slate-800">
+                  <h2 className="text-sm font-bold text-slate-800 dark:text-white">
                     Invoice Itemized Breakdown ({lineItems.length})
                   </h2>
                 </div>
@@ -819,7 +819,7 @@ export function InvoiceCreateView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-500 font-semibold text-[10px] uppercase tracking-wider">
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[10px] uppercase tracking-wider">
                         <th className="pb-2 text-center w-10">SL</th>
                         <th className="pb-2 text-left min-w-[160px]">Description</th>
                         <th className="pb-2 text-right w-24">Base Price</th>
@@ -829,15 +829,15 @@ export function InvoiceCreateView({
                         <th className="pb-2 w-10"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                       {lineItems.map((li, idx) => (
                         <tr key={li.serviceItemId} className="py-2">
                           <td className="py-2.5 text-center text-slate-400 font-mono text-[11px]">
                             {idx + 1}
                           </td>
                           <td className="py-2.5 pr-2">
-                            <div className="font-bold text-slate-800 uppercase">{li.name}</div>
-                            <div className="text-[10px] text-slate-400">{li.categoryName}</div>
+                            <div className="font-bold text-slate-800 dark:text-slate-100 uppercase">{li.name}</div>
+                            <div className="text-[10px] text-slate-400 dark:text-slate-500">{li.categoryName}</div>
                           </td>
                           <td className="py-2.5 text-right">
                             <input
@@ -851,7 +851,7 @@ export function InvoiceCreateView({
                                   Number(e.target.value)
                                 )
                               }
-                              className="w-24 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs text-slate-800 focus:border-amber-500 focus:outline-none"
+                              className="w-24 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#181a24] px-2 py-1 text-right text-xs text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none"
                             />
                           </td>
                           <td className="py-2.5 text-right">
@@ -866,7 +866,7 @@ export function InvoiceCreateView({
                                   Number(e.target.value)
                                 )
                               }
-                              className="w-20 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs text-slate-800 focus:border-amber-500 focus:outline-none"
+                              className="w-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#181a24] px-2 py-1 text-right text-xs text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none"
                             />
                           </td>
                           <td className="py-2.5 text-center">
@@ -881,10 +881,10 @@ export function InvoiceCreateView({
                                   Math.max(1, Number(e.target.value))
                                 )
                               }
-                              className="w-14 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-center text-xs text-slate-800 focus:border-amber-500 focus:outline-none"
+                              className="w-14 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#181a24] px-2 py-1 text-center text-xs text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none"
                             />
                           </td>
-                          <td className="py-2.5 text-right font-mono font-bold text-slate-900">
+                          <td className="py-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
                             {((li.basePrice + li.commissionAmount) * li.qty).toLocaleString("en-US", {
                               minimumFractionDigits: 2,
                             })}
@@ -893,7 +893,7 @@ export function InvoiceCreateView({
                             <button
                               type="button"
                               onClick={() => removeLineItem(li.serviceItemId)}
-                              className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors"
+                              className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                               title="Remove item"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -911,12 +911,12 @@ export function InvoiceCreateView({
           {/* ── Right column (meta + calculations matching template) ── */}
           <div className="space-y-5">
             {/* Invoice details */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <div className="h-7 w-7 rounded-lg bg-purple-50 border border-purple-100 flex items-center justify-center">
-                  <FileText className="h-3.5 w-3.5 text-purple-500" />
+                <div className="h-7 w-7 rounded-lg bg-purple-50 dark:bg-purple-950/50 border border-purple-100 dark:border-purple-900/60 flex items-center justify-center">
+                  <FileText className="h-3.5 w-3.5 text-purple-500 dark:text-purple-400" />
                 </div>
-                <h2 className="text-sm font-bold text-slate-800">Invoice Dates & Terms</h2>
+                <h2 className="text-sm font-bold text-slate-800 dark:text-white">Invoice Dates & Terms</h2>
               </div>
 
               <div className="space-y-3.5">
@@ -1021,17 +1021,17 @@ export function InvoiceCreateView({
             </div>
 
             {/* Calculations Summary Card — Mirrors Reference Image Structure */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+            <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <div className="h-7 w-7 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
+                <div className="h-7 w-7 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-100 dark:border-amber-900/60 flex items-center justify-center">
                   <DollarSign className="h-3.5 w-3.5 text-amber-500" />
                 </div>
-                <h2 className="text-sm font-bold text-slate-800">Invoice Totals</h2>
+                <h2 className="text-sm font-bold text-slate-800 dark:text-white">Invoice Totals</h2>
               </div>
 
               <div className="space-y-2 text-xs">
                 {/* VAT 5% */}
-                <div className="flex justify-between items-center text-slate-600 font-semibold px-1">
+                <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 font-semibold px-1">
                   <span>VAT @ {vatRate}%</span>
                   <span className="font-mono font-bold">
                     {vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
@@ -1039,7 +1039,7 @@ export function InvoiceCreateView({
                 </div>
 
                 {/* Highlighted Cream Total Box */}
-                <div className="flex justify-between items-center py-2.5 px-3.5 rounded-lg bg-[#FAF4EB] border border-[#e8decb] text-slate-950 font-black">
+                <div className="flex justify-between items-center py-2.5 px-3.5 rounded-lg bg-[#FAF4EB] dark:bg-amber-500/10 border border-[#e8decb] dark:border-amber-500/30 text-slate-950 dark:text-amber-300 font-black">
                   <span className="uppercase tracking-wider">TOTAL</span>
                   <span className="font-mono text-base font-bold">
                     {grandTotal.toLocaleString("en-US", { minimumFractionDigits: 2 })}
@@ -1047,7 +1047,7 @@ export function InvoiceCreateView({
                 </div>
 
                 {/* Paid */}
-                <div className="flex justify-between items-center text-slate-600 font-semibold px-1">
+                <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 font-semibold px-1">
                   <span>PAID</span>
                   <span className="font-mono font-bold">
                     {paidAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
@@ -1055,7 +1055,7 @@ export function InvoiceCreateView({
                 </div>
 
                 {/* Solid Navy Balance Due Card */}
-                <div className="mt-2 rounded-xl bg-[#0c1829] text-white p-3.5 flex items-center justify-between shadow-xs">
+                <div className="mt-2 rounded-xl bg-[#0c1829] dark:bg-[#182235] border border-transparent dark:border-slate-700 text-white p-3.5 flex items-center justify-between shadow-xs">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
                     BALANCE DUE
                   </span>
@@ -1071,8 +1071,8 @@ export function InvoiceCreateView({
               <div
                 className={`flex items-start gap-2.5 p-4 rounded-xl border text-xs ${
                   feedback.type === "success"
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                    : "bg-rose-50 border-rose-200 text-rose-700"
+                    ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300"
+                    : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300"
                 }`}
               >
                 {feedback.type === "success" ? (
@@ -1106,16 +1106,16 @@ export function InvoiceCreateView({
             <button
               type="button"
               onClick={() => setShowLivePreviewModal(true)}
-              className="w-full py-2.5 px-5 rounded-xl border border-slate-300 hover:border-slate-400 bg-white text-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2.5 px-5 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 bg-white dark:bg-[#12141c] text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <Eye className="h-3.5 w-3.5 text-amber-600" />
+              <Eye className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
               <span>Preview Before Issuing</span>
             </button>
 
             <button
               type="button"
               onClick={onBack}
-              className="w-full py-2 px-5 rounded-xl text-slate-500 hover:text-slate-800 text-xs font-semibold transition-colors"
+              className="w-full py-2 px-5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -1126,12 +1126,12 @@ export function InvoiceCreateView({
       {/* ── LIVE PREVIEW MODAL ── */}
       {showLivePreviewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md overflow-hidden animate-in fade-in duration-200">
-          <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-2xl shadow-2xl overflow-hidden">
+          <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-[#12141c] rounded-2xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
             {/* Header */}
-            <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+            <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#161822]">
               <div className="flex items-center gap-2">
                 <span className="flex h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />
-                <span className="text-xs font-black uppercase text-slate-800 tracking-wider">
+                <span className="text-xs font-black uppercase text-slate-800 dark:text-slate-100 tracking-wider">
                   Live Preview: UAE Tax Invoice Format
                 </span>
               </div>
@@ -1147,7 +1147,7 @@ export function InvoiceCreateView({
                 <button
                   type="button"
                   onClick={() => setShowLivePreviewModal(false)}
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors"
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1155,7 +1155,7 @@ export function InvoiceCreateView({
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100/50">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100/50 dark:bg-[#0b0c10]">
               <div className="rounded-2xl border border-slate-200/80 shadow-md bg-white overflow-hidden">
                 <InvoiceDocumentTemplate
                   documentType="INVOICE"

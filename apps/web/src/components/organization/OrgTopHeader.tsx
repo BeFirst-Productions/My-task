@@ -915,8 +915,6 @@ export function OrgTopHeader({
               <span className="text-amber-500">{roleDisplayTitle}</span>
               <span className="text-slate-400 font-normal">›</span>
               <span className="text-slate-900 dark:text-white">Service Management</span>
-              <span className="text-slate-400 font-normal">›</span>
-              <span className="text-amber-600 dark:text-amber-400 font-medium">Catalog & Pricing</span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
               Manage main service headings and inner sub-services with dynamic customer pricing.
