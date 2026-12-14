@@ -873,7 +873,7 @@ export function OrganisationListingView({
               statusConfirmTarget.org.companyName ||
               statusConfirmTarget.org.name ||
               "Organisation",
-            subtitle: `${statusConfirmTarget.org.subdomain}.mytask.ae • ${
+            subtitle: `${statusConfirmTarget.org.subdomain}.bfdesk.com • ${
               statusConfirmTarget.org.primaryLocation || "UAE"
             }`,
             badges: [
@@ -940,7 +940,7 @@ export function OrganisationListingView({
             avatarText: (deletingOrg.companyName || deletingOrg.name || "O").charAt(0).toUpperCase(),
             avatarBg: "bg-gradient-to-br from-amber-500/20 to-[#800020]/25 text-amber-400 border border-amber-500/30",
             title: deletingOrg.companyName || deletingOrg.name || "Unnamed Organisation",
-            subtitle: `${deletingOrg.subdomain}.mytask.ae • ${deletingOrg.primaryLocation || "UAE"}`,
+            subtitle: `${deletingOrg.subdomain}.bfdesk.com • ${deletingOrg.primaryLocation || "UAE"}`,
             badges: [
               {
                 text: deletingOrg.status,

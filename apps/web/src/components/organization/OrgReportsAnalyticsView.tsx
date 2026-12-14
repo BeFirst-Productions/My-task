@@ -345,7 +345,7 @@ export function OrgReportsAnalyticsView({
       doc.setTextColor(245, 158, 11);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(10);
-      doc.text("MY TASK • EXECUTIVE REPORT & ANALYTICS", 14, 12);
+      doc.text("BFDESK • EXECUTIVE REPORT & ANALYTICS", 14, 12);
 
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(17);

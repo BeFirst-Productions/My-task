@@ -114,7 +114,7 @@ export function PlatformNotificationsView({ onNavigateTab }: PlatformNotificatio
 
     const handleRefresh = () => loadNotifications(false);
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "mytask_token_ping") {
+      if (e.key === "bfdesk_token_ping") {
         loadNotifications(false);
       }
     };

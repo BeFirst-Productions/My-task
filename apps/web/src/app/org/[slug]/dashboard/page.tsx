@@ -125,7 +125,7 @@ function DynamicOrgDashboardContent() {
   // Restore sidebar collapsed preference from localStorage
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("mytask_sidebar_collapsed");
+      const saved = localStorage.getItem("bfdesk_sidebar_collapsed");
       if (saved !== null) {
         setSidebarCollapsed(saved === "true");
       }
@@ -140,7 +140,7 @@ function DynamicOrgDashboardContent() {
       setSidebarCollapsed((prev) => {
         const next = !prev;
         try {
-          localStorage.setItem("mytask_sidebar_collapsed", String(next));
+          localStorage.setItem("bfdesk_sidebar_collapsed", String(next));
         } catch (e) { }
         return next;
       });

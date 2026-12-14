@@ -96,6 +96,10 @@ export function ProformaInvoiceModal({
           const unit = Number(
             s.totalPrice || Number(s.basePrice || 0) + Number(s.commissionAmount || 0)
           );
+          const itemVat =
+            s.serviceItem?.vat !== null && s.serviceItem?.vat !== undefined && Number(s.serviceItem.vat) > 0
+              ? Number(s.serviceItem.vat)
+              : null;
           return {
             sl: idx + 1,
             description: (s.serviceItem?.name || "Corporate Service").toUpperCase(),
@@ -103,6 +107,7 @@ export function ProformaInvoiceModal({
             qty: 1,
             unitPrice: unit,
             totalPrice: unit,
+            vatRate: itemVat,
           };
         })
       : [
@@ -122,12 +127,21 @@ export function ProformaInvoiceModal({
     data?.notes || "Visa renewal and related document processing charges";
 
   const subTotal = Number(data?.subTotal || 0) + Number(data?.totalCommission || 0);
-  const rawVat = Number(data?.vatAmount || 0);
-  const vatAmount = rawVat > 0 ? rawVat : Math.round(subTotal * 0.05 * 100) / 100;
+  const vatAmount = Math.max(0, Number(data?.vatAmount ?? 0));
   const totalAmount =
-    data?.grandTotal && Number(data.grandTotal) > subTotal
+    data?.grandTotal !== undefined && data?.grandTotal !== null
       ? Number(data.grandTotal)
       : subTotal + vatAmount;
+
+  const servicesList = data?.client?.services || [];
+  const firstSvcVat = Number(servicesList[0]?.serviceItem?.vat || 0);
+  const isUniformVat =
+    vatAmount > 0 &&
+    servicesList.length > 0 &&
+    firstSvcVat > 0 &&
+    servicesList.every((s) => Number(s.serviceItem?.vat || 0) === firstSvcVat) &&
+    Math.abs((subTotal * firstSvcVat) / 100 - vatAmount) < 0.05;
+  const effectiveVatRate = vatAmount > 0 ? (isUniformVat ? firstSvcVat : undefined) : 0;
   // Paid amount calculation: if status is CONVERTED_TO_WORK or PAID, paid amount is total
   const isPaid = data?.status === "CONVERTED_TO_WORK";
   const paidAmount = isPaid ? totalAmount : 0;
@@ -252,7 +266,7 @@ export function ProformaInvoiceModal({
               }}
               items={lineItems}
               currency={data.currency || "AED"}
-              vatRate={5}
+              vatRate={effectiveVatRate}
               vatAmount={vatAmount}
               subTotal={subTotal}
               totalAmount={totalAmount}

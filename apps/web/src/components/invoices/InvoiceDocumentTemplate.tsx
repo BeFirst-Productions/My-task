@@ -10,6 +10,7 @@ export interface InvoiceLineItem {
   qty: number;
   unitPrice: number;
   totalPrice: number;
+  vatRate?: number | null;
 }
 
 export interface InvoiceDocumentTemplateProps {
@@ -71,7 +72,7 @@ export function InvoiceDocumentTemplate({
   serviceReference,
   items = [],
   currency = "AED",
-  vatRate = 5,
+  vatRate,
   vatAmount,
   subTotal,
   totalAmount,
@@ -114,15 +115,17 @@ export function InvoiceDocumentTemplate({
       ? subTotal
       : items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
 
-  // If VAT amount is explicitly provided and > 0, use it; otherwise calculate standard 5% VAT
+  // Use explicit vatAmount when provided; only calculate from vatRate if explicitly positive (never default to 5%)
   const computedVat =
-    vatAmount !== undefined && vatAmount > 0
-      ? vatAmount
-      : (computedSubTotal * (vatRate || 5)) / 100;
+    vatAmount !== undefined
+      ? Math.max(0, Number(vatAmount))
+      : vatRate !== undefined && vatRate > 0
+      ? (computedSubTotal * vatRate) / 100
+      : 0;
 
   const computedTotal =
-    totalAmount !== undefined && totalAmount > computedSubTotal
-      ? totalAmount
+    totalAmount !== undefined
+      ? Number(totalAmount)
       : computedSubTotal + computedVat;
 
   const computedBalanceDue =
@@ -280,7 +283,12 @@ export function InvoiceDocumentTemplate({
                     {item.sl !== undefined ? item.sl : idx + 1}
                   </td>
                   <td className="py-3 px-4 text-left text-xs font-bold text-slate-900 uppercase">
-                    {item.description}
+                    <span>{item.description}</span>
+                    {item.vatRate !== null && item.vatRate !== undefined && item.vatRate > 0 && (
+                      <span className="ml-2 inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[10px] normal-case align-middle">
+                        VAT {item.vatRate}%
+                      </span>
+                    )}
                   </td>
                   <td className="py-3 px-3 text-center text-xs text-slate-700 font-mono">
                     {item.qty || 1}
@@ -306,12 +314,14 @@ export function InvoiceDocumentTemplate({
 
       {/* ── TOTALS & SUMMARY SECTION ────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start mb-8">
-        {/* Left Side: VAT, Highlighted Total, Paid */}
+        {/* Left Side: VAT (shown only when > 0), Highlighted Total, Paid */}
         <div className="space-y-1.5 max-w-sm">
-          <div className="flex justify-between items-center text-xs font-semibold text-slate-700 px-3 py-1">
-            <span>VAT @ {vatRate}%</span>
-            <span className="font-mono font-bold">{formatMoney(computedVat)}</span>
-          </div>
+          {computedVat > 0 && (
+            <div className="flex justify-between items-center text-xs font-semibold text-slate-700 px-3 py-1">
+              <span>{vatRate && vatRate > 0 ? `VAT @ ${vatRate}%` : "VAT"}</span>
+              <span className="font-mono font-bold">{formatMoney(computedVat)}</span>
+            </div>
+          )}
 
           {/* Highlighted Total Box (Cream / Soft Gold Background) */}
           <div className="flex justify-between items-center text-xs font-black text-slate-950 py-2.5 px-4 rounded-lg bg-[#FAF4EB] border border-[#e8decb] shadow-sm print:bg-[#FAF4EB] print:border-[#e8decb]">

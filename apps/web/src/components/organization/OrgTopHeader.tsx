@@ -496,7 +496,7 @@ export function OrgTopHeader({
       loadSystemNotifications();
     };
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "mytask_token_ping") {
+      if (e.key === "bfdesk_token_ping") {
         loadSystemNotifications();
       }
     };

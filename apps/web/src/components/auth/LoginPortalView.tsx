@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
-import Link from "next/link";
 import {
   Lock,
   User,
@@ -11,7 +10,6 @@ import {
   AlertCircle,
   Building2,
   Sparkles,
-  Globe,
   ExternalLink,
   ShieldCheck,
   ArrowLeft,
@@ -205,7 +203,7 @@ function LoginFormContent({ forcedSubdomain }: LoginPortalViewProps) {
     }
   };
 
-  const displayName = tenantInfo?.companyName || (detectedSubdomain ? detectedSubdomain.toUpperCase() : "My Task");
+  const displayName = tenantInfo?.companyName || (detectedSubdomain ? detectedSubdomain.toUpperCase() : "Bfdesk");
   const tenantBrandColor = tenantInfo?.primaryColor || "#3b82f6";
 
   return (
@@ -215,60 +213,22 @@ function LoginFormContent({ forcedSubdomain }: LoginPortalViewProps) {
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[500px] w-[700px] rounded-full bg-amber-500/10 blur-[130px]" />
       <div className="pointer-events-none absolute -bottom-40 right-1/4 h-[400px] w-[500px] rounded-full bg-indigo-600/10 blur-[130px]" />
 
-      {/* ── Top Header Navigation ── */}
-      <header className="relative z-20 w-full border-b border-white/[0.06] bg-[#090c14]/70 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          {/* SaaS Platform Brand Link */}
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 group focus:outline-none"
-            title="My Task Enterprise SaaS Platform"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-300 text-slate-950 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
-              <Sparkles className="h-4.5 w-4.5 fill-slate-950 stroke-slate-950" />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-base font-black tracking-tight text-white group-hover:text-amber-400 transition-colors">
-                My Task
-              </span>
-              <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 tracking-wider">
-                Enterprise
-              </span>
-            </div>
-          </Link>
-
-          {/* Right Header Controls */}
-          <div className="flex items-center gap-3">
-            {detectedSubdomain ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
-                <Building2 className="h-3.5 w-3.5 text-indigo-400" />
-                <span className="capitalize">{detectedSubdomain} Portal</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 border border-amber-500/20 text-amber-300">
-                <Globe className="h-3.5 w-3.5 text-amber-400" />
-                <span>Universal Gateway</span>
-              </span>
-            )}
-
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Website</span>
-            </Link>
-          </div>
-        </div>
-      </header>
-
       {/* ── Main Form Area: Centered, Focused, High-End Card ── */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-10 sm:py-14">
         <div className="w-full max-w-[420px]">
+          {detectedSubdomain && (
+            <div className="mb-4 flex justify-center">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
+                <Building2 className="h-3.5 w-3.5 text-indigo-400" />
+                <span className="capitalize">{detectedSubdomain} Portal</span>
+              </span>
+            </div>
+          )}
+
           <div className="rounded-2xl border border-white/[0.08] bg-[#0c101d]/90 backdrop-blur-2xl p-7 sm:p-9 shadow-2xl shadow-black/80">
-            {/* Header: Organization or Platform Identity */}
+            {/* Header: Organization or Bfdesk Brand Logo */}
             <div className="text-center mb-7">
-              <div className="inline-flex items-center justify-center mb-3.5">
+              <div className="inline-flex items-center justify-center mb-4">
                 {tenantInfo?.logo ? (
                   <div className="h-16 w-16 rounded-2xl bg-[#141828] border border-white/10 p-2.5 shadow-xl flex items-center justify-center">
                     <img
@@ -277,26 +237,28 @@ function LoginFormContent({ forcedSubdomain }: LoginPortalViewProps) {
                       className="max-h-full max-w-full object-contain"
                     />
                   </div>
-                ) : (
+                ) : detectedSubdomain ? (
                   <div
                     className="h-14 w-14 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-black/40"
-                    style={{
-                      backgroundColor: detectedSubdomain ? tenantBrandColor : "#f59e0b",
-                    }}
+                    style={{ backgroundColor: tenantBrandColor }}
                   >
-                    {detectedSubdomain ? (
-                      <span className="text-2xl font-black tracking-wider">
-                        {displayName.charAt(0).toUpperCase()}
-                      </span>
-                    ) : (
-                      <Sparkles className="h-7 w-7 text-slate-950 fill-slate-950" />
-                    )}
+                    <span className="text-2xl font-black tracking-wider">
+                      {displayName.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="bg-[#e4e2e3] px-4 py-2 rounded-2xl shadow-xl shadow-black/40 border border-white/25 flex items-center justify-center">
+                    <img
+                      src="/bfdesk-logo.png"
+                      alt="BFDESK - CRM by BeFirst Media"
+                      className="h-12 sm:h-14 w-auto object-contain select-none"
+                    />
                   </div>
                 )}
               </div>
 
               <h1 className="text-2xl font-black text-white tracking-tight">
-                {detectedSubdomain ? `Sign In to ${displayName}` : "Sign In to My Task"}
+                {detectedSubdomain ? `Sign In to ${displayName}` : "Sign In to Bfdesk"}
               </h1>
               <p className="mt-1.5 text-xs text-slate-400">
                 {detectedSubdomain
@@ -448,31 +410,39 @@ function LoginFormContent({ forcedSubdomain }: LoginPortalViewProps) {
                   </>
                 )}
               </button>
+
+              <a
+                href="/"
+                className="group w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-slate-200 hover:text-amber-300 bg-white/[0.04] hover:bg-amber-500/10 border border-white/10 hover:border-amber-500/40 transition-all mt-3 cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4 text-amber-400 group-hover:-translate-x-0.5 transition-transform" />
+                <span>Back to Home</span>
+              </a>
             </form>
 
             {/* Portal Switcher & Co-Branding */}
-            <div className="mt-6 pt-5 border-t border-white/[0.06] flex flex-col items-center gap-3 text-xs text-slate-400">
+            <div className="mt-6 pt-5 border-t border-white/[0.08] flex flex-col items-center gap-3.5 text-xs sm:text-[13px] text-slate-300">
               {detectedSubdomain ? (
-                <div className="flex items-center gap-1.5 text-[11px]">
+                <div className="flex items-center gap-1.5 text-xs sm:text-[13px] text-slate-300">
                   <span>Not your organization?</span>
                   <a
                     href={isMounted ? getUniversalLoginUrl() : "/login"}
                     className="font-semibold text-amber-400 hover:text-amber-300 hover:underline transition-colors inline-flex items-center gap-1"
                   >
                     <span>Switch Portal</span>
-                    <ExternalLink className="h-3 w-3" />
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
               ) : (
-                <p className="text-[11px] text-slate-500 text-center">
+                <p className="text-xs sm:text-[13px] text-slate-300 text-center leading-relaxed">
                   Single Sign-On automatically routes you to your registered organization.
                 </p>
               )}
 
               {/* SaaS Platform Co-branding Pill */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.05] text-[10px] text-slate-400 font-medium">
-                <Sparkles className="h-3 w-3 text-amber-400" />
-                <span>Powered by <strong className="text-slate-300 font-semibold">My Task</strong> SaaS Platform</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-slate-300 font-medium">
+                <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                <span>Powered by <strong className="text-white font-semibold">Bfdesk</strong> SaaS Platform</span>
               </div>
             </div>
           </div>
@@ -483,7 +453,7 @@ function LoginFormContent({ forcedSubdomain }: LoginPortalViewProps) {
       <footer className="relative z-20 w-full border-t border-white/[0.06] bg-[#090c14]/80 py-3.5 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <div className="flex items-center gap-2">
-            <span>© {new Date().getFullYear()} My Task.</span>
+            <span>© {new Date().getFullYear()} Bfdesk</span>
             <span className="text-slate-600">•</span>
             <span className="text-slate-400">Corporate Services &amp; CRM Cloud</span>
           </div>

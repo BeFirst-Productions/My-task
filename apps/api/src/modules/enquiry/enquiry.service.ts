@@ -56,7 +56,7 @@ export class EnquiryService {
         data: {
           recipientRole: "PLATFORM_OWNER",
           title: `New Business Enquiry: ${enquiry.companyName}`,
-          message: `${enquiry.companyName} (${enquiry.primaryLocation}) requested ${enquiry.subscriptionPlan} package. Subdomain: ${enquiry.subdomain}.mytask.com${
+          message: `${enquiry.companyName} (${enquiry.primaryLocation}) requested ${enquiry.subscriptionPlan} package. Subdomain: ${enquiry.subdomain}.bfdesk.com${
             enquiry.documentUrl ? " • Document saved in Bunny Storage" : ""
           }`,
           type: "ENQUIRY",

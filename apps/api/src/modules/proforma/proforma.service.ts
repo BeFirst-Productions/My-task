@@ -180,6 +180,7 @@ export async function createProforma(data: CreateProformaInput) {
   let subTotal = new Prisma.Decimal(0);
   let totalCommission = new Prisma.Decimal(0);
   let grandTotal = new Prisma.Decimal(0);
+  let totalVat = new Prisma.Decimal(0);
 
   // 3. Record service items for the client
   for (const srvInput of data.services) {
@@ -194,9 +195,16 @@ export async function createProforma(data: CreateProformaInput) {
     const commissionAmount = unitComm.mul(qty);
     const totalPrice = basePrice.plus(commissionAmount);
 
+    // Apply VAT only when the selected subcategory has a VAT percentage configured
+    const itemVatPct =
+      dbSrv?.vat !== null && dbSrv?.vat !== undefined ? Number(dbSrv.vat) : 0;
+    const itemVat =
+      itemVatPct > 0 ? totalPrice.mul(itemVatPct).div(100) : new Prisma.Decimal(0);
+
     subTotal = subTotal.plus(basePrice);
     totalCommission = totalCommission.plus(commissionAmount);
     grandTotal = grandTotal.plus(totalPrice);
+    totalVat = totalVat.plus(itemVat);
 
     await prisma.clientServiceItem.create({
       data: {
@@ -214,10 +222,9 @@ export async function createProforma(data: CreateProformaInput) {
   // 4. Generate sequential Proforma Number
   const proformaNumber = await generateNextProformaNumber();
 
-  // 5. Calculate 5% standard VAT on the taxable services
+  // 5. Calculate VAT strictly from selected subcategories that have VAT configured
   const combinedSubTotal = subTotal.plus(totalCommission);
-  const vatRate = data.vatRate !== undefined ? Number(data.vatRate) : 5;
-  const vatAmount = combinedSubTotal.mul(vatRate).div(100).toDecimalPlaces(2);
+  const vatAmount = totalVat.toDecimalPlaces(2);
   const finalGrandTotal = combinedSubTotal.plus(vatAmount);
 
   // 6. Create Proforma Invoice with calculated VAT

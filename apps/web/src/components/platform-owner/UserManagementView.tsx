@@ -435,7 +435,7 @@ export function UserManagementView({
                               {item.organisation.companyName}
                             </span>
                             <span className="text-[10px] text-amber-500/80 font-mono">
-                              {item.organisation.subdomain}.mytask.ae
+                              {item.organisation.subdomain}.bfdesk.com
                             </span>
                           </div>
                         ) : (

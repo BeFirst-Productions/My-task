@@ -53,7 +53,7 @@ export async function createSupportToken(
       status: "OPEN",
       subject: input.subject,
       description: input.description,
-      currentDomain: input.currentDomain || (org.setting?.websiteUrl ? org.setting.websiteUrl : `${org.subdomain}.mytask.com`),
+      currentDomain: input.currentDomain || (org.setting?.websiteUrl ? org.setting.websiteUrl : `${org.subdomain}.bfdesk.com`),
       requestedDomain: input.requestedDomain || null,
       messages: {
         create: {
@@ -357,7 +357,7 @@ export async function getDomainEditStatus(idOrSubdomain: string) {
   return {
     canEditDomain,
     settingUnlocked: canEditDomain,
-    currentWebsiteUrl: setting?.websiteUrl || `https://${org.subdomain}.mytask.com`,
+    currentWebsiteUrl: setting?.websiteUrl || `https://${org.subdomain}.bfdesk.com`,
     latestDomainToken,
     isPending,
     isApproved,

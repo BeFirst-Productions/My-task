@@ -34,9 +34,13 @@ export async function listCategories(orgIdOrSubdomain?: string) {
   const resolvedOrgId = await resolveOrganisationId(orgIdOrSubdomain);
 
   const categories = await prisma.serviceCategory.findMany({
-    where: resolvedOrgId ? { organisationId: resolvedOrgId } : {},
+    where: {
+      ...(resolvedOrgId ? { organisationId: resolvedOrgId } : {}),
+      status: { not: "ARCHIVED" },
+    },
     include: {
       services: {
+        where: { status: { not: "ARCHIVED" } },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -73,10 +77,11 @@ export async function listCategories(orgIdOrSubdomain?: string) {
  * Gets a single category by ID.
  */
 export async function getCategoryById(id: string) {
-  const cat = await prisma.serviceCategory.findUnique({
-    where: { id },
+  const cat = await prisma.serviceCategory.findFirst({
+    where: { id, status: { not: "ARCHIVED" } },
     include: {
       services: {
+        where: { status: { not: "ARCHIVED" } },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -198,7 +203,7 @@ export async function updateCategory(id: string, data: UpdateCategoryDTO) {
   // If subcategories were passed, reconcile them with ServiceItem
   if (data.subcategories !== undefined) {
     const existing = await prisma.serviceItem.findMany({
-      where: { categoryId: id },
+      where: { categoryId: id, status: { not: "ARCHIVED" } },
       select: { id: true },
     });
     const existingIds = new Set(existing.map((e) => e.id));
@@ -206,12 +211,31 @@ export async function updateCategory(id: string, data: UpdateCategoryDTO) {
     const incomingIds = new Set(incomingWithId.map((s) => s.id!));
 
     const toDeleteIds = existing.filter((e) => !incomingIds.has(e.id)).map((e) => e.id);
+    const referencedRefs =
+      toDeleteIds.length > 0
+        ? await prisma.clientServiceItem.findMany({
+            where: { serviceItemId: { in: toDeleteIds } },
+            select: { serviceItemId: true },
+            distinct: ["serviceItemId"],
+          })
+        : [];
+    const referencedDeleteSet = new Set(referencedRefs.map((r) => r.serviceItemId));
+    const hardDeleteIds = toDeleteIds.filter((sid) => !referencedDeleteSet.has(sid));
+    const archiveIds = toDeleteIds.filter((sid) => referencedDeleteSet.has(sid));
 
     await prisma.$transaction([
-      ...(toDeleteIds.length > 0
+      ...(hardDeleteIds.length > 0
         ? [
             prisma.serviceItem.deleteMany({
-              where: { id: { in: toDeleteIds } },
+              where: { id: { in: hardDeleteIds } },
+            }),
+          ]
+        : []),
+      ...(archiveIds.length > 0
+        ? [
+            prisma.serviceItem.updateMany({
+              where: { id: { in: archiveIds } },
+              data: { status: "ARCHIVED", isActive: false },
             }),
           ]
         : []),
@@ -265,6 +289,7 @@ export async function updateCategory(id: string, data: UpdateCategoryDTO) {
     },
     include: {
       services: {
+        where: { status: { not: "ARCHIVED" } },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -298,11 +323,57 @@ export async function updateCategory(id: string, data: UpdateCategoryDTO) {
 
 /**
  * Deletes a category and all its nested services.
+ * If any nested service is referenced by existing client records, archives instead of breaking FK constraints.
  */
 export async function deleteCategory(id: string) {
-  await prisma.serviceCategory.delete({
-    where: { id },
+  const items = await prisma.serviceItem.findMany({
+    where: { categoryId: id },
+    select: { id: true },
   });
+  const itemIds = items.map((i) => i.id);
+
+  if (itemIds.length === 0) {
+    await prisma.serviceCategory.delete({
+      where: { id },
+    });
+    return { success: true };
+  }
+
+  const referenced = await prisma.clientServiceItem.findMany({
+    where: { serviceItemId: { in: itemIds } },
+    select: { serviceItemId: true },
+    distinct: ["serviceItemId"],
+  });
+  const referencedSet = new Set(referenced.map((r) => r.serviceItemId));
+
+  if (referencedSet.size === 0) {
+    await prisma.serviceCategory.delete({
+      where: { id },
+    });
+    return { success: true };
+  }
+
+  const unreferencedIds = itemIds.filter((itemId) => !referencedSet.has(itemId));
+  const referencedIds = itemIds.filter((itemId) => referencedSet.has(itemId));
+
+  await prisma.$transaction([
+    ...(unreferencedIds.length > 0
+      ? [prisma.serviceItem.deleteMany({ where: { id: { in: unreferencedIds } } })]
+      : []),
+    ...(referencedIds.length > 0
+      ? [
+          prisma.serviceItem.updateMany({
+            where: { id: { in: referencedIds } },
+            data: { status: "ARCHIVED", isActive: false },
+          }),
+        ]
+      : []),
+    prisma.serviceCategory.update({
+      where: { id },
+      data: { status: "ARCHIVED" },
+    }),
+  ]);
+
   return { success: true };
 }
 
@@ -361,25 +432,99 @@ export async function updateSubcategory(id: string, data: UpdateSubcategoryDTO) 
 }
 
 /**
- * Deletes a service item.
+ * Deletes a service item (or archives it if referenced by existing client records).
  */
 export async function deleteSubcategory(id: string) {
-  const sub = await prisma.serviceItem.delete({
+  const existing = await prisma.serviceItem.findUnique({
     where: { id },
+    select: { id: true, categoryId: true },
+  });
+  if (!existing) {
+    throw new Error("Subcategory not found");
+  }
+
+  const refCount = await prisma.clientServiceItem.count({
+    where: { serviceItemId: id },
   });
 
-  return getCategoryById(sub.categoryId);
+  if (refCount === 0) {
+    await prisma.serviceItem.delete({
+      where: { id },
+    });
+  } else {
+    await prisma.serviceItem.update({
+      where: { id },
+      data: { status: "ARCHIVED", isActive: false },
+    });
+  }
+
+  return getCategoryById(existing.categoryId);
 }
 
 /**
- * Clears all categories for an organisation.
+ * Clears all categories for an organisation (hard-deletes unreferenced items, archives referenced ones).
  */
 export async function clearAllCategories(orgIdOrSubdomain?: string) {
   const resolvedOrgId = await resolveOrganisationId(orgIdOrSubdomain);
-  if (resolvedOrgId) {
+  if (!resolvedOrgId) {
+    return { success: true };
+  }
+
+  const allItems = await prisma.serviceItem.findMany({
+    where: { organisationId: resolvedOrgId },
+    select: { id: true, categoryId: true },
+  });
+
+  if (allItems.length === 0) {
     await prisma.serviceCategory.deleteMany({
       where: { organisationId: resolvedOrgId },
     });
+    return { success: true };
   }
+
+  const allItemIds = allItems.map((i) => i.id);
+  const referenced = await prisma.clientServiceItem.findMany({
+    where: { serviceItemId: { in: allItemIds } },
+    select: { serviceItemId: true },
+    distinct: ["serviceItemId"],
+  });
+  const referencedSet = new Set(referenced.map((r) => r.serviceItemId));
+
+  const unreferencedIds = allItemIds.filter((id) => !referencedSet.has(id));
+  const referencedIds = allItemIds.filter((id) => referencedSet.has(id));
+  const categoriesWithReferencedItems = Array.from(
+    new Set(allItems.filter((i) => referencedSet.has(i.id)).map((i) => i.categoryId))
+  );
+
+  await prisma.$transaction([
+    ...(unreferencedIds.length > 0
+      ? [prisma.serviceItem.deleteMany({ where: { id: { in: unreferencedIds } } })]
+      : []),
+    ...(referencedIds.length > 0
+      ? [
+          prisma.serviceItem.updateMany({
+            where: { id: { in: referencedIds } },
+            data: { status: "ARCHIVED", isActive: false },
+          }),
+        ]
+      : []),
+    ...(categoriesWithReferencedItems.length > 0
+      ? [
+          prisma.serviceCategory.updateMany({
+            where: { id: { in: categoriesWithReferencedItems } },
+            data: { status: "ARCHIVED" },
+          }),
+        ]
+      : []),
+    prisma.serviceCategory.deleteMany({
+      where: {
+        organisationId: resolvedOrgId,
+        ...(categoriesWithReferencedItems.length > 0
+          ? { id: { notIn: categoriesWithReferencedItems } }
+          : {}),
+      },
+    }),
+  ]);
+
   return { success: true };
 }

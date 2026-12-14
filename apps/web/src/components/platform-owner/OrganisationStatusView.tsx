@@ -1034,7 +1034,7 @@ export function OrganisationStatusView({
             avatarText: statusConfirmTarget.org.initials,
             avatarBg: statusConfirmTarget.org.avatarColor,
             title: statusConfirmTarget.org.name,
-            subtitle: `${statusConfirmTarget.org.subdomain || "tenant"}.mytask.ae • ${
+            subtitle: `${statusConfirmTarget.org.subdomain || "tenant"}.bfdesk.com • ${
               statusConfirmTarget.org.primaryLocation || "UAE"
             }`,
             badges: [

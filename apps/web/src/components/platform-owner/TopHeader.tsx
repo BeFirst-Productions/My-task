@@ -89,7 +89,7 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNaviga
       loadNotifications();
     };
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "mytask_token_ping") {
+      if (e.key === "bfdesk_token_ping") {
         loadNotifications();
       }
     };
@@ -146,7 +146,7 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNaviga
   }, []);
 
   const displayName = user?.fullName || user?.username || "Platform Owner";
-  const displayEmail = user?.email || "owner@mytask.ae";
+  const displayEmail = user?.email || "owner@bfdesk.com";
   const initials = displayName
     .split(" ")
     .map((n) => n[0])

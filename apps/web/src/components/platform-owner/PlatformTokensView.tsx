@@ -85,7 +85,7 @@ export function PlatformTokensView({ initialTokenId }: PlatformTokensViewProps =
 
     const handleRefresh = () => loadTokens();
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "mytask_token_ping") {
+      if (e.key === "bfdesk_token_ping") {
         loadTokens();
       }
     };
@@ -392,7 +392,7 @@ export function PlatformTokensView({ initialTokenId }: PlatformTokensViewProps =
                     <div className="flex items-center gap-2 pt-1">
                       <span className="text-[11px] text-blue-400 font-mono flex items-center gap-1.5">
                         <Globe className="h-3 w-3" />
-                        {t.currentDomain || `${t.organisation?.subdomain}.mytask.com`}
+                        {t.currentDomain || `${t.organisation?.subdomain}.bfdesk.com`}
                         <ArrowRight className="h-3 w-3 text-amber-500" />
                         <span className="font-bold underline text-amber-400">{t.requestedDomain}</span>
                       </span>

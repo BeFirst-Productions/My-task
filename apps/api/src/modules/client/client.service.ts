@@ -262,33 +262,41 @@ export async function generateProformaForClient(
     throw new Error("Client not found");
   }
 
-  // Calculate pricing from the client's registered services
+  // Calculate pricing and subcategory-specific VAT from the client's registered services
   let subTotal = new Prisma.Decimal(0);
   let totalCommission = new Prisma.Decimal(0);
+  let totalVat = new Prisma.Decimal(0);
 
   for (const srv of client.services) {
     const base = new Prisma.Decimal(srv.basePrice || 0);
     const comm = new Prisma.Decimal(srv.commissionAmount || 0);
+    const lineTotal = base.plus(comm);
+    const itemVatPct =
+      srv.serviceItem?.vat !== null && srv.serviceItem?.vat !== undefined
+        ? Number(srv.serviceItem.vat)
+        : 0;
+    const itemVat =
+      itemVatPct > 0 ? lineTotal.mul(itemVatPct).div(100) : new Prisma.Decimal(0);
 
     subTotal = subTotal.plus(base);
     totalCommission = totalCommission.plus(comm);
+    totalVat = totalVat.plus(itemVat);
   }
 
-  // Calculate 5% standard VAT on the taxable services
   const combinedSubTotal = subTotal.plus(totalCommission);
-  const vatAmount = combinedSubTotal.mul(0.05).toDecimalPlaces(2);
+  const vatAmount = totalVat.toDecimalPlaces(2);
   const grandTotal = combinedSubTotal.plus(vatAmount);
 
   // If a proforma already exists and we're not forcing a new one, return it
   if (!forceNew && client.proformaInvoices && client.proformaInvoices.length > 0) {
     const existing = client.proformaInvoices[0];
     if (existing) {
-      // If the existing invoice had 0 or mismatched totals from current services, sync it
+      // Sync existing proforma if totals from current services changed
       if (
         (Number(existing.grandTotal) === 0 && Number(grandTotal) > 0) ||
         Number(existing.grandTotal) !== Number(grandTotal) ||
         Number(existing.subTotal) !== Number(subTotal) ||
-        Number(existing.vatAmount) === 0
+        Number(existing.vatAmount) !== Number(vatAmount)
       ) {
         await prisma.proformaInvoice.update({
           where: { id: existing.id },
@@ -364,9 +372,19 @@ export async function listClients(organisationId?: string, query?: string, statu
       services: {
         select: {
           id: true,
+          serviceItemId: true,
           status: true,
+          basePrice: true,
+          commissionAmount: true,
           totalPrice: true,
-          serviceItem: { select: { name: true } },
+          serviceItem: {
+            select: {
+              id: true,
+              name: true,
+              vat: true,
+              category: { select: { id: true, name: true } },
+            },
+          },
         },
       },
       proformaInvoices: {

@@ -60,6 +60,7 @@ interface LineItem {
   basePrice: number;
   commissionAmount: number;
   qty: number;
+  vat: number | null;
 }
 
 type ClientMode = "existing" | "new";
@@ -140,7 +141,6 @@ export function InvoiceCreateView({
   const [serviceRefTitle, setServiceRefTitle] = useState("");
   const [serviceRefDesc, setServiceRefDesc] = useState("Visa renewal and related processing charges");
   const [paidAmount, setPaidAmount] = useState<number>(0);
-  const [vatRate, setVatRate] = useState<number>(5);
 
   // ── Organisation Settings ─────────────────────────────────────────────────
   const [orgSetting, setOrgSetting] = useState<SettingData | null>(null);
@@ -221,25 +221,54 @@ export function InvoiceCreateView({
   }, [lineItems, serviceRefTitle]);
 
   // ─── Derived totals ────────────────────────────────────────────────────────
-  const { subTotal, commission, grandTotal, vatAmount, computedBalanceDue } = useMemo(() => {
+  const {
+    subTotal,
+    commission,
+    grandTotal,
+    vatAmount,
+    computedBalanceDue,
+    hasAnyVat,
+    effectiveVatRate,
+  } = useMemo(() => {
     let sub = 0;
     let comm = 0;
+    let vat = 0;
+    let anyVat = false;
+
     for (const item of lineItems) {
-      sub += item.basePrice * item.qty;
-      comm += item.commissionAmount * item.qty;
+      const itemSub = item.basePrice * item.qty;
+      const itemComm = item.commissionAmount * item.qty;
+      const itemTotal = itemSub + itemComm;
+      sub += itemSub;
+      comm += itemComm;
+      if (item.vat !== null && item.vat > 0) {
+        anyVat = true;
+        vat += (itemTotal * item.vat) / 100;
+      }
     }
+
+    vat = Number(vat.toFixed(2));
     const combinedSub = sub + comm;
-    const vat = (combinedSub * (vatRate || 0)) / 100;
     const total = combinedSub + vat;
     const balance = Math.max(0, total - (paidAmount || 0));
+
+    const firstVat = lineItems[0]?.vat ?? 0;
+    const isUniform =
+      anyVat &&
+      lineItems.length > 0 &&
+      firstVat > 0 &&
+      lineItems.every((li) => (li.vat ?? 0) === firstVat);
+
     return {
       subTotal: sub,
       commission: comm,
       grandTotal: total,
       vatAmount: vat,
       computedBalanceDue: balance,
+      hasAnyVat: anyVat,
+      effectiveVatRate: isUniform ? firstVat : undefined,
     };
-  }, [lineItems, vatRate, paidAmount]);
+  }, [lineItems, paidAmount]);
 
   // ─── Active category services ──────────────────────────────────────────────
   const activeCategory = catalog.find((c) => c.id === activeCategoryId);
@@ -258,6 +287,10 @@ export function InvoiceCreateView({
     if (exists) {
       setLineItems((prev) => prev.filter((li) => li.serviceItemId !== svc.id));
     } else {
+      const parsedVat =
+        svc.vat !== null && svc.vat !== undefined && Number(svc.vat) > 0
+          ? Number(svc.vat)
+          : null;
       setLineItems((prev) => [
         ...prev,
         {
@@ -267,6 +300,7 @@ export function InvoiceCreateView({
           basePrice: Number(svc.basePrice) || 0,
           commissionAmount: 0,
           qty: 1,
+          vat: parsedVat,
         },
       ]);
     }
@@ -297,6 +331,7 @@ export function InvoiceCreateView({
         qty: li.qty,
         unitPrice: unit,
         totalPrice: unit * li.qty,
+        vatRate: li.vat,
       };
     });
   }, [lineItems]);
@@ -399,7 +434,7 @@ export function InvoiceCreateView({
             : undefined,
         services: payloadServices,
         currency,
-        vatRate: vatRate !== undefined ? Number(vatRate) : 5,
+        vatRate: effectiveVatRate ?? 0,
         status: invoiceStatus === "PAID" ? "CONVERTED_TO_WORK" : invoiceStatus,
         notes: `${notes.trim() ? `${notes.trim()} | ` : ""}${serviceRefTitle ? `Ref: ${serviceRefTitle} | ` : ""}${serviceRefDesc}`,
         generatedById: user?.id,
@@ -790,6 +825,11 @@ export function InvoiceCreateView({
                                   <p className="text-xs font-bold text-slate-700 dark:text-amber-400">
                                     AED {Number(svc.basePrice).toLocaleString()}
                                   </p>
+                                  {svc.vat !== null && svc.vat !== undefined && Number(svc.vat) > 0 && (
+                                    <span className="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400">
+                                      VAT {Number(svc.vat)}%
+                                    </span>
+                                  )}
                                   {selected && (
                                     <CheckCircle2 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 mt-0.5 ml-auto" />
                                   )}
@@ -825,6 +865,7 @@ export function InvoiceCreateView({
                         <th className="pb-2 text-right w-24">Base Price</th>
                         <th className="pb-2 text-right w-24">Fee/Comm</th>
                         <th className="pb-2 text-center w-20">Qty</th>
+                        {hasAnyVat && <th className="pb-2 text-center w-20">VAT</th>}
                         <th className="pb-2 text-right w-28">Total (AED)</th>
                         <th className="pb-2 w-10"></th>
                       </tr>
@@ -884,6 +925,17 @@ export function InvoiceCreateView({
                               className="w-14 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#181a24] px-2 py-1 text-center text-xs text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none"
                             />
                           </td>
+                          {hasAnyVat && (
+                            <td className="py-2.5 text-center">
+                              {li.vat !== null && li.vat > 0 ? (
+                                <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 font-mono text-[11px] font-bold">
+                                  {li.vat}%
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">—</span>
+                              )}
+                            </td>
+                          )}
                           <td className="py-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
                             {((li.basePrice + li.commissionAmount) * li.qty).toLocaleString("en-US", {
                               minimumFractionDigits: 2,
@@ -944,7 +996,7 @@ export function InvoiceCreateView({
                   </div>
                 </Field>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className={hasAnyVat ? "grid grid-cols-2 gap-3" : ""}>
                   <Field label="Currency">
                     <div className="relative">
                       <select
@@ -962,16 +1014,13 @@ export function InvoiceCreateView({
                     </div>
                   </Field>
 
-                  <Field label="VAT Rate (%)">
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={vatRate}
-                      onChange={(e) => setVatRate(Number(e.target.value))}
-                      className={inputCls + " text-right font-mono font-bold"}
-                    />
-                  </Field>
+                  {hasAnyVat && (
+                    <Field label="Applied VAT">
+                      <div className="w-full rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-3.5 py-2.5 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 text-right">
+                        {effectiveVatRate ? `${effectiveVatRate}%` : "Per Subcategory"}
+                      </div>
+                    </Field>
+                  )}
                 </div>
 
                 <Field label="Advance / Paid Amount (AED)" hint="Calculates Balance Due on the invoice">
@@ -1030,13 +1079,15 @@ export function InvoiceCreateView({
               </div>
 
               <div className="space-y-2 text-xs">
-                {/* VAT 5% */}
-                <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 font-semibold px-1">
-                  <span>VAT @ {vatRate}%</span>
-                  <span className="font-mono font-bold">
-                    {vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
+                {/* VAT (shown only when selected subcategories have VAT) */}
+                {hasAnyVat && vatAmount > 0 && (
+                  <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 font-semibold px-1">
+                    <span>{effectiveVatRate ? `VAT @ ${effectiveVatRate}%` : "VAT"}</span>
+                    <span className="font-mono font-bold">
+                      {vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                )}
 
                 {/* Highlighted Cream Total Box */}
                 <div className="flex justify-between items-center py-2.5 px-3.5 rounded-lg bg-[#FAF4EB] dark:bg-amber-500/10 border border-[#e8decb] dark:border-amber-500/30 text-slate-950 dark:text-amber-300 font-black">
@@ -1170,7 +1221,7 @@ export function InvoiceCreateView({
                   }}
                   items={templateLineItems}
                   currency={currency}
-                  vatRate={vatRate}
+                  vatRate={effectiveVatRate}
                   vatAmount={vatAmount}
                   subTotal={subTotal + commission}
                   totalAmount={grandTotal}

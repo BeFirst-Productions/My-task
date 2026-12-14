@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import Link from "next/link";
 import {
   Check,
   CheckCircle2,
@@ -392,7 +391,7 @@ export default function LandingPageView() {
             </button>
 
             {/* Navigation Links */}
-            <nav className="flex items-center gap-8 sm:gap-12 text-base sm:text-lg font-medium text-white/95">
+            <nav className="flex items-center gap-4 sm:gap-10 text-sm sm:text-lg font-medium text-white/95">
               <button
                 type="button"
                 onClick={() => scrollToSection("home")}
@@ -417,13 +416,13 @@ export default function LandingPageView() {
             </nav>
 
             {/* Sign In Link */}
-            <div className="flex items-center gap-3">
-              <Link
+            <div className="flex items-center gap-3 shrink-0 relative z-30">
+              <a
                 href="/login"
-                className="text-sm sm:text-base font-semibold text-white/90 hover:text-white px-4 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                className="inline-flex items-center whitespace-nowrap text-sm sm:text-base font-semibold text-white/90 hover:text-white px-4 py-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               >
                 Sign In
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -782,7 +781,7 @@ export default function LandingPageView() {
                     <div className="flex justify-between">
                       <span className="text-slate-500">Requested Subdomain:</span>
                       <span className="font-mono font-bold text-slate-900">
-                        {createdResult.subdomain}.mytask.com
+                        {createdResult.subdomain}.bfdesk.com
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -943,7 +942,7 @@ export default function LandingPageView() {
                           className="w-full px-3.5 py-2 text-xs text-slate-900 focus:outline-none font-mono bg-transparent"
                         />
                         <span className="bg-slate-50 px-3.5 py-2 text-xs text-slate-400 border-l border-slate-200 font-mono select-none">
-                          .mytask.com
+                          .bfdesk.com
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-400 mt-1">
@@ -1233,7 +1232,7 @@ export default function LandingPageView() {
 
       {/* ── 6. Minimal Footer ── */}
       <footer className="bg-[#060c18] py-6 px-4 text-center text-xs text-slate-500 border-t border-slate-900">
-        <p>© {new Date().getFullYear()} My Task UAE Business Platform. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Bfdesk UAE Business Platform. All rights reserved.</p>
       </footer>
 
       {/* ── 7. Scroll to Top Floating Button ── */}

@@ -561,7 +561,7 @@ export function EditOrganisationView({
                 <span className="inline-flex items-center px-4 bg-[#141720] border-l border-[#242938] text-xs sm:text-sm text-slate-400 font-medium select-none">
                   .{typeof window !== "undefined" && !window.location.hostname.includes("localhost")
                     ? window.location.hostname.replace(/^(admin|platform|www)\./, "")
-                    : process.env.NEXT_PUBLIC_ROOT_DOMAIN || "mytask.com"}
+                    : process.env.NEXT_PUBLIC_ROOT_DOMAIN || "bfdesk.com"}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 mt-1.5 font-normal">

@@ -31,6 +31,7 @@ export interface ProformaInvoiceData {
       totalPrice: number | string;
       serviceItem?: {
         name: string;
+        vat?: number | string | null;
         category?: { name: string };
       };
     }[];

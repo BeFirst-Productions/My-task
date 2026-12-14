@@ -549,7 +549,7 @@ export function EnquiryManagementView({ initialEnquiryId }: EnquiryManagementVie
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-white text-xs">{enq.companyName}</div>
                         <div className="text-[11px] font-mono text-amber-400/90 mt-0.5">
-                          {enq.subdomain}.mytask.com
+                          {enq.subdomain}.bfdesk.com
                         </div>
                       </td>
 
@@ -739,7 +739,7 @@ export function EnquiryManagementView({ initialEnquiryId }: EnquiryManagementVie
                   {selectedEnquiry.companyName}
                 </h3>
                 <p className="text-xs font-mono text-amber-400">
-                  {selectedEnquiry.subdomain}.mytask.com
+                  {selectedEnquiry.subdomain}.bfdesk.com
                 </p>
               </div>
               <button
@@ -939,7 +939,7 @@ export function EnquiryManagementView({ initialEnquiryId }: EnquiryManagementVie
                       className="w-full bg-[#161822] px-3 py-2 text-xs text-white focus:outline-none font-mono"
                     />
                     <span className="bg-[#1e2029] px-2.5 py-2 text-xs text-slate-400 font-mono select-none">
-                      .mytask.com
+                      .bfdesk.com
                     </span>
                   </div>
                   {newFormErrors.subdomain && (

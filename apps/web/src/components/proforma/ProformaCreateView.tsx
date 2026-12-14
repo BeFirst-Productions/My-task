@@ -57,6 +57,7 @@ interface LineItem {
   basePrice: number;
   commissionAmount: number;
   qty: number;
+  vat: number | null;
 }
 
 type ClientMode = "existing" | "new";
@@ -201,22 +202,50 @@ export function ProformaCreateView({
         basePrice: Number(srv.basePrice) || 0,
         commissionAmount: Number(srv.commissionAmount) || 0,
         qty: 1,
+        vat:
+          srv.serviceItem?.vat !== null &&
+          srv.serviceItem?.vat !== undefined &&
+          Number(srv.serviceItem.vat) > 0
+            ? Number(srv.serviceItem.vat)
+            : null,
       }));
       setLineItems(initialLines);
     }
   };
 
   // ── Calculations ─────────────────────────────────────────────────────────
-  const { subTotal, commission, vatAmount, grandTotal } = useMemo(() => {
+  const { subTotal, commission, vatAmount, grandTotal, hasAnyVat, effectiveVatRate } = useMemo(() => {
     let sub = 0;
     let comm = 0;
+    let vat = 0;
+    let anyVat = false;
     for (const item of lineItems) {
-      sub += item.basePrice * item.qty;
-      comm += item.commissionAmount * item.qty;
+      const itemSub = item.basePrice * item.qty;
+      const itemComm = item.commissionAmount * item.qty;
+      sub += itemSub;
+      comm += itemComm;
+      if (item.vat !== null && item.vat > 0) {
+        anyVat = true;
+        vat += ((itemSub + itemComm) * item.vat) / 100;
+      }
     }
     const combined = sub + comm;
-    const vat = Math.round(combined * 0.05 * 100) / 100;
-    return { subTotal: sub, commission: comm, vatAmount: vat, grandTotal: combined + vat };
+    const roundedVat = Math.round(vat * 100) / 100;
+    const firstVat = lineItems[0]?.vat ?? 0;
+    const isUniform =
+      anyVat &&
+      lineItems.length > 0 &&
+      firstVat > 0 &&
+      lineItems.every((li) => (li.vat ?? 0) === firstVat);
+
+    return {
+      subTotal: sub,
+      commission: comm,
+      vatAmount: roundedVat,
+      grandTotal: combined + roundedVat,
+      hasAnyVat: anyVat,
+      effectiveVatRate: isUniform ? firstVat : undefined,
+    };
   }, [lineItems]);
 
   const activeCategory = catalog.find((c) => c.id === activeCategoryId);
@@ -227,6 +256,10 @@ export function ProformaCreateView({
     if (exists) {
       setLineItems((prev) => prev.filter((li) => li.serviceItemId !== svc.id));
     } else {
+      const parsedVat =
+        svc.vat !== null && svc.vat !== undefined && Number(svc.vat) > 0
+          ? Number(svc.vat)
+          : null;
       setLineItems((prev) => [
         ...prev,
         {
@@ -236,6 +269,7 @@ export function ProformaCreateView({
           basePrice: Number(svc.basePrice) || 0,
           commissionAmount: 0,
           qty: 1,
+          vat: parsedVat,
         },
       ]);
     }
@@ -319,7 +353,7 @@ export function ProformaCreateView({
           quantity: li.qty,
         })),
         currency,
-        vatRate: 5,
+        vatRate: effectiveVatRate ?? 0,
         status,
         notes: `${notes.trim()}${validityDays ? ` (Quotation Validity: ${validityDays} Days)` : ""}`,
         generatedById: user?.id,
@@ -669,9 +703,14 @@ export function ProformaCreateView({
                                   </p>
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
+                                  <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 block">
                                     AED {Number(svc.basePrice).toLocaleString()}
                                   </span>
+                                  {svc.vat !== null && svc.vat !== undefined && Number(svc.vat) > 0 && (
+                                    <span className="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400">
+                                      VAT {Number(svc.vat)}%
+                                    </span>
+                                  )}
                                   {isSelected && (
                                     <CheckCircle2 className="h-3.5 w-3.5 text-amber-500 mt-1 ml-auto" />
                                   )}
@@ -706,6 +745,7 @@ export function ProformaCreateView({
                         <th className="pb-2.5 text-right w-24">Base Gov Fee</th>
                         <th className="pb-2.5 text-right w-28">Commission</th>
                         <th className="pb-2.5 text-right w-20">Qty</th>
+                        {hasAnyVat && <th className="pb-2.5 text-center w-20">VAT</th>}
                         <th className="pb-2.5 text-right w-28">Total</th>
                         <th className="pb-2.5 w-10"></th>
                       </tr>
@@ -764,6 +804,17 @@ export function ProformaCreateView({
                               className="w-16 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-1 text-right text-xs text-slate-800 dark:text-slate-200 focus:border-amber-500 focus:outline-none font-mono"
                             />
                           </td>
+                          {hasAnyVat && (
+                            <td className="py-2.5 text-center">
+                              {li.vat !== null && li.vat > 0 ? (
+                                <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 font-mono text-[11px] font-bold">
+                                  {li.vat}%
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">—</span>
+                              )}
+                            </td>
+                          )}
                           <td className="py-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
                             {((li.basePrice + li.commissionAmount) * li.qty).toLocaleString()}
                           </td>
@@ -886,12 +937,14 @@ export function ProformaCreateView({
                     + {currency} {commission.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                   </span>
                 </div>
-                <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400">
-                  <span>VAT @ 5%</span>
-                  <span className="font-mono font-semibold">
-                    + {currency} {vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
+                {hasAnyVat && vatAmount > 0 && (
+                  <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400">
+                    <span>{effectiveVatRate ? `VAT @ ${effectiveVatRate}%` : "VAT"}</span>
+                    <span className="font-mono font-semibold">
+                      + {currency} {vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                )}
                 <div className="border-t border-dashed border-slate-200 dark:border-slate-800 my-1" />
                 <div className="flex justify-between items-baseline">
                   <span className="text-xs font-bold text-slate-900 dark:text-white">

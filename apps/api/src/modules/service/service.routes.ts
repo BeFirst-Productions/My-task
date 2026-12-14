@@ -19,8 +19,8 @@ export async function serviceRoutes(fastify: FastifyInstance) {
   fastify.get("/:id", getCategoryHandler);
   fastify.post("/", createCategoryHandler);
   fastify.patch("/:id", updateCategoryHandler);
-  fastify.delete("/:id", deleteCategoryHandler);
   fastify.delete("/all", clearAllCategoriesHandler);
+  fastify.delete("/:id", deleteCategoryHandler);
 
   // Subcategory endpoints
   fastify.post("/:categoryId/subcategories", createSubcategoryHandler);

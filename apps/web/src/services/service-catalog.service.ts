@@ -166,6 +166,7 @@ export async function fetchMainServices(orgIdentifier: string = "default"): Prom
     const res = await fetch(`/api/services${q}`, {
       headers: getAuthHeaders(),
       credentials: "include",
+      cache: "no-store",
     });
     if (res.ok) {
       const json = await res.json();
@@ -358,27 +359,20 @@ export async function deleteMainService(
   id: string,
   orgIdentifier: string = "default"
 ): Promise<boolean> {
-  try {
-    const res = await fetch(`/api/services/${id}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
-      credentials: "include",
-    });
-    if (res.ok) {
-      const current = getLocalServices(orgIdentifier);
-      saveLocalServices(
-        current.filter((s) => s.id !== id),
-        orgIdentifier
-      );
-      return true;
-    }
-  } catch (err) {
-    console.warn("API deleteCategory failed, using local deletion:", err);
+  const res = await fetch(`/api/services/${id}`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => ({}));
+    throw new Error(errJson.message || "Failed to delete category.");
   }
-
   const current = getLocalServices(orgIdentifier);
-  const filtered = current.filter((s) => s.id !== id);
-  saveLocalServices(filtered, orgIdentifier);
+  saveLocalServices(
+    current.filter((s) => s.id !== id),
+    orgIdentifier
+  );
   return true;
 }
 
@@ -535,55 +529,43 @@ export async function deleteInnerService(
   innerId: string,
   orgIdentifier: string = "default"
 ): Promise<MainService> {
-  try {
-    const res = await fetch(`/api/services/subcategories/${innerId}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
-      credentials: "include",
-    });
+  const res = await fetch(`/api/services/subcategories/${innerId}`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+    credentials: "include",
+  });
 
-    if (res.ok) {
-      const json = await res.json();
-      if (json.success && json.data) {
-        const current = getLocalServices(orgIdentifier);
-        saveLocalServices(
-          current.map((s) => (s.id === json.data.id ? json.data : s)),
-          orgIdentifier
-        );
-        return json.data;
-      }
-    }
-  } catch (err) {
-    console.warn("API deleteSubcategory failed, using local delete:", err);
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => ({}));
+    throw new Error(errJson.message || "Failed to delete subcategory.");
   }
 
-  const current = getLocalServices(orgIdentifier);
-  const mainIndex = current.findIndex((s) => s.id === mainServiceId);
-  if (mainIndex === -1) {
-    throw new Error(`Category with ID "${mainServiceId}" not found.`);
+  const json = await res.json();
+  if (json.success && json.data) {
+    const current = getLocalServices(orgIdentifier);
+    saveLocalServices(
+      current.map((s) => (s.id === json.data.id ? json.data : s)),
+      orgIdentifier
+    );
+    return json.data;
   }
 
-  current[mainIndex].innerServices = (current[mainIndex].innerServices || []).filter(
-    (i) => i.id !== innerId
-  );
-  current[mainIndex].updatedAt = new Date().toISOString();
-  saveLocalServices(current, orgIdentifier);
-  return current[mainIndex];
+  throw new Error(json.message || "Failed to delete subcategory.");
 }
 
 /**
  * Clears all categories via API
  */
 export async function resetServiceCatalog(orgIdentifier: string = "default"): Promise<MainService[]> {
-  try {
-    const q = orgIdentifier ? `?organisationId=${encodeURIComponent(orgIdentifier)}` : "";
-    await fetch(`/api/services/all${q}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
-      credentials: "include",
-    });
-  } catch (err) {
-    console.warn("API resetServiceCatalog failed:", err);
+  const q = orgIdentifier ? `?organisationId=${encodeURIComponent(orgIdentifier)}` : "";
+  const res = await fetch(`/api/services/all${q}`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => ({}));
+    throw new Error(errJson.message || "Failed to clear all categories.");
   }
   saveLocalServices([], orgIdentifier);
   return [];

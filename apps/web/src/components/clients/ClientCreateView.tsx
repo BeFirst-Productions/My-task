@@ -41,6 +41,7 @@ interface SelectedServiceState {
   basePrice: number;
   commissionAmount: number;
   totalPrice: number;
+  vat: number | null;
 }
 
 export function ClientCreateView({
@@ -141,19 +142,35 @@ export function ClientCreateView({
     }
   };
 
-  // Calculations (UAE Compliant: Base + Commission + 5% VAT = Grand Total)
+  // Calculations (Subcategory-aware VAT: apply VAT only when selected subcategories configure it)
   const calculations = useMemo(() => {
     let subTotal = 0;
     let totalCommission = 0;
+    let rawVat = 0;
+    let hasAnyVat = false;
+
     for (const s of selectedServices) {
-      subTotal += Number(s.basePrice || 0);
-      totalCommission += Number(s.commissionAmount || 0);
+      const base = Number(s.basePrice || 0);
+      const comm = Number(s.commissionAmount || 0);
+      subTotal += base;
+      totalCommission += comm;
+      if (s.vat !== null && s.vat > 0) {
+        hasAnyVat = true;
+        rawVat += ((base + comm) * s.vat) / 100;
+      }
     }
     subTotal = Number(subTotal.toFixed(2));
     totalCommission = Number(totalCommission.toFixed(2));
     const combinedSubTotal = Number((subTotal + totalCommission).toFixed(2));
-    const vatAmount = Number((combinedSubTotal * 0.05).toFixed(2));
+    const vatAmount = Number(rawVat.toFixed(2));
     const grandTotal = Number((combinedSubTotal + vatAmount).toFixed(2));
+
+    const firstVat = selectedServices[0]?.vat ?? 0;
+    const isUniformVat =
+      hasAnyVat &&
+      selectedServices.length > 0 &&
+      firstVat > 0 &&
+      selectedServices.every((s) => (s.vat ?? 0) === firstVat);
 
     return {
       subTotal,
@@ -162,6 +179,8 @@ export function ClientCreateView({
       vatAmount,
       grandTotal,
       serviceCount: selectedServices.length,
+      hasAnyVat,
+      effectiveVatRate: isUniformVat ? firstVat : undefined,
     };
   }, [selectedServices]);
 
@@ -175,6 +194,10 @@ export function ClientCreateView({
       } else {
         // Select
         const base = Number(srv.basePrice || 0);
+        const parsedVat =
+          srv.vat !== null && srv.vat !== undefined && Number(srv.vat) > 0
+            ? Number(srv.vat)
+            : null;
         return [
           ...prev.filter((s) => s.serviceItemId !== srv.id), // extra safety against duplicate
           {
@@ -184,6 +207,7 @@ export function ClientCreateView({
             basePrice: base,
             commissionAmount: 0,
             totalPrice: base,
+            vat: parsedVat,
           },
         ];
       }
@@ -215,6 +239,10 @@ export function ClientCreateView({
         for (const srv of activeCategoryServices) {
           if (!existingIds.has(srv.id)) {
             const base = Number(srv.basePrice || 0);
+            const parsedVat =
+              srv.vat !== null && srv.vat !== undefined && Number(srv.vat) > 0
+                ? Number(srv.vat)
+                : null;
             toAdd.push({
               serviceItemId: srv.id,
               name: srv.name,
@@ -222,6 +250,7 @@ export function ClientCreateView({
               basePrice: base,
               commissionAmount: 0,
               totalPrice: base,
+              vat: parsedVat,
             });
             existingIds.add(srv.id);
           }
@@ -718,6 +747,11 @@ export function ClientCreateView({
                                 <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
                                   Base Fee: AED {basePriceNum.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                                 </span>
+                                {srv.vat !== null && srv.vat !== undefined && Number(srv.vat) > 0 && (
+                                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-semibold">
+                                    VAT {Number(srv.vat)}%
+                                  </span>
+                                )}
                                 {srv.estimatedDays && (
                                   <span className="flex items-center gap-1">
                                     <Clock className="h-3 w-3" />
@@ -875,12 +909,18 @@ export function ClientCreateView({
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400 font-semibold">
-                  <span>VAT @ 5%:</span>
-                  <span className="font-mono">
-                    + AED {calculations.vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
+                {calculations.hasAnyVat && calculations.vatAmount > 0 && (
+                  <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span>
+                      {calculations.effectiveVatRate
+                        ? `VAT @ ${calculations.effectiveVatRate}%:`
+                        : "VAT:"}
+                    </span>
+                    <span className="font-mono">
+                      + AED {calculations.vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                )}
 
                 <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex justify-between items-baseline">
                   <div>

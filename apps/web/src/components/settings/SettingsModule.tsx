@@ -835,13 +835,13 @@ export function SettingsModule({
                       />
                     </div>
 
-                    {/* Website URL (Postfix .mytask.com, prefix only editable, Platform approval required) */}
+                    {/* Website URL (Postfix .bfdesk.com, prefix only editable, Platform approval required) */}
                     <div className="space-y-1.5 sm:col-span-2">
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                           <Globe className="h-3.5 w-3.5 text-amber-500" />
                           <span>Website URL / Domain Prefix</span>
-                          <Tooltip content="Custom subdomain on mytask.com. Only Platform Owners can approve prefix modifications to maintain route security.">
+                          <Tooltip content="Custom subdomain on bfdesk.com. Only Platform Owners can approve prefix modifications to maintain route security.">
                             <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
@@ -867,13 +867,13 @@ export function SettingsModule({
                             settings.websiteUrl
                               ? settings.websiteUrl
                                   .replace(/^https?:\/\//i, "")
-                                  .replace(/\.mytask\.com.*$/i, "")
+                                  .replace(/\.(?:bfdesk|mytask)\.com.*$/i, "")
                                   .replace(/\..*$/, "")
                               : orgSubdomain
                           }
                           onChange={(e) => {
                             const cleanPrefix = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
-                            updateField("websiteUrl", `https://${cleanPrefix}.mytask.com`);
+                            updateField("websiteUrl", `https://${cleanPrefix}.bfdesk.com`);
                           }}
                           placeholder={orgSubdomain || "company"}
                           className={`w-full px-3 py-2 text-xs font-mono font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none ${
@@ -881,7 +881,7 @@ export function SettingsModule({
                           }`}
                         />
                         <span className="flex items-center px-3 text-xs font-mono font-bold text-amber-500 bg-amber-500/10 border-l border-slate-200 dark:border-slate-800 shrink-0 select-none">
-                          .mytask.com
+                          .bfdesk.com
                         </span>
                       </div>
 
@@ -1890,11 +1890,11 @@ export function SettingsModule({
                             <div
                               className="h-7 w-7 rounded-lg flex items-center justify-center font-black text-xs tenant-brand-active shrink-0 shadow-sm"
                             >
-                              {(settings.displayName || "M").charAt(0).toUpperCase()}
+                              {(settings.displayName || "B").charAt(0).toUpperCase()}
                             </div>
                           )}
                           <span className="text-xs font-bold truncate">
-                            {settings.displayName || (scope === "ORGANISATION" ? orgSubdomain.toUpperCase() : "My Task")}
+                            {settings.displayName || (scope === "ORGANISATION" ? orgSubdomain.toUpperCase() : "Bfdesk")}
                           </span>
                         </div>
 
@@ -3034,7 +3034,7 @@ export function SettingsModule({
           orgSubdomain={orgSubdomain}
           orgName={initialOrgName || settings?.displayName || orgSubdomain}
           initialCategory="DOMAIN_CHANGE"
-          initialCurrentDomain={settings?.websiteUrl || `${orgSubdomain}.mytask.com`}
+          initialCurrentDomain={settings?.websiteUrl || `${orgSubdomain}.bfdesk.com`}
           onTokenCreated={() => refreshDomainStatus()}
         />
       )}
