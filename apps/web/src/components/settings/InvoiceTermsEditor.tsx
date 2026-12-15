@@ -201,19 +201,19 @@ export function InvoiceTermsEditor({
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">
                 Invoice Terms &amp; Conditions
               </h3>
               <Tooltip content="Add, edit, format, and reorder terms printed on your organization's official invoices and proformas.">
                 <span className="text-slate-400 hover:text-purple-500 cursor-help transition-colors inline-flex">
-                  <HelpCircle className="h-3.5 w-3.5" />
+                  <HelpCircle className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
                 </span>
               </Tooltip>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] lg:text-xs font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
                 {clauses.length} {clauses.length === 1 ? "Clause" : "Clauses"}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               Type clauses in the text field below, drag or use arrows to arrange the display order, and sync across all printed invoices.
             </p>
           </div>
@@ -225,7 +225,7 @@ export function InvoiceTermsEditor({
             <button
               type="button"
               onClick={() => setEditorMode("builder")}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs lg:text-[13px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 editorMode === "builder"
                   ? "bg-white dark:bg-[#1e2230] text-slate-900 dark:text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
@@ -237,7 +237,7 @@ export function InvoiceTermsEditor({
             <button
               type="button"
               onClick={() => setEditorMode("text")}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs lg:text-[13px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 editorMode === "text"
                   ? "bg-white dark:bg-[#1e2230] text-slate-900 dark:text-white shadow-xs"
                   : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
@@ -251,7 +251,7 @@ export function InvoiceTermsEditor({
           <button
             type="button"
             onClick={() => setShowLivePreview((prev) => !prev)}
-            className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs lg:text-[13px] font-bold border flex items-center gap-1.5 transition-all cursor-pointer ${
               showLivePreview
                 ? "bg-amber-500 text-slate-950 border-amber-500 shadow-xs"
                 : "bg-slate-50 dark:bg-[#151722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-amber-500/50"
@@ -266,8 +266,8 @@ export function InvoiceTermsEditor({
       {/* Quick Presets & Auto-Format Toolbar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50/80 dark:bg-[#141722] border border-slate-200/80 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-amber-500" />
+          <span className="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             Quick Add:
           </span>
           {PRESET_CLAUSES.map((preset) => {
@@ -280,7 +280,7 @@ export function InvoiceTermsEditor({
                 type="button"
                 disabled={alreadyAdded}
                 onClick={() => handleInsertPreset(preset.text)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-semibold border transition-all ${
                   alreadyAdded
                     ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 cursor-default"
                     : "bg-white dark:bg-[#1a1e2c] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-500 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
@@ -299,9 +299,9 @@ export function InvoiceTermsEditor({
               type="button"
               disabled={clauses.length === 0}
               onClick={handleFormatNumbered}
-              className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white dark:bg-[#1a1e2c] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-purple-500 disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-bold bg-white dark:bg-[#1a1e2c] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-purple-500 disabled:opacity-40 flex items-center gap-1 cursor-pointer"
             >
-              <ListOrdered className="h-3 w-3" />
+              <ListOrdered className="h-3.5 w-3.5" />
               <span>1.2.3</span>
             </button>
           </Tooltip>
@@ -310,9 +310,9 @@ export function InvoiceTermsEditor({
               type="button"
               disabled={clauses.length === 0}
               onClick={handleFormatBullets}
-              className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white dark:bg-[#1a1e2c] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-purple-500 disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-bold bg-white dark:bg-[#1a1e2c] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-purple-500 disabled:opacity-40 flex items-center gap-1 cursor-pointer"
             >
-              <List className="h-3 w-3" />
+              <List className="h-3.5 w-3.5" />
               <span>Bullets</span>
             </button>
           </Tooltip>
@@ -321,7 +321,7 @@ export function InvoiceTermsEditor({
               type="button"
               disabled={clauses.length === 0}
               onClick={handleStripFormatting}
-              className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white dark:bg-[#1a1e2c] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-amber-500 disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-bold bg-white dark:bg-[#1a1e2c] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-amber-500 disabled:opacity-40 flex items-center gap-1 cursor-pointer"
             >
               <span>Clean</span>
             </button>
@@ -331,9 +331,9 @@ export function InvoiceTermsEditor({
               type="button"
               disabled={clauses.length === 0}
               onClick={() => onChange("")}
-              className="px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-bold bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 disabled:opacity-40 flex items-center gap-1 cursor-pointer"
             >
-              <Eraser className="h-3 w-3" />
+              <Eraser className="h-3.5 w-3.5" />
               <span>Clear</span>
             </button>
           </Tooltip>
@@ -357,14 +357,14 @@ export function InvoiceTermsEditor({
                   }
                 }}
                 placeholder="Type an invoice term or condition here (Press Enter to add, Shift+Enter for multi-line)..."
-                className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-y min-h-[56px]"
+                className="w-full px-3.5 py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-y min-h-[58px]"
               />
             </div>
             <button
               type="button"
               onClick={handleAddClause}
               disabled={!draftClause.trim()}
-              className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all shrink-0 self-stretch sm:self-start sm:min-h-[56px] cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-bold text-xs lg:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all shrink-0 self-stretch sm:self-start sm:min-h-[58px] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add Term</span>
@@ -374,10 +374,10 @@ export function InvoiceTermsEditor({
           {/* Arrangeable Clauses List */}
           {clauses.length === 0 ? (
             <div className="py-6 px-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#131622]/40 text-center space-y-1">
-              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <p className="text-xs lg:text-sm font-semibold text-slate-600 dark:text-slate-300">
                 No Invoice Terms &amp; Conditions configured yet
               </p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Type a clause above or click any Quick Add preset chip to add and arrange your terms.
               </p>
             </div>
@@ -405,7 +405,7 @@ export function InvoiceTermsEditor({
                   {/* Drag Handle & Order Index */}
                   <div className="flex items-center gap-1 pt-1.5 shrink-0 cursor-grab active:cursor-grabbing text-slate-400 hover:text-amber-500">
                     <GripVertical className="h-4 w-4" />
-                    <span className="text-[10px] font-mono font-bold w-5 text-center text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] lg:text-xs font-mono font-bold w-6 text-center text-slate-500 dark:text-slate-400">
                       #{index + 1}
                     </span>
                   </div>
@@ -415,7 +415,7 @@ export function InvoiceTermsEditor({
                     type="text"
                     value={clause}
                     onChange={(e) => handleUpdateClause(index, e.target.value)}
-                    className="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-purple-500 bg-white/80 dark:bg-[#10121a] text-slate-800 dark:text-slate-100 focus:outline-none transition-colors"
+                    className="flex-1 min-w-0 px-3 py-1.5 text-xs lg:text-sm rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-purple-500 bg-white/80 dark:bg-[#10121a] text-slate-800 dark:text-slate-100 focus:outline-none transition-colors"
                   />
 
                   {/* Arrange & Action Controls */}
@@ -476,9 +476,9 @@ export function InvoiceTermsEditor({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={"1. All invoices are payable upon receipt unless agreed otherwise.\n2. Government and authority fees are 100% payable in advance.\n3. Please include your Invoice Number on all bank transfers."}
-            className="w-full px-4 py-3 text-xs leading-relaxed rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 font-sans"
+            className="w-full px-4 py-3 text-xs lg:text-sm leading-relaxed rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 font-sans"
           />
-          <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
+          <div className="flex items-center justify-between text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 px-1">
             <span>Each line acts as an independent clause when switching back to Arrange Clauses mode.</span>
             <span className="font-mono">{value.length} / 20000 chars</span>
           </div>
@@ -489,10 +489,10 @@ export function InvoiceTermsEditor({
       {showLivePreview && (
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white text-slate-900 p-4 space-y-4 shadow-inner animate-in fade-in">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] lg:text-xs font-black uppercase tracking-wider text-slate-500">
               Live Invoice Print Preview (Remittance &amp; Terms)
             </span>
-            <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">
               Updates in Real Time
             </span>
           </div>
@@ -500,36 +500,36 @@ export function InvoiceTermsEditor({
           {/* Bank Details Preview */}
           <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/70">
             <div className="flex items-center gap-2 mb-2">
-              <Landmark className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-900">
+              <Landmark className="h-4 w-4 text-amber-600 shrink-0" />
+              <span className="text-[11px] lg:text-xs font-black uppercase tracking-wider text-slate-900">
                 Official Bank Remittance Details
               </span>
             </div>
             {hasAnyBankDetail ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs lg:text-[13px]">
                 <div>
-                  <span className="text-[9px] text-slate-400 font-semibold block uppercase">Account Name</span>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Account Name</span>
                   <span className="font-bold text-slate-900 break-words">{bankDetails?.accountName || "—"}</span>
                 </div>
                 <div>
-                  <span className="text-[9px] text-slate-400 font-semibold block uppercase">Bank</span>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Bank</span>
                   <span className="font-bold text-slate-900 break-words">{bankDetails?.bankName || "—"}</span>
                 </div>
                 <div>
-                  <span className="text-[9px] text-slate-400 font-semibold block uppercase">A/C Number</span>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">A/C Number</span>
                   <span className="font-mono font-bold text-slate-900 break-all">{bankDetails?.accountNumber || "—"}</span>
                 </div>
                 <div>
-                  <span className="text-[9px] text-slate-400 font-semibold block uppercase">IBAN</span>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">IBAN</span>
                   <span className="font-mono font-bold text-slate-900 break-all">{bankDetails?.iban || "—"}</span>
                 </div>
                 <div>
-                  <span className="text-[9px] text-slate-400 font-semibold block uppercase">SWIFT Code</span>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">SWIFT Code</span>
                   <span className="font-mono font-bold text-slate-900 break-all">{bankDetails?.swiftCode || "—"}</span>
                 </div>
               </div>
             ) : (
-              <p className="text-[11px] text-slate-500 italic">
+              <p className="text-xs text-slate-500 italic">
                 Fill in Account Name, Bank, A/C Number, IBAN, and SWIFT Code in Invoice Settings above to display them on invoices.
               </p>
             )}
@@ -537,17 +537,17 @@ export function InvoiceTermsEditor({
 
           {/* Terms & Conditions Preview */}
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div className="text-[10px] font-black uppercase tracking-wider text-slate-900 mb-1.5">
+            <div className="text-[11px] lg:text-xs font-black uppercase tracking-wider text-slate-900 mb-1.5">
               Terms &amp; Conditions
             </div>
             {clauses.length > 0 ? (
-              <div className="space-y-1 text-[11px] text-slate-600 leading-relaxed">
+              <div className="space-y-1 text-xs lg:text-[13px] text-slate-700 leading-relaxed">
                 {clauses.map((line, i) => (
                   <p key={i}>{line}</p>
                 ))}
               </div>
             ) : (
-              <p className="text-[11px] text-slate-400 italic">
+              <p className="text-xs text-slate-400 italic">
                 No terms &amp; conditions added yet.
               </p>
             )}

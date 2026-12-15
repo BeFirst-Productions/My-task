@@ -68,7 +68,7 @@ function FieldTooltip({ title, whatItDoes, whereToFind, steps, link }: FieldTool
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         onMouseEnter={() => setIsOpen(true)}
-        className="p-0.5 rounded-full text-slate-400 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors focus:outline-none"
+        className="p-0.5 rounded-full text-slate-500 dark:text-slate-400 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors focus:outline-none"
         title="Click for instructions & location"
         aria-label={`Help for ${title}`}
       >
@@ -78,21 +78,21 @@ function FieldTooltip({ title, whatItDoes, whereToFind, steps, link }: FieldTool
       {isOpen && (
         <div
           onMouseLeave={() => setIsOpen(false)}
-          className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-80 sm:w-96 p-4 rounded-2xl bg-white dark:bg-[#13151f] border border-slate-200 dark:border-slate-700/80 shadow-2xl text-xs text-slate-700 dark:text-slate-300 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-80 sm:w-96 p-4 rounded-2xl bg-white dark:bg-[#13151f] border border-slate-200 dark:border-slate-700/80 shadow-2xl text-xs lg:text-sm text-slate-700 dark:text-slate-300 animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Arrow */}
           <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px w-2.5 h-2.5 rotate-45 bg-white dark:bg-[#13151f] border-r border-b border-slate-200 dark:border-slate-700/80" />
 
           {/* Header */}
           <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100 dark:border-slate-800">
-            <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
+            <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs lg:text-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               {title}
             </span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -100,29 +100,29 @@ function FieldTooltip({ title, whatItDoes, whereToFind, steps, link }: FieldTool
 
           {/* What it does */}
           <div className="mb-2.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">
+            <span className="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">
               What it does
             </span>
-            <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-[11px]">{whatItDoes}</p>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-xs lg:text-[13px]">{whatItDoes}</p>
           </div>
 
           {/* Where to get it */}
           {whereToFind && (
             <div className="mb-2.5 p-2 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-0.5">
+              <span className="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-0.5">
                 Where to get it
               </span>
-              <p className="font-mono text-[11px] text-emerald-800 dark:text-emerald-300 font-semibold">{whereToFind}</p>
+              <p className="font-mono text-xs lg:text-[13px] text-emerald-800 dark:text-emerald-300 font-semibold">{whereToFind}</p>
             </div>
           )}
 
           {/* Step by step */}
           {steps && steps.length > 0 && (
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+              <span className="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
                 Steps to obtain
               </span>
-              <ol className="list-decimal pl-4 space-y-1 text-[11px] text-slate-600 dark:text-slate-300 leading-normal">
+              <ol className="list-decimal pl-4 space-y-1 text-xs lg:text-[13px] text-slate-600 dark:text-slate-300 leading-normal">
                 {steps.map((step, idx) => (
                   <li key={idx}>{step}</li>
                 ))}
@@ -137,7 +137,7 @@ function FieldTooltip({ title, whatItDoes, whereToFind, steps, link }: FieldTool
                 href={link.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                className="inline-flex items-center gap-1 text-xs lg:text-[13px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
               >
                 <span>{link.label}</span>
                 <ExternalLink className="w-3 h-3" />
@@ -349,19 +349,19 @@ export function WhatsAppCloudApiHub({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base lg:text-lg font-bold text-slate-900 dark:text-white">
                   WhatsApp Business Cloud API
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full text-[11px] lg:text-xs lg:text-xs font-bold bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Meta Cloud API
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-blue-500/30 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full text-[11px] lg:text-xs lg:text-xs font-bold bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-blue-500/30 flex items-center gap-1">
                   <Smartphone className="w-3 h-3 text-blue-500 dark:text-blue-400" />
                   Mobile Coexistence Active
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
                 Connect your official Meta WhatsApp Business account. With <strong>Mobile Coexistence</strong>, your staff
                 uses the same phone number in the WhatsApp Business mobile app while Bfdesk CRM dispatches automated
                 document expiry notifications.
@@ -375,7 +375,7 @@ export function WhatsAppCloudApiHub({
               type="button"
               onClick={handleRunHealthCheck}
               disabled={isCheckingHealth || !config}
-              className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#181b28] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-2xs transition-all disabled:opacity-40"
+              className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#181b28] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-2xs transition-all disabled:opacity-40"
               title="Ping Meta Graph API to verify connection & token"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isCheckingHealth ? "animate-spin text-emerald-500" : ""}`} />
@@ -403,8 +403,8 @@ export function WhatsAppCloudApiHub({
         {config && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-800/80">
             <div className="px-3 py-2 rounded-lg bg-white dark:bg-[#10121a] border border-slate-200/80 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 font-semibold block uppercase tracking-wider">Health</span>
-              <div className="flex items-center gap-1 mt-0.5 text-xs font-bold">
+              <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 font-semibold block uppercase tracking-wider">Health</span>
+              <div className="flex items-center gap-1 mt-0.5 text-xs lg:text-sm font-bold">
                 {config.healthStatus === "HEALTHY" ? (
                   <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Healthy
@@ -418,24 +418,24 @@ export function WhatsAppCloudApiHub({
             </div>
 
             <div className="px-3 py-2 rounded-lg bg-white dark:bg-[#10121a] border border-slate-200/80 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 font-semibold block uppercase tracking-wider">Quality</span>
-              <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-1">
+              <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 font-semibold block uppercase tracking-wider">Quality</span>
+              <div className="text-xs lg:text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 {config.qualityRating || "GREEN"}
               </div>
             </div>
 
             <div className="px-3 py-2 rounded-lg bg-white dark:bg-[#10121a] border border-slate-200/80 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 font-semibold block uppercase tracking-wider">Sender SIM</span>
-              <div className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5 font-mono truncate">
+              <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 font-semibold block uppercase tracking-wider">Sender SIM</span>
+              <div className="text-xs lg:text-sm font-bold text-slate-700 dark:text-slate-200 mt-0.5 font-mono truncate">
                 {config.displayPhoneNumber || "Not set"}
               </div>
             </div>
 
             <div className="px-3 py-2 rounded-lg bg-white dark:bg-[#10121a] border border-slate-200/80 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 font-semibold block uppercase tracking-wider">Token</span>
-              <div className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5 font-mono flex items-center gap-1">
-                <KeyRound className="w-3 h-3 text-slate-400" />
+              <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 font-semibold block uppercase tracking-wider">Token</span>
+              <div className="text-xs lg:text-sm font-bold text-slate-700 dark:text-slate-200 mt-0.5 font-mono flex items-center gap-1">
+                <KeyRound className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                 ••••{config.tokenLast4}
               </div>
             </div>
@@ -446,7 +446,7 @@ export function WhatsAppCloudApiHub({
       {/* Alert Banner for Status Messages */}
       {statusMessage && (
         <div
-          className={`p-3.5 rounded-xl border text-xs flex items-center gap-2.5 transition-all ${
+          className={`p-3.5 rounded-xl border text-xs lg:text-sm flex items-center gap-2.5 transition-all ${
             statusMessage.type === "success"
               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300"
               : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-500/40 text-rose-800 dark:text-rose-300"
@@ -471,10 +471,10 @@ export function WhatsAppCloudApiHub({
                 <KeyRound className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <h4 className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                   Meta API Credentials (Sender WABA)
                 </h4>
-                <p className="text-[11px] text-slate-400">Encrypted AES-256-GCM at rest; never exposed in responses.</p>
+                <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Encrypted AES-256-GCM at rest; never exposed in responses.</p>
               </div>
             </div>
           </div>
@@ -482,7 +482,7 @@ export function WhatsAppCloudApiHub({
           <form onSubmit={handleSaveConfig} className="space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between mb-1">
+                <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between mb-1">
                   <span className="flex items-center gap-1">
                     Phone Number ID <span className="text-rose-500">*</span>
                   </span>
@@ -503,13 +503,13 @@ export function WhatsAppCloudApiHub({
                   value={phoneNumberId}
                   onChange={(e) => setPhoneNumberId(e.target.value)}
                   placeholder="e.g. 109827364512345"
-                  className="w-full px-3 py-2 text-xs font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 lg:py-2.5 text-xs lg:text-sm font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   required
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between mb-1">
+                <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between mb-1">
                   <span className="flex items-center gap-1">
                     WhatsApp Business Account ID <span className="text-rose-500">*</span>
                   </span>
@@ -530,14 +530,14 @@ export function WhatsAppCloudApiHub({
                   value={wabaId}
                   onChange={(e) => setWabaId(e.target.value)}
                   placeholder="e.g. 198273645012345"
-                  className="w-full px-3 py-2 text-xs font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 lg:py-2.5 text-xs lg:text-sm font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between mb-1">
+              <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between mb-1">
                 <span>Sender Display Phone Number</span>
                 <FieldTooltip
                   title="Sender Display Phone Number"
@@ -554,13 +554,13 @@ export function WhatsAppCloudApiHub({
                 value={displayPhoneNumber}
                 onChange={(e) => setDisplayPhoneNumber(e.target.value)}
                 placeholder="+971 50 123 4567"
-                className="w-full px-3 py-2 text-xs font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 lg:py-2.5 text-xs lg:text-sm font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                   <span>Permanent System User Access Token</span>
                   {!config?.tokenLast4 && <span className="text-rose-500">*</span>}
                 </label>
@@ -582,7 +582,7 @@ export function WhatsAppCloudApiHub({
                     <button
                       type="button"
                       onClick={() => setShowTokenInput(true)}
-                      className="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+                      className="text-xs lg:text-[13px] text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
                     >
                       Change Token
                     </button>
@@ -597,18 +597,18 @@ export function WhatsAppCloudApiHub({
                     value={accessToken}
                     onChange={(e) => setAccessToken(e.target.value)}
                     placeholder="EAAGm0PX4ZBZAZC..."
-                    className="w-full px-3 py-2 text-xs font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 lg:py-2.5 text-xs lg:text-sm font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     required={!config?.tokenLast4}
                   />
-                  <span className="text-[10px] text-slate-400 block">
+                  <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 block">
                     Requires permissions: <code className="text-emerald-600 dark:text-emerald-400">whatsapp_business_messaging</code>,{" "}
                     <code className="text-emerald-600 dark:text-emerald-400">whatsapp_business_management</code>
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#161822] border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 font-mono">
+                <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#161822] border border-slate-200 dark:border-slate-800 text-xs lg:text-sm text-slate-600 dark:text-slate-300 font-mono">
                   <span>••••••••••••••••••••••••••••••••{config?.tokenLast4}</span>
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-medium flex items-center gap-1">
+                  <span className="text-[11px] lg:text-xs text-emerald-600 dark:text-emerald-400 font-sans font-medium flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5" /> Encrypted AES-256
                   </span>
                 </div>
@@ -619,7 +619,7 @@ export function WhatsAppCloudApiHub({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-sm flex items-center gap-1.5 transition-all disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs lg:text-sm font-bold text-white shadow-sm flex items-center gap-1.5 transition-all disabled:opacity-50"
               >
                 {isSaving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 Save &amp; Verify Credentials
@@ -637,16 +637,16 @@ export function WhatsAppCloudApiHub({
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <h4 className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                   Internal Escalation Recipients
                 </h4>
-                <p className="text-[11px] text-slate-400">Admin phones that receive urgent expiry alerts.</p>
+                <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Admin phones that receive urgent expiry alerts.</p>
               </div>
             </div>
 
             {/* Primary Super Admin WhatsApp */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+              <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                 <span>Primary Admin Recipient</span>
                 <FieldTooltip
                   title="Primary Admin Recipient"
@@ -663,13 +663,13 @@ export function WhatsAppCloudApiHub({
                 value={primaryPhone || ""}
                 onChange={(e) => onUpdatePrimaryPhone?.(e.target.value)}
                 placeholder="+971501234567"
-                className="w-full px-3 py-2 text-xs font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 lg:py-2.5 text-xs lg:text-sm font-mono font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
 
             {/* Secondary Staff Numbers */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+              <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                 <span>Secondary Staff Numbers</span>
                 <FieldTooltip
                   title="Secondary Staff Numbers"
@@ -687,13 +687,13 @@ export function WhatsAppCloudApiHub({
                 {(secondaryWhatsAppNumbers || []).map((phone) => (
                   <span
                     key={phone}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-white dark:bg-[#161822] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs lg:text-sm font-mono font-bold bg-white dark:bg-[#161822] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800"
                   >
                     <span>{phone}</span>
                     <button
                       type="button"
                       onClick={() => onRemoveSecondaryPhone?.(phone)}
-                      className="text-slate-400 hover:text-rose-500 transition-colors p-0.5"
+                      className="text-slate-500 dark:text-slate-400 hover:text-rose-500 transition-colors p-0.5"
                       title="Remove"
                     >
                       <X className="h-3 w-3" />
@@ -713,7 +713,7 @@ export function WhatsAppCloudApiHub({
                       }
                     }}
                     placeholder="+971509876543"
-                    className="px-2.5 py-1 text-xs font-mono rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-500"
+                    className="px-2.5 py-1 text-xs lg:text-sm font-mono rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-500"
                   />
                   <button
                     type="button"
@@ -733,7 +733,7 @@ export function WhatsAppCloudApiHub({
             {/* Test Ping */}
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#141620] p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Send className="w-3.5 h-3.5 text-emerald-500" />
                   Live Test Ping
                 </span>
@@ -751,13 +751,13 @@ export function WhatsAppCloudApiHub({
 
               {/* Template Choice for Meta Sandbox vs Custom */}
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
+                <label className="text-xs lg:text-[13px] font-semibold text-slate-500 dark:text-slate-400 block">
                   Message Template
                 </label>
                 <select
                   value={testTemplate}
                   onChange={(e) => setTestTemplate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-2.5 py-1.5 text-xs lg:text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="hello_world">hello_world (Meta Sandbox Default)</option>
                   <option value="jaspers_market_plain_text_v1">jaspers_market_plain_text_v1 (Meta Sandbox Plain Text)</option>
@@ -771,13 +771,13 @@ export function WhatsAppCloudApiHub({
                   value={testRecipient}
                   onChange={(e) => setTestRecipient(e.target.value)}
                   placeholder="+971501234567 or +919847634709"
-                  className="flex-1 px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="flex-1 px-3 py-1.5 text-xs lg:text-sm font-mono rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10121a] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
                 <button
                   type="button"
                   onClick={handleSendTestPing}
                   disabled={isPinging || !config}
-                  className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors disabled:opacity-40"
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs lg:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-colors disabled:opacity-40"
                 >
                   {isPinging ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
                   <span>Ping</span>
@@ -785,18 +785,18 @@ export function WhatsAppCloudApiHub({
               </div>
 
               {testRecipient.trim() && !testRecipient.trim().startsWith("+") && (
-                <p className="text-[10px] text-amber-600 dark:text-amber-400 leading-tight font-medium">
+                <p className="text-[11px] lg:text-xs text-amber-600 dark:text-amber-400 leading-tight font-medium">
                   ⚠️ Include your country code (e.g. <span className="font-mono">+919847634709</span> or <span className="font-mono">+971501234567</span>). Meta rejects numbers missing country codes.
                 </p>
               )}
 
-              <p className="text-[10px] text-slate-400 leading-tight">
+              <p className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 leading-tight">
                 💡 <span className="font-semibold text-emerald-600 dark:text-emerald-400">Sandbox Note:</span> When using a Meta Developer test number, Meta only delivers to up to 5 verified recipient numbers registered in your Meta Developer Portal.
               </p>
 
               {pingResult && (
                 <div
-                  className={`p-2 rounded-lg text-[11px] flex items-start gap-1.5 ${
+                  className={`p-2 rounded-lg text-xs lg:text-[13px] flex items-start gap-1.5 ${
                     pingResult.success
                       ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30"
                       : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30"
@@ -815,7 +815,7 @@ export function WhatsAppCloudApiHub({
             {/* Manual Expiry Scan */}
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#141620] p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Zap className="w-3.5 h-3.5 text-amber-500" />
                   Document Expiry Scanner
                 </span>
@@ -834,7 +834,7 @@ export function WhatsAppCloudApiHub({
                 type="button"
                 onClick={handleTriggerScan}
                 disabled={isScanning}
-                className="w-full py-1.5 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40"
+                className="w-full py-1.5 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs lg:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40"
               >
                 {isScanning ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
                 <span>Run Expiry Scan Now</span>
@@ -842,7 +842,7 @@ export function WhatsAppCloudApiHub({
 
               {scanResult && (
                 <div
-                  className={`p-2 rounded-lg text-[11px] flex items-start gap-1.5 ${
+                  className={`p-2 rounded-lg text-xs lg:text-[13px] flex items-start gap-1.5 ${
                     scanResult.success
                       ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30"
                       : "bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30"
@@ -865,10 +865,10 @@ export function WhatsAppCloudApiHub({
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <h4 className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                 Client Multi-Document Delivery Strategy
               </h4>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">
                 Choose how clients with multiple expiring documents receive their automated WhatsApp notices.
               </p>
             </div>
@@ -894,7 +894,7 @@ export function WhatsAppCloudApiHub({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900 dark:text-white">Individual Notices (Recommended)</span>
+              <span className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white">Individual Notices (Recommended)</span>
               <input
                 type="radio"
                 name="groupingMode"
@@ -903,7 +903,7 @@ export function WhatsAppCloudApiHub({
                 className="text-emerald-600 focus:ring-emerald-500"
               />
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
               Sends a distinct, separate alert for each document (e.g. Trade License vs. Residence Visa). Prevents any
               confusion about specific reference numbers and requirements.
             </p>
@@ -918,7 +918,7 @@ export function WhatsAppCloudApiHub({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900 dark:text-white">Consolidated Single Notice</span>
+              <span className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white">Consolidated Single Notice</span>
               <input
                 type="radio"
                 name="groupingMode"
@@ -927,7 +927,7 @@ export function WhatsAppCloudApiHub({
                 className="text-emerald-600 focus:ring-emerald-500"
               />
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
               Groups multiple documents expiring on the same day for a single client into a single combined message.
             </p>
           </label>
@@ -943,24 +943,24 @@ export function WhatsAppCloudApiHub({
         >
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white">
+            <span className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white">
               Prerequisites &amp; Outside-the-Code Verification Guide
             </span>
-            <span className="text-[10px] text-slate-400 font-medium">Meta Cloud API Setup Checklist</span>
+            <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 font-medium">Meta Cloud API Setup Checklist</span>
           </div>
           {isGuideOpen ? (
-            <ChevronUp className="w-4 h-4 text-slate-400" />
+            <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400" />
+            <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400" />
           )}
         </button>
 
         {isGuideOpen && (
-          <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-3 bg-white dark:bg-[#10121a]">
-            <p className="font-semibold text-slate-900 dark:text-white text-xs">
+          <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 text-xs lg:text-sm text-slate-600 dark:text-slate-300 space-y-3 bg-white dark:bg-[#10121a]">
+            <p className="font-semibold text-slate-900 dark:text-white text-xs lg:text-sm">
               Complete these steps on Meta before inputting credentials:
             </p>
-            <ol className="list-decimal pl-5 space-y-2 leading-relaxed text-[11px]">
+            <ol className="list-decimal pl-5 space-y-2 leading-relaxed text-xs lg:text-[13px]">
               <li>
                 <strong className="text-slate-900 dark:text-white">Install WhatsApp Business App on Phone:</strong> Ensure
                 the official business number is registered inside the WhatsApp Business mobile app (v2.24.17+) on your
@@ -992,11 +992,11 @@ export function WhatsAppCloudApiHub({
             </ol>
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[11px] text-slate-500">Need to share this checklist with your client or technical team?</span>
+              <span className="text-xs lg:text-[13px] text-slate-500">Need to share this checklist with your client or technical team?</span>
               <a
                 href="/WhatsApp_Integration_Client_Readiness_Guide.md"
                 download="WhatsApp_Integration_Client_Readiness_Guide.md"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs lg:text-sm font-semibold shadow-xs transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Client Readiness Checklist (.md)</span>

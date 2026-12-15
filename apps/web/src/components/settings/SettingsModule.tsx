@@ -43,6 +43,7 @@ import {
   Info,
   Moon,
   Landmark,
+  MessageSquare,
 } from "lucide-react";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { InvoiceTermsEditor } from "./InvoiceTermsEditor";
@@ -185,13 +186,38 @@ export function SettingsModule({
   const [activeCategory, setActiveCategory] = useState<
     "general" | "time-date" | "invoice" | "customization" | "notifications" | "expiry" | "security"
   >("general");
+  const [notifDropdownOpen, setNotifDropdownOpen] = useState(true);
+  const [activeNotifSection, setActiveNotifSection] = useState<
+    "notif-sound-section" | "notif-whatsapp-section" | "notif-email-section"
+  >("notif-sound-section");
   const rightContentRef = useRef<HTMLDivElement>(null);
   const handleSelectCategory = (
     cat: "general" | "time-date" | "invoice" | "customization" | "notifications" | "expiry" | "security"
   ) => {
     setActiveCategory(cat);
+    if (cat === "notifications") {
+      setNotifDropdownOpen(true);
+    }
     if (rightContentRef.current) {
       rightContentRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+  const scrollToNotificationSection = (
+    sectionId: "notif-sound-section" | "notif-whatsapp-section" | "notif-email-section"
+  ) => {
+    setActiveNotifSection(sectionId);
+    setNotifDropdownOpen(true);
+    const performScroll = () => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+    if (activeCategory !== "notifications") {
+      setActiveCategory("notifications");
+      setTimeout(performScroll, 80);
+    } else {
+      performScroll();
     }
   };
   const { updateAppearance, applyTenantTheme, resetToDefaults: resetThemeContext } = useTheme();
@@ -573,7 +599,7 @@ export function SettingsModule({
       <div className="flex min-h-[600px] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-9 w-9 animate-spin rounded-full border-3 border-amber-500 border-t-transparent" />
-          <span className="text-xs font-semibold text-slate-400">Loading settings suite...</span>
+          <span className="text-xs lg:text-sm font-semibold text-slate-500 dark:text-slate-400">Loading settings suite...</span>
         </div>
       </div>
     );
@@ -606,7 +632,7 @@ export function SettingsModule({
               {activeCategory === "security" && "Security & Access Controls"}
             </h1>
             <span
-              className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full border ${
+              className={`text-[11px] lg:text-xs lg:text-xs font-extrabold uppercase px-2.5 py-1 rounded-full border ${
                 isPlatform
                   ? "bg-amber-500/10 text-amber-500 border-amber-500/30"
                   : "bg-blue-500/10 text-blue-500 border-blue-500/30"
@@ -615,7 +641,7 @@ export function SettingsModule({
               {isPlatform ? "Platform Owner Scope" : `Tenant: ${orgSubdomain.toUpperCase()}`}
             </span>
           </div>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs sm:text-sm lg:text-[15px] text-slate-500 dark:text-slate-400">
             {activeCategory === "general" &&
               "Manage organisation profile, domain settings, logo, and primary support contacts."}
             {activeCategory === "time-date" &&
@@ -636,13 +662,13 @@ export function SettingsModule({
         {/* Save button & status */}
         <div className="flex items-center gap-3 shrink-0">
           {saveSuccess && (
-            <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-500 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20 animate-fade-in">
+            <span className="flex items-center gap-1.5 text-xs lg:text-sm font-bold text-emerald-500 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20 animate-fade-in">
               <Check className="h-4 w-4" />
               Saved successfully!
             </span>
           )}
           {errorMsg && (
-            <span className="flex items-center gap-1.5 text-xs font-bold text-rose-500 bg-rose-500/10 px-3 py-1.5 rounded-lg border border-rose-500/20">
+            <span className="flex items-center gap-1.5 text-xs lg:text-sm font-bold text-rose-500 bg-rose-500/10 px-3 py-1.5 rounded-lg border border-rose-500/20">
               <AlertCircle className="h-4 w-4" />
               {errorMsg}
             </span>
@@ -671,9 +697,9 @@ export function SettingsModule({
       {/* Main 2-Column Layout: Fixed Category Sidebar + Scrollable Content */}
       <div className="flex-1 flex flex-col lg:flex-row gap-6 items-start min-h-0 overflow-hidden pt-4">
         {/* Left Sidebar Category Tabs (Fixed on Desktop, cleanly grouped) */}
-        <div className="w-full lg:w-72 shrink-0 space-y-3 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-3 shadow-sm lg:sticky lg:top-0 lg:max-h-full lg:overflow-y-auto">
+        <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-3 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-3 shadow-sm lg:sticky lg:top-0 lg:max-h-full lg:overflow-y-auto">
           <div className="space-y-1">
-            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="px-2.5 pb-1 text-[11px] lg:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Workspace Setup
             </div>
             {(
@@ -726,8 +752,8 @@ export function SettingsModule({
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs sm:text-[13px] font-bold truncate">{label}</div>
-                    <div className="text-[11px] opacity-75 truncate">{desc}</div>
+                    <div className="text-xs sm:text-sm lg:text-[15px] font-bold truncate">{label}</div>
+                    <div className="text-xs lg:text-[13px] opacity-75 truncate">{desc}</div>
                   </div>
                 </button>
               );
@@ -735,17 +761,123 @@ export function SettingsModule({
           </div>
 
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-1">
-            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="px-2.5 pb-1 text-[11px] lg:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Alerts &amp; Governance
             </div>
+
+            {/* Notification Settings with Dropdown Sub-Sections (Sound & Options, WhatsApp, Email) */}
+            <div className="space-y-1">
+              <div
+                className={`w-full flex items-center justify-between gap-2 p-2.5 rounded-xl transition-all ${
+                  activeCategory === "notifications"
+                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 border border-transparent hover:bg-slate-100 dark:hover:bg-[#181b26]"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (activeCategory === "notifications") {
+                      setNotifDropdownOpen((prev) => !prev);
+                    } else {
+                      handleSelectCategory("notifications");
+                    }
+                  }}
+                  className="flex-1 flex items-start gap-3 text-left min-w-0 cursor-pointer"
+                >
+                  <div
+                    className={`p-1.5 rounded-lg shrink-0 transition-colors ${
+                      activeCategory === "notifications"
+                        ? "bg-amber-500 text-slate-950"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    <Bell className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm lg:text-[15px] font-bold truncate">
+                      Notification Settings
+                    </div>
+                    <div className="text-xs lg:text-[13px] opacity-75 truncate">
+                      Sounds, WhatsApp and email
+                    </div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setNotifDropdownOpen((prev) => !prev);
+                  }}
+                  aria-label="Toggle notification sub-sections"
+                  className={`p-1 rounded-lg hover:bg-amber-500/15 transition-colors shrink-0 cursor-pointer ${
+                    activeCategory === "notifications"
+                      ? "text-amber-500"
+                      : "text-slate-400 hover:text-amber-500"
+                  }`}
+                >
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform duration-200 ${
+                      notifDropdownOpen ? "rotate-0" : "-rotate-90"
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {notifDropdownOpen && (
+                <div className="ml-5 pl-3 border-l-2 border-slate-200 dark:border-slate-800 space-y-1 py-0.5">
+                  {(
+                    [
+                      {
+                        id: "notif-sound-section" as const,
+                        label: "Notification Sound & Options",
+                        Icon: Volume2,
+                        visible: true,
+                      },
+                      {
+                        id: "notif-whatsapp-section" as const,
+                        label: "WhatsApp Alerts",
+                        Icon: MessageSquare,
+                        visible: scope === "ORGANISATION",
+                      },
+                      {
+                        id: "notif-email-section" as const,
+                        label: "Email & Task Alerts",
+                        Icon: Mail,
+                        visible: true,
+                      },
+                    ]
+                  )
+                    .filter((item) => item.visible)
+                    .map(({ id, label, Icon }) => {
+                      const isSubActive =
+                        activeCategory === "notifications" && activeNotifSection === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => scrollToNotificationSection(id)}
+                          className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs lg:text-[13px] text-left transition-all cursor-pointer ${
+                            isSubActive
+                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold"
+                              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#181b26] font-medium"
+                          }`}
+                        >
+                          <Icon
+                            className={`h-3.5 w-3.5 shrink-0 ${
+                              isSubActive ? "text-amber-500" : "text-slate-400"
+                            }`}
+                          />
+                          <span className="truncate">{label}</span>
+                        </button>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
+
             {(
               [
-                {
-                  id: "notifications",
-                  label: "Notification Settings",
-                  desc: "Sounds, WhatsApp and email",
-                  Icon: Bell,
-                },
                 {
                   id: "expiry",
                   label: "Expiry Alert Cadence",
@@ -782,8 +914,8 @@ export function SettingsModule({
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs sm:text-[13px] font-bold truncate">{label}</div>
-                    <div className="text-[11px] opacity-75 truncate">{desc}</div>
+                    <div className="text-xs sm:text-sm lg:text-[15px] font-bold truncate">{label}</div>
+                    <div className="text-xs lg:text-[13px] opacity-75 truncate">{desc}</div>
                   </div>
                 </button>
               );
@@ -809,10 +941,10 @@ export function SettingsModule({
                         <Building2 className="h-4 w-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">
                           {isPlatform ? "Platform Information" : "Organisation Information"}
                         </h3>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">
                           Basic details about your {isPlatform ? "platform and system identity" : "organisation workspace"}.
                         </p>
                       </div>
@@ -822,11 +954,11 @@ export function SettingsModule({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Platform / Organisation Name */}
                     <div className="space-y-1 sm:col-span-2">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                         <span>{isPlatform ? "Platform Name" : "Organisation Name"}</span>
                         <span className="text-red-500">*</span>
                         <Tooltip content="Official name of your organisation used across client portals, invoices, and navigation headers.">
-                          <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                          <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
@@ -836,16 +968,16 @@ export function SettingsModule({
                         value={settings.displayName}
                         onChange={(e) => updateField("displayName", e.target.value)}
                         placeholder="e.g. Invest First Business Platform"
-                        className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                       />
                     </div>
 
                     {/* Tagline */}
                     <div className="space-y-1 sm:col-span-2">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                         <span>Tagline</span>
                         <Tooltip content="A short motto or secondary branding phrase displayed beneath your organisation name.">
-                          <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                          <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
@@ -855,23 +987,23 @@ export function SettingsModule({
                         value={settings.tagline || ""}
                         onChange={(e) => updateField("tagline", e.target.value)}
                         placeholder="e.g. Grow Manage Succeed Together"
-                        className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                       />
                     </div>
 
                     {/* Website URL (Postfix .bfdesk.com, prefix only editable, Platform approval required) */}
                     <div className="space-y-1.5 sm:col-span-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                        <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                           <Globe className="h-3.5 w-3.5 text-amber-500" />
                           <span>Website URL / Domain Prefix</span>
                           <Tooltip content="Custom subdomain on bfdesk.com. Only Platform Owners can approve prefix modifications to maintain route security.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </label>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                           {isPlatform
                             ? "Platform domain format"
                             : settings.domainEditUnlocked
@@ -881,7 +1013,7 @@ export function SettingsModule({
                       </div>
 
                       <div className="flex rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] overflow-hidden focus-within:ring-2 focus-within:ring-amber-500 transition-all">
-                        <span className="flex items-center px-3 text-xs font-mono text-slate-400 bg-slate-100 dark:bg-[#10121a] border-r border-slate-200 dark:border-slate-800 shrink-0 select-none">
+                        <span className="flex items-center px-3 text-xs lg:text-sm font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[#10121a] border-r border-slate-200 dark:border-slate-800 shrink-0 select-none">
                           https://
                         </span>
                         <input
@@ -900,11 +1032,11 @@ export function SettingsModule({
                             updateField("websiteUrl", `https://${cleanPrefix}.bfdesk.com`);
                           }}
                           placeholder={orgSubdomain || "company"}
-                          className={`w-full px-3 py-2 text-xs font-mono font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none ${
+                          className={`w-full px-3 py-2 text-xs lg:text-sm font-mono font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none ${
                             !isPlatform && !settings.domainEditUnlocked ? "cursor-not-allowed opacity-80" : ""
                           }`}
                         />
-                        <span className="flex items-center px-3 text-xs font-mono font-bold text-amber-500 bg-amber-500/10 border-l border-slate-200 dark:border-slate-800 shrink-0 select-none">
+                        <span className="flex items-center px-3 text-xs lg:text-sm font-mono font-bold text-amber-500 bg-amber-500/10 border-l border-slate-200 dark:border-slate-800 shrink-0 select-none">
                           .bfdesk.com
                         </span>
                       </div>
@@ -913,26 +1045,26 @@ export function SettingsModule({
                       {!isPlatform && (
                         <div className="pt-1">
                           {settings.domainEditUnlocked ? (
-                            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3 text-xs text-emerald-600 dark:text-emerald-400 animate-in fade-in">
+                            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3 text-xs lg:text-sm text-emerald-600 dark:text-emerald-400 animate-in fade-in">
                               <div className="flex items-center gap-2">
                                 <Unlock className="h-4 w-4 shrink-0 text-emerald-500" />
                                 <div>
                                   <span className="font-bold">Edit Permission Approved!</span>
-                                  <span className="text-[11px] block text-emerald-700/80 dark:text-emerald-300/80">
+                                  <span className="text-xs lg:text-[13px] block text-emerald-700/80 dark:text-emerald-300/80">
                                     You can now edit your domain prefix above. When you click &quot;Save Changes&quot;, it will save and lock automatically.
                                   </span>
                                 </div>
                               </div>
                             </div>
                           ) : domainStatus?.isPending ? (
-                            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-300 animate-in fade-in">
+                            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-xs lg:text-sm text-amber-800 dark:text-amber-300 animate-in fade-in">
                               <div className="flex items-center gap-2">
                                 <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
                                 <div>
                                   <span className="font-bold">
                                     Domain Change Request Pending Review ({domainStatus.latestDomainToken?.tokenNumber || "TK-1001"})
                                   </span>
-                                  <span className="text-[11px] block opacity-85">
+                                  <span className="text-xs lg:text-[13px] block opacity-85">
                                     Requested: <span className="font-mono font-semibold">{domainStatus.latestDomainToken?.requestedDomain}</span>. Awaiting Platform Owner review.
                                   </span>
                                 </div>
@@ -941,14 +1073,14 @@ export function SettingsModule({
                                 <button
                                   type="button"
                                   onClick={() => setActiveTokenModalId(domainStatus.latestDomainToken!.id)}
-                                  className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] shrink-0 hover:bg-amber-400 transition-colors"
+                                  className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs lg:text-[13px] shrink-0 hover:bg-amber-400 transition-colors"
                                 >
                                   View Thread
                                 </button>
                               )}
                             </div>
                           ) : domainStatus?.isRejected || domainStatus?.latestDomainToken?.status === "REJECTED" ? (
-                            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-3 text-xs text-rose-800 dark:text-rose-300 animate-in fade-in">
+                            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-3 text-xs lg:text-sm text-rose-800 dark:text-rose-300 animate-in fade-in">
                               <div className="flex items-center gap-2">
                                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
                                 <div>
@@ -956,11 +1088,11 @@ export function SettingsModule({
                                     <span className="font-bold">
                                       Domain Request Declined ({domainStatus.latestDomainToken?.tokenNumber || "Ticket"})
                                     </span>
-                                    <span className="text-[10px] px-2 py-0.2 rounded-full bg-rose-500/20 text-rose-500 border border-rose-500/30 font-bold uppercase">
+                                    <span className="text-[11px] lg:text-xs lg:text-xs px-2 py-0.2 rounded-full bg-rose-500/20 text-rose-500 border border-rose-500/30 font-bold uppercase">
                                       DECLINED
                                     </span>
                                   </div>
-                                  <span className="text-[11px] block text-rose-700/90 dark:text-rose-300/90">
+                                  <span className="text-xs lg:text-[13px] block text-rose-700/90 dark:text-rose-300/90">
                                     {domainStatus.latestDomainToken?.resolutionNotes
                                       ? `Decline reason: "${domainStatus.latestDomainToken.resolutionNotes}"`
                                       : "Your requested domain change was not approved by Platform Administration."}
@@ -972,7 +1104,7 @@ export function SettingsModule({
                                   <button
                                     type="button"
                                     onClick={() => setActiveTokenModalId(domainStatus.latestDomainToken!.id)}
-                                    className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-[#1a1d28] text-slate-800 dark:text-slate-200 font-bold text-[11px] hover:bg-slate-300 dark:hover:bg-[#252a3a] transition-colors"
+                                    className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-[#1a1d28] text-slate-800 dark:text-slate-200 font-bold text-xs lg:text-[13px] hover:bg-slate-300 dark:hover:bg-[#252a3a] transition-colors"
                                   >
                                     View Thread
                                   </button>
@@ -980,21 +1112,21 @@ export function SettingsModule({
                                 <button
                                   type="button"
                                   onClick={() => setShowDomainTokenModal(true)}
-                                  className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow-sm transition-all"
+                                  className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs lg:text-[13px] shadow-sm transition-all"
                                 >
                                   Submit New Request
                                 </button>
                               </div>
                             </div>
                           ) : (
-                            <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-[#151722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+                            <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-[#151722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs lg:text-sm">
                               <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                                <Lock className="h-4 w-4 shrink-0 text-slate-400" />
+                                <Lock className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
                                 <div>
                                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                                     Domain Locked by Platform Owner
                                   </span>
-                                  <span className="text-[10px] block text-slate-400">
+                                  <span className="text-[11px] lg:text-xs block text-slate-500 dark:text-slate-400">
                                     SuperAdmins cannot directly edit the domain. Submit a request token to edit.
                                   </span>
                                 </div>
@@ -1003,7 +1135,7 @@ export function SettingsModule({
                                 <button
                                   type="button"
                                   onClick={() => setShowDomainTokenModal(true)}
-                                  className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0 flex items-center gap-1.5 shadow-sm transition-all"
+                                  className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs lg:text-sm shrink-0 flex items-center gap-1.5 shadow-sm transition-all"
                                 >
                                   <Sparkles className="h-3.5 w-3.5" />
                                   <span>Request Domain Edit</span>
@@ -1017,10 +1149,10 @@ export function SettingsModule({
 
                     {/* Company Address */}
                     <div className="space-y-1 sm:col-span-2">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                         <span>Company Address</span>
                         <Tooltip content="Physical or registered corporate address printed on customer invoices and official reports.">
-                          <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                          <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
@@ -1030,7 +1162,7 @@ export function SettingsModule({
                         value={settings.companyAddress || ""}
                         onChange={(e) => updateField("companyAddress", e.target.value)}
                         placeholder="Office 102, Business Tower, Dubai, UAE"
-                        className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                       />
                     </div>
 
@@ -1043,22 +1175,22 @@ export function SettingsModule({
                           ) : (
                             <div className="flex items-center gap-1 text-amber-500 font-black text-xl">
                               <span className="p-1 rounded bg-amber-500/10">b</span>
-                              <span className="text-xs font-bold text-slate-400">ibh</span>
+                              <span className="text-xs lg:text-sm font-bold text-slate-500 dark:text-slate-400">ibh</span>
                             </div>
                           )}
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
+                            <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200 block">
                               {isPlatform ? "Platform Logo" : "Organisation Logo"}
                             </span>
                             <Tooltip content="Custom brand logo displayed in navigation bar, headers, and exported PDFs. Recommended 200 × 50 px.">
-                              <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                              <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                                 <HelpCircle className="h-3 w-3" />
                               </span>
                             </Tooltip>
                           </div>
-                          <span className="text-[10px] text-slate-400 block">Recommended size: 200 × 50 px (PNG, JPG, SVG)</span>
+                          <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 block">Recommended size: 200 × 50 px (PNG, JPG, SVG)</span>
                         </div>
                       </div>
 
@@ -1066,7 +1198,7 @@ export function SettingsModule({
                         <button
                           type="button"
                           onClick={() => setShowLogoModal(true)}
-                          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#1b1e2b] border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-sm transition-all"
+                          className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold bg-white dark:bg-[#1b1e2b] border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-sm transition-all"
                         >
                           <Upload className="h-3.5 w-3.5" />
                           Change Logo
@@ -1075,7 +1207,7 @@ export function SettingsModule({
                           <button
                             type="button"
                             onClick={() => updateField("logo", null)}
-                            className="p-2 rounded-xl text-xs text-rose-500 hover:bg-rose-500/10 transition-colors"
+                            className="p-2 rounded-xl text-xs lg:text-sm text-rose-500 hover:bg-rose-500/10 transition-colors"
                             title="Remove logo"
                           >
                             <X className="h-3.5 w-3.5" />
@@ -1086,11 +1218,11 @@ export function SettingsModule({
 
                     {/* Support Contact Email */}
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                         <span>Support Contact Email</span>
                         <span className="text-red-500">*</span>
                         <Tooltip content="Primary email address displayed for client inquiries and urgent escalation notices.">
-                          <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                          <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
@@ -1100,23 +1232,23 @@ export function SettingsModule({
                         value={settings.supportEmail || ""}
                         onChange={(e) => updateField("supportEmail", e.target.value)}
                         placeholder="support@investfirst.ae"
-                        className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                       />
                     </div>
 
                     {/* Support Contact Phone */}
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                         <span>Support Phone</span>
                         <span className="text-red-500">*</span>
                         <Tooltip content="Primary telephone or WhatsApp helpline for direct client contact and support.">
-                          <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                          <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
                       </label>
                       <div className="flex rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] overflow-hidden focus-within:ring-2 focus-within:ring-amber-500">
-                        <span className="flex items-center gap-1 px-2.5 text-xs font-bold text-slate-500 border-r border-slate-200 dark:border-slate-800 shrink-0">
+                        <span className="flex items-center gap-1 px-2.5 text-xs lg:text-sm font-bold text-slate-500 border-r border-slate-200 dark:border-slate-800 shrink-0">
                           🇦🇪 +971
                         </span>
                         <input
@@ -1124,7 +1256,7 @@ export function SettingsModule({
                           value={settings.supportPhone || ""}
                           onChange={(e) => updateField("supportPhone", e.target.value)}
                           placeholder="50 123 4567"
-                          className="w-full px-3 py-2 text-xs bg-transparent text-slate-900 dark:text-white focus:outline-none"
+                          className="w-full px-3 py-2 text-xs lg:text-sm bg-transparent text-slate-900 dark:text-white focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1142,11 +1274,11 @@ export function SettingsModule({
                     <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
                       <Clock className="h-4 w-4" />
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Time &amp; Date Settings</div>
-                    <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                    <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white">Time &amp; Date Settings</div>
+                    <div className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                       {settings.timezone || "Asia/Dubai"} • {liveClockPreview.timeStr || "12h"}
                     </div>
                   </div>
@@ -1161,11 +1293,11 @@ export function SettingsModule({
                     <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-500">
                       <Receipt className="h-4 w-4" />
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-purple-500 group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 group-hover:text-purple-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Invoice Settings</div>
-                    <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                    <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white">Invoice Settings</div>
+                    <div className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                       {settings.invoiceBankName || "Configure bank remittance & terms"}
                     </div>
                   </div>
@@ -1180,11 +1312,11 @@ export function SettingsModule({
                     <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
                       <Timer className="h-4 w-4" />
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Expiry Alert Cadence</div>
-                    <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                    <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white">Expiry Alert Cadence</div>
+                    <div className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                       Pre: -{settings.preAlert1Days}d, -{settings.preAlert2Days}d, -{settings.preAlert3Days}d • Post: +{settings.postAlert1Days}d
                     </div>
                   </div>
@@ -1206,42 +1338,42 @@ export function SettingsModule({
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Time & Date Settings</h3>
+                          <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">Time & Date Settings</h3>
                           <Tooltip content="Manages the timezone and formatting used on dashboard navbar clocks, logs, and activity feeds.">
-                            <span className="text-slate-400 hover:text-blue-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-blue-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <p className="text-[11px] text-slate-400">Configure timezone and live time/date display on dashboard navbar.</p>
+                        <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Configure timezone and live time/date display on dashboard navbar.</p>
                       </div>
                     </div>
 
                     {/* Live Navbar Clock Preview Card */}
                     <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#151722] border border-slate-200 dark:border-slate-800 space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                      <div className="flex items-center justify-between text-xs lg:text-[13px] font-semibold text-slate-500">
                         <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-bold">
                           <Clock className="h-3 w-3 text-amber-500" />
                           <span>Live Dashboard Navbar Preview</span>
                           <Tooltip content="Interactive preview reflecting real-time rendering of your chosen timezone and date format.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </span>
-                        <span className="text-[10px] text-emerald-500 font-mono font-bold flex items-center gap-1">
+                        <span className="text-[11px] lg:text-xs text-emerald-500 font-mono font-bold flex items-center gap-1">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                           Ticking Live
                         </span>
                       </div>
 
-                      <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#222636] bg-white dark:bg-[#10121a] text-xs shadow-sm">
+                      <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#222636] bg-white dark:bg-[#10121a] text-xs lg:text-sm shadow-sm">
                         <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-semibold">
                           <Calendar className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                           <span>{liveClockPreview.dateStr || "Oct 26, 2026"}</span>
                         </div>
                         <span className="h-3 w-px bg-slate-300 dark:bg-slate-700" />
-                        <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-slate-900 dark:text-white">
+                        <div className="flex items-center gap-1.5 text-xs lg:text-sm font-mono font-bold text-slate-900 dark:text-white">
                           <span className="relative flex h-2 w-2">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -1249,12 +1381,12 @@ export function SettingsModule({
                           <Clock className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                           <span>{liveClockPreview.timeStr || "12:00:00 PM"}</span>
                         </div>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a1d2b] text-slate-600 dark:text-slate-400">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] lg:text-xs font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a1d2b] text-slate-600 dark:text-slate-400">
                           {liveClockPreview.tzStr || "DUBAI"}
                         </span>
                       </div>
 
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                         Syncs automatically across the organization navbar when saved by SuperAdmin.
                       </p>
                     </div>
@@ -1262,21 +1394,21 @@ export function SettingsModule({
                     <div className="space-y-3.5">
                       {/* Timezone (Choose any region time) */}
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                        <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                           <span className="flex items-center gap-1.5">
                             <span>Organization Timezone</span>
                             <Tooltip content="Regional timezone used to compute exact midnight expirations, schedule cadences, and timestamps.">
-                              <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                              <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                                 <HelpCircle className="h-3 w-3" />
                               </span>
                             </Tooltip>
                           </span>
-                          <span className="text-[10px] font-normal text-slate-400">Affects navbar clock & reports</span>
+                          <span className="text-[11px] lg:text-xs font-normal text-slate-500 dark:text-slate-400">Affects navbar clock & reports</span>
                         </label>
                         <select
                           value={settings.timezone}
                           onChange={(e) => updateField("timezone", e.target.value)}
-                          className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
+                          className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
                         >
                           <option value="Asia/Dubai">Asia/Dubai (UAE - GST, GMT +4)</option>
                           <option value="Asia/Riyadh">Asia/Riyadh (Saudi Arabia - AST, GMT +3)</option>
@@ -1300,10 +1432,10 @@ export function SettingsModule({
                       {/* Date Format & Time Format */}
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                          <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                             <span>Date Format</span>
                             <Tooltip content="Preferred date format displayed across documents, audits, and tasks.">
-                              <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                              <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                                 <HelpCircle className="h-3 w-3" />
                               </span>
                             </Tooltip>
@@ -1311,7 +1443,7 @@ export function SettingsModule({
                           <select
                             value={settings.dateFormat}
                             onChange={(e) => updateField("dateFormat", e.target.value)}
-                            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            className="w-full px-3 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                           >
                             <option value="MMM DD, YYYY">Oct 26, 2026 (Default)</option>
                             <option value="DD/MM/YYYY">26/10/2026 (DD/MM/YYYY)</option>
@@ -1322,10 +1454,10 @@ export function SettingsModule({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                          <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                             <span>Time Format</span>
                             <Tooltip content="Select between 12-hour AM/PM format or 24-hour military clock representation.">
-                              <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                              <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                                 <HelpCircle className="h-3 w-3" />
                               </span>
                             </Tooltip>
@@ -1333,7 +1465,7 @@ export function SettingsModule({
                           <select
                             value={settings.timeFormat || "12h"}
                             onChange={(e) => updateField("timeFormat" as any, e.target.value as any)}
-                            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            className="w-full px-3 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                           >
                             <option value="12h">12-Hour (12:45:00 PM)</option>
                             <option value="24h">24-Hour (14:45:00)</option>
@@ -1358,14 +1490,14 @@ export function SettingsModule({
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Invoice Settings</h3>
+                          <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">Invoice Settings</h3>
                           <Tooltip content="Official bank remittance details displayed on generated invoices and proforma quotations.">
-                            <span className="text-slate-400 hover:text-purple-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-purple-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <p className="text-[11px] text-slate-400">Configure bank remittance details for client invoices and quotations.</p>
+                        <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Configure bank remittance details for client invoices and quotations.</p>
                       </div>
                     </div>
 
@@ -1375,11 +1507,11 @@ export function SettingsModule({
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
                             <Landmark className="h-3.5 w-3.5 text-amber-500" />
-                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                            <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                               Bank Remittance Details
                             </span>
                             <Tooltip content="Official bank details printed on client invoices and proforma quotations.">
-                              <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                              <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                                 <HelpCircle className="h-3 w-3" />
                               </span>
                             </Tooltip>
@@ -1390,7 +1522,7 @@ export function SettingsModule({
                               const el = document.getElementById("invoice-terms-settings");
                               if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
                             }}
-                            className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+                            className="text-[11px] lg:text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
                           >
                             Terms &amp; Conditions ↓
                           </button>
@@ -1399,7 +1531,7 @@ export function SettingsModule({
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                           {/* Account Name */}
                           <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                            <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                               Account Name
                             </label>
                             <input
@@ -1407,13 +1539,13 @@ export function SettingsModule({
                               value={settings.invoiceBankAccountName || ""}
                               onChange={(e) => updateField("invoiceBankAccountName", e.target.value)}
                               placeholder="e.g. International Business Hub LLC"
-                              className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
 
                           {/* Bank */}
                           <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                            <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                               Bank
                             </label>
                             <input
@@ -1421,13 +1553,13 @@ export function SettingsModule({
                               value={settings.invoiceBankName || ""}
                               onChange={(e) => updateField("invoiceBankName", e.target.value)}
                               placeholder="e.g. Emirates NBD Bank PJSC"
-                              className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
 
                           {/* A/C Number */}
                           <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                            <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                               A/C Number
                             </label>
                             <input
@@ -1435,13 +1567,13 @@ export function SettingsModule({
                               value={settings.invoiceBankAccountNumber || ""}
                               onChange={(e) => updateField("invoiceBankAccountNumber", e.target.value)}
                               placeholder="e.g. 1015489203101"
-                              className="w-full px-3.5 py-2 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
 
                           {/* IBAN */}
                           <div className="space-y-1 lg:col-span-2">
-                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                            <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                               IBAN
                             </label>
                             <input
@@ -1451,13 +1583,13 @@ export function SettingsModule({
                                 updateField("invoiceBankIban", e.target.value.toUpperCase())
                               }
                               placeholder="e.g. AE28026000010294820192"
-                              className="w-full px-3.5 py-2 text-xs font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
 
                           {/* SWIFT Code */}
                           <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                            <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                               SWIFT Code
                             </label>
                             <input
@@ -1467,7 +1599,7 @@ export function SettingsModule({
                                 updateField("invoiceBankSwiftCode", e.target.value.toUpperCase())
                               }
                               placeholder="e.g. EBILAEAD"
-                              className="w-full px-3.5 py-2 text-xs font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
                         </div>
@@ -1503,14 +1635,14 @@ export function SettingsModule({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900 dark:text-white">
+                      <span className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">
                         {isPlatform ? "Platform Appearance Engine" : `${settings.displayName || "Organisation"} Brand Customization`}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider tenant-brand-pill">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] lg:text-xs lg:text-xs font-mono font-bold tracking-wider tenant-brand-pill">
                         {scope === "ORGANISATION" ? `TENANT: ${orgSubdomain.toUpperCase()}` : "PLATFORM GLOBAL"}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                       {scope === "ORGANISATION"
                         ? `Styles and branding apply strictly to ${settings.displayName || orgSubdomain} and will not affect any other organization.`
                         : "Platform owner default visual baseline for new workspaces."}
@@ -1527,7 +1659,7 @@ export function SettingsModule({
                     updateField("primaryFont", "Inter");
                     updateField("headingFont", "DM Sans");
                   }}
-                  className="px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-slate-400 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 self-start sm:self-auto transition-colors"
+                  className="px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-slate-400 text-xs lg:text-sm font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 self-start sm:self-auto transition-colors"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Reset Defaults
@@ -1539,9 +1671,9 @@ export function SettingsModule({
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-sm font-black text-slate-900 dark:text-white">Curated Brand Palettes</span>
-                    <p className="text-xs text-slate-400">One-click enterprise color & typography combinations.</p>
+                    <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">One-click enterprise color & typography combinations.</p>
                   </div>
-                  <span className="text-[11px] font-medium text-slate-400">Click to apply instantly</span>
+                  <span className="text-xs lg:text-[13px] font-medium text-slate-500 dark:text-slate-400">Click to apply instantly</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                   {THEME_PALETTES.map((pal) => {
@@ -1565,12 +1697,12 @@ export function SettingsModule({
                             <span className="h-4 w-4 rounded-full shadow-xs shrink-0" style={{ backgroundColor: pal.primaryColor }} />
                             <span className="h-4 w-4 rounded-full shadow-xs shrink-0" style={{ backgroundColor: pal.secondaryColor }} />
                           </div>
-                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{pal.name}</div>
+                          <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white truncate">{pal.name}</div>
                         </div>
-                        <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                        <div className="mt-2 flex items-center justify-between text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                           <span className="font-mono uppercase">{pal.themeMode}</span>
                           {pal.badge && (
-                            <span className="px-1.5 py-0.2 rounded font-semibold text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300">
+                            <span className="px-1.5 py-0.2 rounded font-semibold text-[10px] lg:text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300">
                               {pal.badge}
                             </span>
                           )}
@@ -1585,7 +1717,7 @@ export function SettingsModule({
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-black text-slate-900 dark:text-white">1. Theme Selection</span>
-                  <span className="text-xs text-slate-400">Choose a theme style for the platform.</span>
+                  <span className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">Choose a theme style for the platform.</span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1600,8 +1732,8 @@ export function SettingsModule({
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div>
-                        <div className="text-sm font-bold text-slate-900 dark:text-white">Light Theme</div>
-                        <div className="text-[11px] text-slate-400">Clean, bright workspace design</div>
+                        <div className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">Light Theme</div>
+                        <div className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Clean, bright workspace design</div>
                       </div>
                       <div
                         className={`h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors ${
@@ -1639,8 +1771,8 @@ export function SettingsModule({
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div>
-                        <div className="text-sm font-bold text-slate-900 dark:text-white">Dark Theme</div>
-                        <div className="text-[11px] text-slate-400">High contrast modern dark appearance</div>
+                        <div className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">Dark Theme</div>
+                        <div className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">High contrast modern dark appearance</div>
                       </div>
                       <div
                         className={`h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors ${
@@ -1678,8 +1810,8 @@ export function SettingsModule({
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div>
-                        <div className="text-sm font-bold text-slate-900 dark:text-white">Custom Brand Palette</div>
-                        <div className="text-[11px] text-slate-400">Fully tailored hex colors & accents</div>
+                        <div className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">Custom Brand Palette</div>
+                        <div className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Fully tailored hex colors & accents</div>
                       </div>
                       <div
                         className={`h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors ${
@@ -1715,14 +1847,14 @@ export function SettingsModule({
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-sm font-black text-slate-900 dark:text-white">2. Primary Brand Color</span>
-                    <p className="text-xs text-slate-400">Controls active navigation items, primary buttons, badges and key accents.</p>
+                    <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">Controls active navigation items, primary buttons, badges and key accents.</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
                       value={settings.primaryColor}
                       onChange={(e) => updateField("primaryColor", e.target.value)}
-                      className="w-24 px-2.5 py-1 text-xs font-mono font-bold rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                      className="w-24 px-2.5 py-1 text-xs lg:text-sm font-mono font-bold rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                     />
                     <input
                       type="color"
@@ -1760,7 +1892,7 @@ export function SettingsModule({
                         updateField("primaryColor", input);
                       }
                     }}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold border border-dashed border-slate-300 dark:border-slate-700 hover:border-[var(--primary)] text-slate-600 dark:text-slate-300 flex items-center gap-1 transition-colors"
+                    className="px-3 py-1.5 rounded-full text-xs lg:text-sm font-bold border border-dashed border-slate-300 dark:border-slate-700 hover:border-[var(--primary)] text-slate-600 dark:text-slate-300 flex items-center gap-1 transition-colors"
                   >
                     <Plus className="h-3 w-3" />
                     Custom
@@ -1773,14 +1905,14 @@ export function SettingsModule({
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-sm font-black text-slate-900 dark:text-white">3. Secondary Accent Color</span>
-                    <p className="text-xs text-slate-400">Used for secondary highlights, subtle tags, metrics and indicators.</p>
+                    <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">Used for secondary highlights, subtle tags, metrics and indicators.</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
                       value={settings.secondaryColor}
                       onChange={(e) => updateField("secondaryColor", e.target.value)}
-                      className="w-24 px-2.5 py-1 text-xs font-mono font-bold rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                      className="w-24 px-2.5 py-1 text-xs lg:text-sm font-mono font-bold rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                     />
                     <input
                       type="color"
@@ -1818,7 +1950,7 @@ export function SettingsModule({
                         updateField("secondaryColor", input);
                       }
                     }}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold border border-dashed border-slate-300 dark:border-slate-700 hover:border-[var(--secondary)] text-slate-600 dark:text-slate-300 flex items-center gap-1 transition-colors"
+                    className="px-3 py-1.5 rounded-full text-xs lg:text-sm font-bold border border-dashed border-slate-300 dark:border-slate-700 hover:border-[var(--secondary)] text-slate-600 dark:text-slate-300 flex items-center gap-1 transition-colors"
                   >
                     <Plus className="h-3 w-3" />
                     Custom
@@ -1830,17 +1962,17 @@ export function SettingsModule({
               <div className="space-y-4">
                 <div>
                   <span className="text-sm font-black text-slate-900 dark:text-white">4. Typography & Font Settings</span>
-                  <p className="text-xs text-slate-400">Choose Google Fonts pairings for content, UI elements, and headings.</p>
+                  <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">Choose Google Fonts pairings for content, UI elements, and headings.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Primary Font */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Primary Font (Body & UI)</label>
+                    <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">Primary Font (Body & UI)</label>
                     <select
                       value={settings.primaryFont}
                       onChange={(e) => updateField("primaryFont", e.target.value)}
-                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                      className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                     >
                       {FONT_OPTIONS.map((f) => (
                         <option key={f.value} value={f.value}>
@@ -1855,10 +1987,10 @@ export function SettingsModule({
                         Aa
                       </span>
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white" style={{ fontFamily: settings.primaryFont }}>
+                        <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white" style={{ fontFamily: settings.primaryFont }}>
                           {settings.primaryFont}
                         </div>
-                        <div className="text-[10px] text-slate-400 line-clamp-1" style={{ fontFamily: settings.primaryFont }}>
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 line-clamp-1" style={{ fontFamily: settings.primaryFont }}>
                           The quick brown fox jumps over the lazy dog.
                         </div>
                       </div>
@@ -1867,11 +1999,11 @@ export function SettingsModule({
 
                   {/* Secondary Font */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Secondary Font (Accents & Badges)</label>
+                    <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">Secondary Font (Accents & Badges)</label>
                     <select
                       value={settings.secondaryFont}
                       onChange={(e) => updateField("secondaryFont", e.target.value)}
-                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                      className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                     >
                       {FONT_OPTIONS.map((f) => (
                         <option key={f.value} value={f.value}>
@@ -1886,10 +2018,10 @@ export function SettingsModule({
                         Aa
                       </span>
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white" style={{ fontFamily: settings.secondaryFont }}>
+                        <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white" style={{ fontFamily: settings.secondaryFont }}>
                           {settings.secondaryFont}
                         </div>
-                        <div className="text-[10px] text-slate-400 line-clamp-1" style={{ fontFamily: settings.secondaryFont }}>
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 line-clamp-1" style={{ fontFamily: settings.secondaryFont }}>
                           The quick brown fox jumps over the lazy dog.
                         </div>
                       </div>
@@ -1898,11 +2030,11 @@ export function SettingsModule({
 
                   {/* Heading Font */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Heading Font (Titles & Headers)</label>
+                    <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">Heading Font (Titles & Headers)</label>
                     <select
                       value={settings.headingFont}
                       onChange={(e) => updateField("headingFont", e.target.value)}
-                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                      className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                     >
                       {FONT_OPTIONS.map((f) => (
                         <option key={f.value} value={f.value}>
@@ -1917,10 +2049,10 @@ export function SettingsModule({
                         Aa
                       </span>
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white" style={{ fontFamily: settings.headingFont }}>
+                        <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white" style={{ fontFamily: settings.headingFont }}>
                           {settings.headingFont}
                         </div>
-                        <div className="text-[10px] text-slate-400 line-clamp-1" style={{ fontFamily: settings.headingFont }}>
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 line-clamp-1" style={{ fontFamily: settings.headingFont }}>
                           The quick brown fox jumps over the lazy dog.
                         </div>
                       </div>
@@ -1934,10 +2066,10 @@ export function SettingsModule({
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-sm font-black text-slate-900 dark:text-white">5. Live Interactive Preview</span>
-                    <p className="text-xs text-slate-400">See how your customization looks across the organization in real time.</p>
+                    <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">See how your customization looks across the organization in real time.</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md bg-[var(--primary)]/10 text-[var(--primary)]">
+                    <span className="text-[11px] lg:text-xs lg:text-xs uppercase font-bold tracking-wider px-2.5 py-1 rounded-md bg-[var(--primary)]/10 text-[var(--primary)]">
                       Instant Rendering
                     </span>
                   </div>
@@ -1963,40 +2095,40 @@ export function SettingsModule({
                             <img src={settings.logo} alt="Logo" className="h-6 w-auto object-contain" />
                           ) : (
                             <div
-                              className="h-7 w-7 rounded-lg flex items-center justify-center font-black text-xs tenant-brand-active shrink-0 shadow-sm"
+                              className="h-7 w-7 rounded-lg flex items-center justify-center font-black text-xs lg:text-sm tenant-brand-active shrink-0 shadow-sm"
                             >
                               {(settings.displayName || "B").charAt(0).toUpperCase()}
                             </div>
                           )}
-                          <span className="text-xs font-bold truncate">
+                          <span className="text-xs lg:text-sm font-bold truncate">
                             {settings.displayName || (scope === "ORGANISATION" ? orgSubdomain.toUpperCase() : "Bfdesk")}
                           </span>
                         </div>
 
                         {/* Navigation pill with active primary color */}
-                        <div className="space-y-1 text-[11px]">
+                        <div className="space-y-1 text-xs lg:text-[13px]">
                           <div
                             className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg font-bold tenant-brand-active cursor-pointer"
                           >
                             <Building2 className="h-3.5 w-3.5 shrink-0" />
                             <span>Dashboard</span>
                           </div>
-                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors">
+                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-white transition-colors">
                             <Users className="h-3.5 w-3.5 shrink-0" />
                             <span>Clients</span>
                           </div>
-                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors">
+                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-white transition-colors">
                             <FileText className="h-3.5 w-3.5 shrink-0" />
                             <span>Documents</span>
                           </div>
-                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-colors">
+                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-white transition-colors">
                             <Receipt className="h-3.5 w-3.5 shrink-0" />
                             <span>Invoices</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-slate-200/50 dark:border-white/5 text-[9px] text-slate-400 truncate font-mono">
+                      <div className="pt-2 border-t border-slate-200/50 dark:border-white/5 text-[10px] lg:text-[11px] text-slate-500 dark:text-slate-400 truncate font-mono">
                         TENANT: {orgSubdomain.toUpperCase()}
                       </div>
                     </div>
@@ -2008,10 +2140,10 @@ export function SettingsModule({
                       {/* Mini top bar */}
                       <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#1e2230]">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-black tracking-tight" style={{ fontFamily: settings.headingFont }}>
+                          <span className="text-xs lg:text-sm font-black tracking-tight" style={{ fontFamily: settings.headingFont }}>
                             {settings.displayName || "Workspace"} Overview
                           </span>
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-bold tenant-brand-pill">
+                          <span className="px-1.5 py-0.2 rounded text-[10px] lg:text-[11px] font-bold tenant-brand-pill">
                             ACTIVE
                           </span>
                         </div>
@@ -2019,7 +2151,7 @@ export function SettingsModule({
                           {/* Live interactive sample button */}
                           <button
                             type="button"
-                            className="px-2.5 py-1 rounded-lg text-[10px] font-bold tenant-brand-btn flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-bold tenant-brand-btn flex items-center gap-1"
                           >
                             <Plus className="h-3 w-3" />
                             New Client
@@ -2031,7 +2163,7 @@ export function SettingsModule({
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         {/* Total Clients */}
                         <div className="p-3 rounded-xl border border-slate-200 dark:border-[#1e2230] bg-white dark:bg-[#141622] shadow-xs">
-                          <span className="text-[10px] text-slate-400 block font-medium">Total Clients</span>
+                          <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 block font-medium">Total Clients</span>
                           <span className="text-base font-black text-slate-900 dark:text-white block mt-0.5" style={{ fontFamily: settings.headingFont }}>
                             248
                           </span>
@@ -2039,7 +2171,7 @@ export function SettingsModule({
 
                         {/* Active Services */}
                         <div className="p-3 rounded-xl border border-slate-200 dark:border-[#1e2230] bg-white dark:bg-[#141622] shadow-xs">
-                          <span className="text-[10px] text-slate-400 block font-medium">Active Services</span>
+                          <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 block font-medium">Active Services</span>
                           <span className="text-base font-black text-slate-900 dark:text-white block mt-0.5" style={{ fontFamily: settings.headingFont }}>
                             542
                           </span>
@@ -2047,7 +2179,7 @@ export function SettingsModule({
 
                         {/* Pending Tasks */}
                         <div className="p-3 rounded-xl border border-slate-200 dark:border-[#1e2230] bg-white dark:bg-[#141622] shadow-xs">
-                          <span className="text-[10px] text-slate-400 block font-medium">Pending Tasks</span>
+                          <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 block font-medium">Pending Tasks</span>
                           <span className="text-base font-black tenant-brand-text block mt-0.5" style={{ fontFamily: settings.headingFont }}>
                             26
                           </span>
@@ -2055,7 +2187,7 @@ export function SettingsModule({
 
                         {/* Revenue */}
                         <div className="p-3 rounded-xl border border-slate-200 dark:border-[#1e2230] bg-white dark:bg-[#141622] shadow-xs">
-                          <span className="text-[10px] text-slate-400 block font-medium">Total Invoices</span>
+                          <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 block font-medium">Total Invoices</span>
                           <span className="text-base font-black block mt-0.5" style={{ color: settings.secondaryColor, fontFamily: settings.headingFont }}>
                             AED 18,450
                           </span>
@@ -2063,14 +2195,14 @@ export function SettingsModule({
                       </div>
 
                       {/* Mini Data Row Table Preview */}
-                      <div className="p-2.5 rounded-xl border border-slate-200 dark:border-[#1e2230] bg-white dark:bg-[#12141e] flex items-center justify-between text-xs">
+                      <div className="p-2.5 rounded-xl border border-slate-200 dark:border-[#1e2230] bg-white dark:bg-[#12141e] flex items-center justify-between text-xs lg:text-sm">
                         <div className="flex items-center gap-2">
                           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: settings.primaryColor }} />
                           <span className="font-semibold text-slate-800 dark:text-slate-200">
                             Trade License Renewal
                           </span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold tenant-brand-pill">
+                        <span className="px-2 py-0.5 rounded-md text-[11px] lg:text-xs lg:text-xs font-bold tenant-brand-pill">
                           Compliance Ready
                         </span>
                       </div>
@@ -2094,21 +2226,21 @@ export function SettingsModule({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900 dark:text-white">
+                      <span className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">
                         {isPlatform ? "Platform Notification Engine" : `${settings.displayName || "Organisation"} Alert Hub`}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider tenant-brand-pill">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] lg:text-xs lg:text-xs font-mono font-bold tracking-wider tenant-brand-pill">
                         {scope === "ORGANISATION" ? `TENANT: ${orgSubdomain.toUpperCase()}` : "PLATFORM GLOBAL"}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                       Configure multi-channel alert delivery, synthesized Web Audio chimes, quiet hours, and the 6-tier document expiry cadence.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+                  <span className="px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                     ENGINE ACTIVE
                   </span>
@@ -2116,7 +2248,7 @@ export function SettingsModule({
               </div>
 
               {/* Row 1: Audio Sounds & Delivery Modes (2 Columns) */}
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+              <div id="notif-sound-section" className="grid grid-cols-1 xl:grid-cols-12 gap-6 scroll-mt-4">
                 {/* 1. Audible Notification Sounds */}
                 <div className="xl:col-span-7 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
@@ -2126,14 +2258,14 @@ export function SettingsModule({
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Audible Notification Sounds</h3>
+                          <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">Audible Notification Sounds</h3>
                           <Tooltip content="Plays custom synthesized Web Audio chimes when document expiry alerts or task updates trigger.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <p className="text-[11px] text-slate-400">Choose custom audio chimes and test synthesized sound effects live.</p>
+                        <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Choose custom audio chimes and test synthesized sound effects live.</p>
                       </div>
                     </div>
                   </div>
@@ -2147,13 +2279,13 @@ export function SettingsModule({
                             <Volume2 className="h-5 w-5" />
                           </div>
                         ) : (
-                          <div className="p-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-400">
+                          <div className="p-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                             <VolumeX className="h-5 w-5" />
                           </div>
                         )}
                         <div>
-                          <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Enable Alert Sounds</div>
-                          <div className="text-[10px] text-slate-400">Play pleasant audio chimes on incoming alerts and notifications</div>
+                          <div className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">Enable Alert Sounds</div>
+                          <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">Play pleasant audio chimes on incoming alerts and notifications</div>
                         </div>
                       </div>
                       <button
@@ -2173,9 +2305,9 @@ export function SettingsModule({
 
                     {/* Sound Presets Dropdown & Live Playback Button */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                         <span>Select Notification Sound</span>
-                        <span className="text-[10px] text-slate-400">Zero-latency Web Audio API</span>
+                        <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">Zero-latency Web Audio API</span>
                       </label>
                       <div className="flex gap-2.5">
                         <select
@@ -2185,7 +2317,7 @@ export function SettingsModule({
                             updateField("notificationSound", e.target.value);
                             playNotificationSoundPreview(e.target.value, settings.soundVolume);
                           }}
-                          className="flex-1 px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50"
+                          className="flex-1 px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50"
                         >
                           {SOUND_PRESETS.map((s) => (
                             <option key={s.id} value={s.id}>
@@ -2198,7 +2330,7 @@ export function SettingsModule({
                           type="button"
                           disabled={!settings.enableSound}
                           onClick={() => playNotificationSoundPreview(settings.notificationSound, settings.soundVolume)}
-                          className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-amber-500/20 transition-all shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs lg:text-sm flex items-center gap-1.5 shadow-sm shadow-amber-500/20 transition-all shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Play className="h-3.5 w-3.5 fill-current" />
                           Test Sound
@@ -2209,8 +2341,8 @@ export function SettingsModule({
                     {/* Volume Slider */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Sound Volume</label>
-                        <span className="text-xs font-bold text-amber-500">{settings.soundVolume}%</span>
+                        <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">Sound Volume</label>
+                        <span className="text-xs lg:text-sm font-bold text-amber-500">{settings.soundVolume}%</span>
                       </div>
                       <input
                         type="range"
@@ -2234,14 +2366,14 @@ export function SettingsModule({
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Delivery Mode & Focus</h3>
+                          <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">Delivery Mode & Focus</h3>
                           <Tooltip content="Configures whether alerts pop up inside CRM dashboards, as OS browser pushes, or during quiet hours.">
-                            <span className="text-slate-400 hover:text-blue-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-blue-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <p className="text-[11px] text-slate-400">Desktop push, in-app alerts, and quiet hours.</p>
+                        <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Desktop push, in-app alerts, and quiet hours.</p>
                       </div>
                     </div>
                   </div>
@@ -2249,11 +2381,11 @@ export function SettingsModule({
                   <div className="space-y-3">
                     {/* Delivery Mode options */}
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Alert Dispatch Scope</label>
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">Alert Dispatch Scope</label>
                       <select
                         value={settings.deliveryMode}
                         onChange={(e) => updateField("deliveryMode", e.target.value as any)}
-                        className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                       >
                         <option value="BOTH">Both Dashboard & System Notifications (Recommended)</option>
                         <option value="DASHBOARD_ONLY">Dashboard In-App Toasts Only</option>
@@ -2264,8 +2396,8 @@ export function SettingsModule({
                     {/* System Push toggle */}
                     <div className="flex items-center justify-between pt-1">
                       <div>
-                        <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Browser Push Alerts</div>
-                        <div className="text-[10px] text-slate-400">Receive alerts even when browser tab is minimized</div>
+                        <div className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">Browser Push Alerts</div>
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">Receive alerts even when browser tab is minimized</div>
                       </div>
                       <button
                         type="button"
@@ -2290,8 +2422,8 @@ export function SettingsModule({
                     {/* In-app Dashboard Toast toggle */}
                     <div className="flex items-center justify-between pt-1">
                       <div>
-                        <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Dashboard In-App Toast</div>
-                        <div className="text-[10px] text-slate-400">Show floating animated alert pill inside CRM</div>
+                        <div className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">Dashboard In-App Toast</div>
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">Show floating animated alert pill inside CRM</div>
                       </div>
                       <button
                         type="button"
@@ -2310,13 +2442,13 @@ export function SettingsModule({
 
                     {/* Auto Dismiss Seconds */}
                     <div className="space-y-1 pt-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">
                         Toast Auto-Dismiss Time
                       </label>
                       <select
                         value={settings.autoDismissSeconds}
                         onChange={(e) => updateField("autoDismissSeconds", Number(e.target.value))}
-                        className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
+                        className="w-full px-3 py-1.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
                       >
                         <option value={3}>3 Seconds</option>
                         <option value={5}>5 Seconds (Default)</option>
@@ -2331,8 +2463,8 @@ export function SettingsModule({
                         <div className="flex items-center gap-2">
                           <Moon className="h-4 w-4 text-indigo-500" />
                           <div>
-                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">Quiet Hours (DND)</span>
-                            <span className="text-[10px] text-slate-400 block">Mutes audible sounds & pushes during night</span>
+                            <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200 block">Quiet Hours (DND)</span>
+                            <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 block">Mutes audible sounds & pushes during night</span>
                           </div>
                         </div>
                         <button
@@ -2353,21 +2485,21 @@ export function SettingsModule({
                       {settings.quietHoursEnabled && (
                         <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/50 dark:border-slate-800/50 animate-in fade-in">
                           <div className="space-y-0.5">
-                            <label className="text-[10px] font-semibold text-slate-500">Starts At</label>
+                            <label className="text-[11px] lg:text-xs font-semibold text-slate-500">Starts At</label>
                             <input
                               type="time"
                               value={settings.quietHoursStart || "22:00"}
                               onChange={(e) => updateField("quietHoursStart", e.target.value)}
-                              className="w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white"
+                              className="w-full px-2 py-1 text-xs lg:text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white"
                             />
                           </div>
                           <div className="space-y-0.5">
-                            <label className="text-[10px] font-semibold text-slate-500">Ends At</label>
+                            <label className="text-[11px] lg:text-xs font-semibold text-slate-500">Ends At</label>
                             <input
                               type="time"
                               value={settings.quietHoursEnd || "07:00"}
                               onChange={(e) => updateField("quietHoursEnd", e.target.value)}
-                              className="w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white"
+                              className="w-full px-2 py-1 text-xs lg:text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white"
                             />
                           </div>
                         </div>
@@ -2384,10 +2516,10 @@ export function SettingsModule({
                     <Timer className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white">
                       6-Tier Document Expiry Alert Cadence
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">
                       Active Pre: -{settings.preAlert1Days}d, -{settings.preAlert2Days}d, -{settings.preAlert3Days}d • Post: +{settings.postAlert1Days}d, +{settings.postAlert2Days}d, +{settings.postAlert3Days}d
                     </div>
                   </div>
@@ -2395,7 +2527,7 @@ export function SettingsModule({
                 <button
                   type="button"
                   onClick={() => handleSelectCategory("expiry")}
-                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs lg:text-sm flex items-center gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
                 >
                   <span>Configure Expiry Cadence</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -2417,14 +2549,14 @@ export function SettingsModule({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                        <h3 className="text-base lg:text-lg font-bold text-slate-900 dark:text-white">
                           Document Expiry & Compliance Alert Cadence
                         </h3>
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] lg:text-xs lg:text-xs lg:text-[11px] lg:text-xs font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                           6-TIER SCHEDULE
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">
                         Configure automated multi-tier alert checkpoints triggered prior to and after document expiration dates.
                       </p>
                     </div>
@@ -2434,18 +2566,18 @@ export function SettingsModule({
                 {/* Top Row: Dynamic Rules Notice + Cadence Timeline Preview */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                   {/* Informational Notice Box on Document Creation Schedule */}
-                  <div className="lg:col-span-7 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-3">
+                  <div className="lg:col-span-7 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs lg:text-sm text-amber-800 dark:text-amber-300 flex items-start gap-3">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-500" />
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-[11px]">Dynamic Expiry Notification Rules</span>
+                        <span className="font-bold text-xs lg:text-[13px]">Dynamic Expiry Notification Rules</span>
                         <Tooltip content="Preserves consistency: changing alert days will only affect newly saved documents, preventing unexpected alerts on legacy records.">
                           <span className="text-amber-600 dark:text-amber-400 hover:text-amber-700 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
                       </div>
-                      <p className="text-[10px] opacity-90 leading-relaxed">
+                      <p className="text-[11px] lg:text-xs opacity-90 leading-relaxed">
                         When a document is added and saved with an expiry date, it automatically locks in the organization’s active pre/post alert schedule. Subsequent changes to this configuration strictly apply to newly created documents; older documents safely retain their original notification timeline.
                       </p>
                     </div>
@@ -2453,65 +2585,65 @@ export function SettingsModule({
 
                   {/* Alert Cadence Timeline Preview */}
                   <div className="lg:col-span-5 p-3.5 rounded-xl bg-slate-50 dark:bg-[#151722] border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <div className="flex items-center justify-between text-xs lg:text-[13px] font-bold text-slate-500 uppercase tracking-wider">
                       <span className="flex items-center gap-1.5">
                         <span>Timeline Cadence Preview</span>
                         <Tooltip content="Live visualization of active warning checkpoints before and after document expiry.">
-                          <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                          <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
                       </span>
-                      <span className="text-[10px] text-indigo-500 font-semibold lowercase">
+                      <span className="text-[11px] lg:text-xs text-indigo-500 font-semibold lowercase">
                         {((settings.preAlert1Enabled ? 1 : 0) + (settings.preAlert2Enabled ? 1 : 0) + (settings.preAlert3Enabled ? 1 : 0))} pre / {((settings.postAlert1Enabled ? 1 : 0) + (settings.postAlert2Enabled ? 1 : 0) + (settings.postAlert3Enabled ? 1 : 0))} post active
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1 text-xs font-semibold py-1">
+                    <div className="flex flex-wrap items-center gap-1 text-xs lg:text-sm font-semibold py-1">
                       {settings.preAlert1Enabled && (
-                        <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-900/40 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-900/40 text-[11px] lg:text-xs">
                           -{settings.preAlert1Days ?? 7}d
                         </span>
                       )}
                       {settings.preAlert1Enabled && (settings.preAlert2Enabled || settings.preAlert3Enabled) && (
-                        <ArrowRight className="h-3 w-3 text-slate-400" />
+                        <ArrowRight className="h-3 w-3 text-slate-500 dark:text-slate-400" />
                       )}
                       {settings.preAlert2Enabled && (
-                        <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900/40 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900/40 text-[11px] lg:text-xs">
                           -{settings.preAlert2Days ?? 3}d
                         </span>
                       )}
                       {settings.preAlert2Enabled && settings.preAlert3Enabled && (
-                        <ArrowRight className="h-3 w-3 text-slate-400" />
+                        <ArrowRight className="h-3 w-3 text-slate-500 dark:text-slate-400" />
                       )}
                       {settings.preAlert3Enabled && (
-                        <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300 border border-amber-200 dark:border-amber-900/40 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300 border border-amber-200 dark:border-amber-900/40 text-[11px] lg:text-xs">
                           -{settings.preAlert3Days ?? 1}d
                         </span>
                       )}
                       <ArrowRight className="h-3 w-3 text-red-500" />
-                      <span className="px-2 py-0.5 rounded-md bg-red-600 text-white font-bold text-[11px] shadow-sm">
+                      <span className="px-2 py-0.5 rounded-md bg-red-600 text-white font-bold text-[11px] lg:text-xs shadow-sm">
                         EXPIRY
                       </span>
                       <ArrowRight className="h-3 w-3 text-red-500" />
                       {settings.postAlert1Enabled && (
-                        <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/40 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/40 text-[11px] lg:text-xs">
                           +{settings.postAlert1Days ?? 1}d
                         </span>
                       )}
                       {settings.postAlert1Enabled && (settings.postAlert2Enabled || settings.postAlert3Enabled) && (
-                        <ArrowRight className="h-3 w-3 text-slate-400" />
+                        <ArrowRight className="h-3 w-3 text-slate-500 dark:text-slate-400" />
                       )}
                       {settings.postAlert2Enabled && (
-                        <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/40 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/40 text-[11px] lg:text-xs">
                           +{settings.postAlert2Days ?? 3}d
                         </span>
                       )}
                       {settings.postAlert2Enabled && settings.postAlert3Enabled && (
-                        <ArrowRight className="h-3 w-3 text-slate-400" />
+                        <ArrowRight className="h-3 w-3 text-slate-500 dark:text-slate-400" />
                       )}
                       {settings.postAlert3Enabled && (
-                        <span className="px-2 py-0.5 rounded-md bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900/40 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900/40 text-[11px] lg:text-xs">
                           +{settings.postAlert3Days ?? 7}d
                         </span>
                       )}
@@ -2526,32 +2658,32 @@ export function SettingsModule({
                     <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
                       <div className="flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-blue-500" />
-                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                        <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                           Pre-Alert Notifications (Before Expiry Date)
                         </span>
                         <Tooltip content="Early warning reminders dispatched prior to document expiration to ensure renewal in advance.">
-                          <span className="text-slate-400 hover:text-blue-500 cursor-help transition-colors inline-flex">
+                          <span className="text-slate-500 dark:text-slate-400 hover:text-blue-500 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] text-slate-400 font-medium">Early Warning Cadence</span>
+                      <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 font-medium">Early Warning Cadence</span>
                     </div>
 
                     {/* Pre-Alert 1 */}
                     <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f]">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                             Pre-Alert 1 (Advance Notice)
                           </span>
                           <Tooltip content="Primary advance notification sent days or weeks ahead to start the document renewal process.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                           Trigger early notification before expiry date
                         </div>
                       </div>
@@ -2561,7 +2693,7 @@ export function SettingsModule({
                           disabled={!settings.preAlert1Enabled}
                           value={settings.preAlert1Days ?? 7}
                           onChange={(e) => updateField("preAlert1Days", Number(e.target.value))}
-                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
+                          className="px-2.5 py-1.5 text-xs lg:text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
                         >
                           {[1, 2, 3, 5, 7, 10, 14, 15, 21, 30, 45, 60, 90].map((days) => (
                             <option key={days} value={days}>
@@ -2590,16 +2722,16 @@ export function SettingsModule({
                     <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f]">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                             Pre-Alert 2 (Reminder Notice)
                           </span>
                           <Tooltip content="Follow-up reminder sent closer to the expiration date to confirm renewal submission.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                           Mid-term reminder to confirm renewal status
                         </div>
                       </div>
@@ -2609,7 +2741,7 @@ export function SettingsModule({
                           disabled={!settings.preAlert2Enabled}
                           value={settings.preAlert2Days ?? 3}
                           onChange={(e) => updateField("preAlert2Days", Number(e.target.value))}
-                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
+                          className="px-2.5 py-1.5 text-xs lg:text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
                         >
                           {[1, 2, 3, 5, 7, 10, 14, 15, 21, 30, 45, 60, 90].map((days) => (
                             <option key={days} value={days}>
@@ -2638,16 +2770,16 @@ export function SettingsModule({
                     <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f]">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                             Pre-Alert 3 (Final Urgent Notice)
                           </span>
                           <Tooltip content="Urgent 24-48h warning before the document officially lapses to avoid legal non-compliance.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                           Urgent final alert 24-48 hours before expiration
                         </div>
                       </div>
@@ -2657,7 +2789,7 @@ export function SettingsModule({
                           disabled={!settings.preAlert3Enabled}
                           value={settings.preAlert3Days ?? 1}
                           onChange={(e) => updateField("preAlert3Days", Number(e.target.value))}
-                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
+                          className="px-2.5 py-1.5 text-xs lg:text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
                         >
                           {[1, 2, 3, 5, 7, 10, 14, 15, 21, 30, 45, 60, 90].map((days) => (
                             <option key={days} value={days}>
@@ -2688,32 +2820,32 @@ export function SettingsModule({
                     <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
                       <div className="flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-red-500" />
-                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                        <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                           Post-Alert Notifications (After Expiry Date / Overdue)
                         </span>
                         <Tooltip content="Escalated overdue alerts sent subsequent to expiry date until resolved or replaced with renewed document.">
-                          <span className="text-slate-400 hover:text-red-500 cursor-help transition-colors inline-flex">
+                          <span className="text-slate-500 dark:text-slate-400 hover:text-red-500 cursor-help transition-colors inline-flex">
                             <HelpCircle className="h-3 w-3" />
                           </span>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] text-slate-400 font-medium">Overdue Recovery Cadence</span>
+                      <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 font-medium">Overdue Recovery Cadence</span>
                     </div>
 
                     {/* Post-Alert 1 */}
                     <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f]">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                             Post-Alert 1 (Immediate Overdue - Next Day)
                           </span>
                           <Tooltip content="Triggers on the very next morning following document expiration.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                           Alerts immediately the day after expiry has occurred
                         </div>
                       </div>
@@ -2723,7 +2855,7 @@ export function SettingsModule({
                           disabled={!settings.postAlert1Enabled}
                           value={settings.postAlert1Days ?? 1}
                           onChange={(e) => updateField("postAlert1Days", Number(e.target.value))}
-                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
+                          className="px-2.5 py-1.5 text-xs lg:text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
                         >
                           {[1, 2, 3, 5, 7, 10, 14, 15, 21, 30].map((days) => (
                             <option key={days} value={days}>
@@ -2752,16 +2884,16 @@ export function SettingsModule({
                     <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f]">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                             Post-Alert 2 (Escalated Overdue Notice)
                           </span>
                           <Tooltip content="Second overdue escalation for documents that have remained expired without renewal.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                           Second overdue notice for ongoing expiration
                         </div>
                       </div>
@@ -2771,7 +2903,7 @@ export function SettingsModule({
                           disabled={!settings.postAlert2Enabled}
                           value={settings.postAlert2Days ?? 3}
                           onChange={(e) => updateField("postAlert2Days", Number(e.target.value))}
-                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
+                          className="px-2.5 py-1.5 text-xs lg:text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
                         >
                           {[1, 2, 3, 5, 7, 10, 14, 15, 21, 30].map((days) => (
                             <option key={days} value={days}>
@@ -2800,16 +2932,16 @@ export function SettingsModule({
                     <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f]">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">
                             Post-Alert 3 (Critical Compliance Breach)
                           </span>
                           <Tooltip content="Critical escalation alert sent to SuperAdmins for severe expiration breaches.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                            <span className="text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                           Critical alert for high-risk non-compliant documents
                         </div>
                       </div>
@@ -2819,7 +2951,7 @@ export function SettingsModule({
                           disabled={!settings.postAlert3Enabled}
                           value={settings.postAlert3Days ?? 7}
                           onChange={(e) => updateField("postAlert3Days", Number(e.target.value))}
-                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
+                          className="px-2.5 py-1.5 text-xs lg:text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1a1d2b] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
                         >
                           {[1, 2, 3, 5, 7, 10, 14, 15, 21, 30].map((days) => (
                             <option key={days} value={days}>
@@ -2854,10 +2986,10 @@ export function SettingsModule({
                     <Bell className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    <div className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white">
                       Alert Delivery Channels
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">
                       {settings.enableWhatsAppAlerts ? "WhatsApp Enabled" : "WhatsApp Off"} • {settings.enableEmailAlerts ? "Email Enabled" : "Email Off"} • {settings.enableSound ? "Sounds Active" : "Sounds Muted"}
                     </div>
                   </div>
@@ -2865,7 +2997,7 @@ export function SettingsModule({
                 <button
                   type="button"
                   onClick={() => handleSelectCategory("notifications")}
-                  className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#181b26] hover:bg-slate-200 dark:hover:bg-[#222636] text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#181b26] hover:bg-slate-200 dark:hover:bg-[#222636] text-slate-800 dark:text-slate-200 font-bold text-xs lg:text-sm flex items-center gap-1.5 transition-all shrink-0 cursor-pointer"
                 >
                   <span>Manage Delivery Channels</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -2878,7 +3010,7 @@ export function SettingsModule({
             <div className="space-y-6 animate-fade-in">
               {/* Unified WhatsApp Business Cloud API & Compliance Engine */}
               {scope === "ORGANISATION" && (
-                <div className="pt-2">
+                <div id="notif-whatsapp-section" className="pt-2 scroll-mt-4">
                   <WhatsAppCloudApiHub
                     organisationId={orgId}
                     orgSubdomain={orgSubdomain}
@@ -2903,7 +3035,7 @@ export function SettingsModule({
               )}
 
               {/* Row 3: Email Notifications & Task Operations (2 Columns) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div id="notif-email-section" className="grid grid-cols-1 md:grid-cols-2 gap-6 scroll-mt-4">
                 {/* 1. Email Notifications Hub */}
                 <div className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
@@ -2912,10 +3044,10 @@ export function SettingsModule({
                         <Mail className="h-4 w-4" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                        <h4 className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                           Email Notifications Hub
                         </h4>
-                        <p className="text-[11px] text-slate-400">Automated daily renewal digests & compliance breaches.</p>
+                        <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Automated daily renewal digests & compliance breaches.</p>
                       </div>
                     </div>
                     <button
@@ -2935,9 +3067,9 @@ export function SettingsModule({
 
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                      <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                         <span>Notification Recipient & Sender Email</span>
-                        <span className="text-[10px] text-slate-400">SMTP / Resend integration</span>
+                        <span className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">SMTP / Resend integration</span>
                       </label>
                       <input
                         type="email"
@@ -2945,16 +3077,16 @@ export function SettingsModule({
                         value={settings.notificationEmail || ""}
                         onChange={(e) => updateField("notificationEmail", e.target.value)}
                         placeholder="alerts@investfirst.ae"
-                        className="w-full px-3.5 py-2 text-xs font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:opacity-50"
+                        className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:opacity-50"
                       />
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">
                         Automated compliance digests, overdue notices, and system alerts are routed through this mailbox.
                       </p>
                     </div>
 
                     <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f] space-y-1">
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">Automated Daily Compliance Digest</span>
-                      <p className="text-[10px] text-slate-400 leading-relaxed">
+                      <span className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200 block">Automated Daily Compliance Digest</span>
+                      <p className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                         Summarizes all documents expiring within 7, 3, and 1 days, delivered at 08:00 AM in the organization’s timezone ({settings.timezone || "Asia/Dubai"}).
                       </p>
                     </div>
@@ -2968,8 +3100,8 @@ export function SettingsModule({
                       <CheckSquare className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">Task & Operational Notifications</h3>
-                      <p className="text-[11px] text-slate-400">Configure email and dashboard alerts for tasks and workflow events.</p>
+                      <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">Task & Operational Notifications</h3>
+                      <p className="text-xs lg:text-[13px] text-slate-500 dark:text-slate-400">Configure email and dashboard alerts for tasks and workflow events.</p>
                     </div>
                   </div>
 
@@ -2977,8 +3109,8 @@ export function SettingsModule({
                     {/* Task Auto-Assignment Alerts */}
                     <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f] flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Task Assignment Alerts</div>
-                        <div className="text-[10px] text-slate-400">Notify assigned team members via email when a task is created or re-assigned</div>
+                        <div className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">Task Assignment Alerts</div>
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">Notify assigned team members via email when a task is created or re-assigned</div>
                       </div>
                       <button
                         type="button"
@@ -2998,8 +3130,8 @@ export function SettingsModule({
                     {/* Show Overdue Tasks on Dashboard */}
                     <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#13151f] flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Overdue Task Badges</div>
-                        <div className="text-[10px] text-slate-400">Display overdue task notifications and warning banners on main dashboard</div>
+                        <div className="text-xs lg:text-sm font-bold text-slate-800 dark:text-slate-200">Overdue Task Badges</div>
+                        <div className="text-[11px] lg:text-xs text-slate-500 dark:text-slate-400">Display overdue task notifications and warning banners on main dashboard</div>
                       </div>
                       <button
                         type="button"
@@ -3034,7 +3166,7 @@ export function SettingsModule({
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     Multi-Tenant Isolation & Security
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">
                     Enterprise tenancy boundaries, cryptographic session enforcement and audit logging.
                   </p>
                 </div>
@@ -3042,21 +3174,21 @@ export function SettingsModule({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl border border-slate-200 dark:border-[#222636] bg-slate-50/50 dark:bg-[#13151f] space-y-2">
-                  <div className="text-xs font-bold text-emerald-500 flex items-center gap-1.5">
+                  <div className="text-xs lg:text-sm font-bold text-emerald-500 flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4" />
                     Row-Level Tenant Isolation
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    All organization queries are strictly scoped by <code className="text-amber-500 font-mono text-[11px]">organisation_id</code>. Superadmins cannot read or write data of other tenants.
+                  <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">
+                    All organization queries are strictly scoped by <code className="text-amber-500 font-mono text-xs lg:text-[13px]">organisation_id</code>. Superadmins cannot read or write data of other tenants.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl border border-slate-200 dark:border-[#222636] bg-slate-50/50 dark:bg-[#13151f] space-y-2">
-                  <div className="text-xs font-bold text-sky-500 flex items-center gap-1.5">
+                  <div className="text-xs lg:text-sm font-bold text-sky-500 flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4" />
                     Dynamic Branding Scoping
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">
                     Changes made by Platform Owners affect platform defaults. Changes made by Organization Superadmins remain strictly scoped to their individual workspace.
                   </p>
                 </div>
@@ -3071,13 +3203,13 @@ export function SettingsModule({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-[#222636] bg-white dark:bg-[#12141c] p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">
                 Update {isPlatform ? "Platform" : "Organisation"} Logo
               </h3>
               <button
                 type="button"
                 onClick={() => setShowLogoModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-500 dark:text-slate-400 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -3086,31 +3218,31 @@ export function SettingsModule({
             <div className="space-y-4">
               {/* Option A: Image URL */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Image Web URL</label>
+                <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">Image Web URL</label>
                 <input
                   type="text"
                   value={logoInputUrl}
                   onChange={(e) => setLogoInputUrl(e.target.value)}
                   placeholder="https://example.com/logo.png"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
               {/* Option B: Upload file */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Or Upload Image File</label>
+                <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">Or Upload Image File</label>
                 <input
                   type="file"
                   ref={fileInputRef}
                   accept="image/png,image/jpeg,image/webp,image/svg+xml"
                   onChange={handleLogoFileUpload}
-                  className="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold hover:file:brightness-110 cursor-pointer"
+                  className="w-full text-xs lg:text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold hover:file:brightness-110 cursor-pointer"
                 />
               </div>
 
               {/* Preset Logos */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Quick Demo Presets</label>
+                <label className="text-xs lg:text-sm font-semibold text-slate-700 dark:text-slate-300">Quick Demo Presets</label>
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -3118,7 +3250,7 @@ export function SettingsModule({
                       updateField("logo", "/ibh-logo.png");
                       setShowLogoModal(false);
                     }}
-                    className="flex-1 p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 text-xs font-bold text-center"
+                    className="flex-1 p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 text-xs lg:text-sm font-bold text-center"
                   >
                     IBH Platform Logo
                   </button>
@@ -3128,7 +3260,7 @@ export function SettingsModule({
                       updateField("logo", "/dubai_skyline.jpg");
                       setShowLogoModal(false);
                     }}
-                    className="flex-1 p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 text-xs font-bold text-center"
+                    className="flex-1 p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 text-xs lg:text-sm font-bold text-center"
                   >
                     Burj Corporate
                   </button>
@@ -3140,7 +3272,7 @@ export function SettingsModule({
               <button
                 type="button"
                 onClick={() => setShowLogoModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white"
+                className="px-4 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-white"
               >
                 Cancel
               </button>
@@ -3152,7 +3284,7 @@ export function SettingsModule({
                   }
                   setShowLogoModal(false);
                 }}
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs lg:text-sm font-bold transition-colors"
               >
                 Apply Logo
               </button>
