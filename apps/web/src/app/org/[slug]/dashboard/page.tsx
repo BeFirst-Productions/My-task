@@ -244,7 +244,9 @@ function DynamicOrgDashboardContent() {
   useEffect(() => {
     async function loadOrg() {
       try {
-        const res = await fetch(`/api/organisations/by-subdomain/${slug}`);
+        const res = await fetch(`/api/organisations/by-subdomain/${slug}`, {
+          cache: "no-store",
+        });
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.data) {
@@ -262,6 +264,30 @@ function DynamicOrgDashboardContent() {
     }
 
     loadOrg();
+
+    // Immediately reflect any saved settings (name, logo, tagline, theme, etc.) without page refresh
+    const handleOrgSettingsUpdated = (e: any) => {
+      const updated = e?.detail;
+      if (!updated || updated.__scope === "PLATFORM") return;
+      setOrgData((prev: any) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          companyName: updated.displayName || prev.companyName,
+          logo: updated.logo !== undefined ? updated.logo : prev.logo,
+          setting: {
+            ...(prev.setting || {}),
+            ...updated,
+          },
+        };
+      });
+      applyTenantTheme(updated, slug);
+    };
+
+    window.addEventListener("org-settings-updated", handleOrgSettingsUpdated);
+    return () => {
+      window.removeEventListener("org-settings-updated", handleOrgSettingsUpdated);
+    };
   }, [slug, applyTenantTheme]);
 
   // Show secure verification screen while verifying session

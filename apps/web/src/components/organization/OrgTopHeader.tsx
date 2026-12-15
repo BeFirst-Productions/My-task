@@ -298,7 +298,9 @@ export function OrgTopHeader({
     async function loadOrgTimeSettings() {
       try {
         const queryParam = orgSubdomain || orgId || "ibh";
-        const res = await fetch(`/api/settings/organisation/${encodeURIComponent(queryParam)}`);
+        const res = await fetch(`/api/settings/organisation/${encodeURIComponent(queryParam)}`, {
+          cache: "no-store",
+        });
         const json = await res.json();
         if (json.success && json.data) {
           setTimeSettings({

@@ -25,9 +25,11 @@ import { fetchSystemNotifications } from "@/services/token.service";
 interface SidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  platformLogo?: string | null;
+  platformName?: string;
 }
 
-export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
+export function Sidebar({ activeTab, setActiveTab, platformLogo, platformName }: SidebarProps) {
   const [orgMenuOpen, setOrgMenuOpen] = useState(true);
   const [pendingEnquiriesCount, setPendingEnquiriesCount] = useState<number>(0);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
@@ -73,9 +75,9 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
         <div className="py-4 flex items-center justify-center px-5 border-b border-[#1e2029]/80 shrink-0">
           <div className="bg-[#e4e2e3] px-5 py-2 rounded-2xl shadow-sm border border-white/20 inline-flex items-center justify-center">
             <img
-              src="/bfdesk-logo.png"
-              alt="BFDESK - CRM by BeFirst Media"
-              className="h-14 w-auto object-contain select-none"
+              src={platformLogo || "/bfdesk-logo.png"}
+              alt={platformName || "BFDESK - CRM by BeFirst Media"}
+              className="h-14 w-auto max-w-[160px] object-contain select-none"
             />
           </div>
         </div>

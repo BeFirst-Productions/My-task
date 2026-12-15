@@ -16,11 +16,36 @@ import { SettingsModule } from "@/components/settings/SettingsModule";
 import { PlatformTokensView } from "@/components/platform-owner/PlatformTokensView";
 import { EnquiryManagementView } from "@/components/platform-owner/EnquiryManagementView";
 import { PlatformNotificationsView } from "@/components/platform-owner/PlatformNotificationsView";
+import { fetchPlatformSetting, SettingData } from "@/services/setting.service";
 
 function PlatformOwnerContent() {
   const { user, isAuthenticated, isLoading: authLoading, logout } = useAuth();
-  const { theme } = useTheme();
+  const { theme, applyTenantTheme, setCurrentTenant } = useTheme();
+  const [platformSettings, setPlatformSettings] = useState<SettingData | null>(null);
   const router = useRouter();
+
+  // Apply persisted platform settings on mount and react immediately on save
+  useEffect(() => {
+    setCurrentTenant(null);
+    fetchPlatformSetting()
+      .then((data) => {
+        setPlatformSettings(data);
+        applyTenantTheme(data);
+      })
+      .catch(() => {});
+
+    const handlePlatformSettingsUpdated = (e: any) => {
+      if (e?.detail) {
+        setPlatformSettings(e.detail);
+        applyTenantTheme(e.detail);
+      }
+    };
+
+    window.addEventListener("platform-settings-updated", handlePlatformSettingsUpdated);
+    return () => {
+      window.removeEventListener("platform-settings-updated", handlePlatformSettingsUpdated);
+    };
+  }, [applyTenantTheme, setCurrentTenant]);
 
   // Authentication & Platform Owner Guard
   useEffect(() => {
@@ -134,7 +159,7 @@ function PlatformOwnerContent() {
   const isStatusView = activeTab === "org-status";
 
   return (
-    <div className="flex min-h-screen bg-[#0b0c10] text-slate-100 font-sans selection:bg-amber-500 selection:text-black">
+    <div className="flex min-h-screen bg-[#f4f6fa] dark:bg-[#0b0c10] text-slate-900 dark:text-slate-100 font-sans selection:bg-amber-500 selection:text-black transition-colors">
       {/* Desktop & Mobile Fixed Sidebar */}
       <div
         className={`fixed inset-y-0 left-0 z-40 w-64 h-screen ${
@@ -147,6 +172,8 @@ function PlatformOwnerContent() {
             setActiveTab(tab);
             setMobileMenuOpen(false);
           }}
+          platformLogo={platformSettings?.logo}
+          platformName={platformSettings?.displayName}
         />
       </div>
 

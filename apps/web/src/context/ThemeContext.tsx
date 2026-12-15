@@ -257,17 +257,25 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     updateAppearance({ themeMode: nextMode });
   }, [appearance.themeMode, updateAppearance]);
 
-  // Listen to custom "org-settings-updated" events
+  // Listen to custom "org-settings-updated" / "platform-settings-updated" events
   useEffect(() => {
     const handleSettingsUpdated = (e: any) => {
       if (e?.detail) {
-        applyTenantTheme(e.detail);
+        const targetSlug =
+          e.detail.__scope === "PLATFORM"
+            ? undefined
+            : e.detail.__orgSubdomain || currentTenant || undefined;
+        applyTenantTheme(e.detail, targetSlug);
       }
     };
 
     window.addEventListener("org-settings-updated", handleSettingsUpdated);
-    return () => window.removeEventListener("org-settings-updated", handleSettingsUpdated);
-  }, [applyTenantTheme]);
+    window.addEventListener("platform-settings-updated", handleSettingsUpdated);
+    return () => {
+      window.removeEventListener("org-settings-updated", handleSettingsUpdated);
+      window.removeEventListener("platform-settings-updated", handleSettingsUpdated);
+    };
+  }, [applyTenantTheme, currentTenant]);
 
   // Mount effect: auto-detect tenant from hostname or pathname
   useEffect(() => {

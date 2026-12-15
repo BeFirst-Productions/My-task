@@ -117,6 +117,7 @@ export async function fetchPlatformSetting(): Promise<SettingData> {
   const base = getApiBaseUrl();
   const res = await fetch(`${base}/api/settings/platform`, {
     headers: { "Content-Type": "application/json" },
+    cache: "no-store",
   });
   const json = await res.json();
   if (!res.ok || !json.success) {
@@ -149,6 +150,7 @@ export async function fetchOrganisationSetting(idOrSubdomain: string): Promise<S
   const base = getApiBaseUrl();
   const res = await fetch(`${base}/api/settings/organisation/${encodeURIComponent(idOrSubdomain)}`, {
     headers: { "Content-Type": "application/json" },
+    cache: "no-store",
   });
   const json = await res.json();
   if (!res.ok || !json.success) {

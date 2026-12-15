@@ -253,6 +253,7 @@ export async function fetchCurrentUser(): Promise<AuthUser | null> {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        cache: "no-store",
       });
     } catch {
       const directApiUrl =
@@ -261,6 +262,7 @@ export async function fetchCurrentUser(): Promise<AuthUser | null> {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        cache: "no-store",
       });
     }
 

@@ -129,6 +129,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // Sync user.organisation immediately when organisation settings are saved
+  useEffect(() => {
+    const handleOrgSettingsUpdated = (e: any) => {
+      const detail = e?.detail;
+      if (!detail || detail.__scope === "PLATFORM") return;
+      setUser((prev) => {
+        if (!prev?.organisation) return prev;
+        const updatedUser: AuthUser = {
+          ...prev,
+          organisation: {
+            ...prev.organisation,
+            companyName: detail.displayName || prev.organisation.companyName,
+            logo: detail.logo !== undefined ? detail.logo : prev.organisation.logo,
+          },
+        };
+        safelyStoreUser(updatedUser);
+        return updatedUser;
+      });
+      void fetchCurrentUser().then((freshUser) => {
+        if (freshUser) {
+          setUser(freshUser);
+        }
+      });
+    };
+
+    window.addEventListener("org-settings-updated", handleOrgSettingsUpdated);
+    return () => window.removeEventListener("org-settings-updated", handleOrgSettingsUpdated);
+  }, []);
+
   const setAvailability = async (input: boolean | StaffAvailabilityMode): Promise<boolean> => {
     const mode: StaffAvailabilityMode =
       typeof input === "boolean" ? (input ? "ONLINE" : "OFFLINE") : input;

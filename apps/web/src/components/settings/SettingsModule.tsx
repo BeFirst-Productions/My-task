@@ -63,6 +63,7 @@ import { RaiseTokenModal } from "@/components/tokens/RaiseTokenModal";
 import { TokenDetailModal } from "@/components/tokens/TokenDetailModal";
 import { WhatsAppCloudApiHub } from "./WhatsAppCloudApiHub";
 import { useTheme, ThemeMode } from "@/context/ThemeContext";
+import { useAuth } from "@/context/AuthContext";
 
 interface SettingsModuleProps {
   scope: "PLATFORM" | "ORGANISATION";
@@ -181,8 +182,20 @@ export function SettingsModule({
   initialOrgName,
   onBackToDashboard,
 }: SettingsModuleProps) {
-  const [activeCategory, setActiveCategory] = useState<"general" | "customization" | "notifications" | "security">("general");
+  const [activeCategory, setActiveCategory] = useState<
+    "general" | "time-date" | "invoice" | "customization" | "notifications" | "expiry" | "security"
+  >("general");
+  const rightContentRef = useRef<HTMLDivElement>(null);
+  const handleSelectCategory = (
+    cat: "general" | "time-date" | "invoice" | "customization" | "notifications" | "expiry" | "security"
+  ) => {
+    setActiveCategory(cat);
+    if (rightContentRef.current) {
+      rightContentRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
   const { updateAppearance, applyTenantTheme, resetToDefaults: resetThemeContext } = useTheme();
+  const { refreshUser } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -489,14 +502,28 @@ export function SettingsModule({
       }
 
       setSettings(updated);
+      setLogoInputUrl(updated.logo || "");
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
 
-      // Instantly notify navbar and other components across organization
+      if (scope === "ORGANISATION") {
+        void refreshDomainStatus();
+      }
+
+      // Instantly notify navbar, sidebars, AuthContext, ThemeContext, and mounted components without reload
       if (typeof window !== "undefined") {
         applyTenantTheme(updated, scope === "ORGANISATION" ? orgSubdomain : undefined);
-        window.dispatchEvent(new CustomEvent("org-settings-updated", { detail: updated }));
+        const eventPayload = {
+          ...updated,
+          __scope: scope,
+          __orgSubdomain: scope === "ORGANISATION" ? orgSubdomain : undefined,
+        };
+        window.dispatchEvent(new CustomEvent("org-settings-updated", { detail: eventPayload }));
+        if (scope === "PLATFORM") {
+          window.dispatchEvent(new CustomEvent("platform-settings-updated", { detail: eventPayload }));
+        }
       }
+      void refreshUser();
     } catch (err: any) {
       console.error("Save error:", err);
       setErrorMsg(err.message || "Failed to save settings");
@@ -571,8 +598,11 @@ export function SettingsModule({
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               {activeCategory === "general" && (isPlatform ? "Platform General Settings" : "Organisation Settings")}
+              {activeCategory === "time-date" && "Time & Date Settings"}
+              {activeCategory === "invoice" && "Invoice & Billing Settings"}
               {activeCategory === "customization" && "Theme & Appearance Customization"}
               {activeCategory === "notifications" && "Notification & Alert Settings"}
+              {activeCategory === "expiry" && "Expiry Alert Cadence"}
               {activeCategory === "security" && "Security & Access Controls"}
             </h1>
             <span
@@ -587,13 +617,19 @@ export function SettingsModule({
           </div>
           <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             {activeCategory === "general" &&
-              "Configure your platform information, default regional values, document rules and invoice preferences."}
+              "Manage organisation profile, domain settings, logo, and primary support contacts."}
+            {activeCategory === "time-date" &&
+              "Configure workspace timezone, date format, clock format, and live navbar preview."}
+            {activeCategory === "invoice" &&
+              "Configure official bank remittance details and arrange invoice terms & conditions."}
             {activeCategory === "customization" &&
               "Personalize the dashboard appearance with themes, brand colors, typography pairings and live preview."}
             {activeCategory === "notifications" &&
-              "Tune interactive notification sounds, delivery channels, WhatsApp alerts and expiry reminders."}
+              "Tune interactive notification sounds, delivery channels, WhatsApp alerts and email alerts."}
+            {activeCategory === "expiry" &&
+              "Configure 6-tier automated document expiry pre-alerts and post-expiry escalations."}
             {activeCategory === "security" &&
-              "Configure multi-tenant isolation, role-based controls, session timeouts and authentication policies."}
+              "Review multi-tenant isolation, role-based controls, and workspace access policies."}
           </p>
         </div>
 
@@ -634,155 +670,139 @@ export function SettingsModule({
 
       {/* Main 2-Column Layout: Fixed Category Sidebar + Scrollable Content */}
       <div className="flex-1 flex flex-col lg:flex-row gap-6 items-start min-h-0 overflow-hidden pt-4">
-        {/* Left Sidebar Category Tabs (Fixed on Desktop, does not scroll with right section) */}
-        <div className="w-full lg:w-72 shrink-0 space-y-1 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-3 shadow-sm lg:sticky lg:top-0 lg:max-h-full lg:overflow-y-auto">
-          {/* 1. General Settings */}
-          <button
-            type="button"
-            onClick={() => setActiveCategory("general")}
-            className={`w-full flex items-start gap-3 p-3 rounded-xl transition-all text-left ${
-              activeCategory === "general"
-                ? "bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 font-bold shadow-sm"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#181b26]"
-            }`}
-          >
-            <div
-              className={`p-1.5 rounded-lg shrink-0 ${
-                activeCategory === "general" ? "bg-amber-500 text-slate-950" : "bg-slate-200 dark:bg-slate-800 text-slate-500"
-              }`}
-            >
-              <Settings className="h-4 w-4" />
+        {/* Left Sidebar Category Tabs (Fixed on Desktop, cleanly grouped) */}
+        <div className="w-full lg:w-72 shrink-0 space-y-3 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-3 shadow-sm lg:sticky lg:top-0 lg:max-h-full lg:overflow-y-auto">
+          <div className="space-y-1">
+            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Workspace Setup
             </div>
-            <div>
-              <div className="text-xs sm:text-sm font-bold">General Settings</div>
-              <div className="text-[11px] opacity-75">Basic {isPlatform ? "platform" : "organisation"} configuration</div>
-            </div>
-          </button>
+            {(
+              [
+                {
+                  id: "general",
+                  label: "General Settings",
+                  desc: `Basic ${isPlatform ? "platform" : "organisation"} profile`,
+                  Icon: Settings,
+                },
+                {
+                  id: "time-date",
+                  label: "Time & Date Settings",
+                  desc: "Dashboard timezone & formats",
+                  Icon: Clock,
+                },
+                {
+                  id: "invoice",
+                  label: "Invoice Settings",
+                  desc: "Bank remittance & terms",
+                  Icon: Receipt,
+                },
+                {
+                  id: "customization",
+                  label: "Customization",
+                  desc: "Theme, colours and fonts",
+                  Icon: Palette,
+                },
+              ] as const
+            ).map(({ id, label, desc, Icon }) => {
+              const isActive = activeCategory === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSelectCategory(id)}
+                  className={`w-full flex items-start gap-3 p-2.5 rounded-xl transition-all text-left cursor-pointer ${
+                    isActive
+                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 border border-transparent hover:bg-slate-100 dark:hover:bg-[#181b26]"
+                  }`}
+                >
+                  <div
+                    className={`p-1.5 rounded-lg shrink-0 transition-colors ${
+                      isActive
+                        ? "bg-amber-500 text-slate-950"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-[13px] font-bold truncate">{label}</div>
+                    <div className="text-[11px] opacity-75 truncate">{desc}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-          {/* 2. Customization (Theme, Colors & Fonts) */}
-          <button
-            type="button"
-            onClick={() => setActiveCategory("customization")}
-            className={`w-full flex items-start gap-3 p-3 rounded-xl transition-all text-left ${
-              activeCategory === "customization"
-                ? "bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 font-bold shadow-sm"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#181b26]"
-            }`}
-          >
-            <div
-              className={`p-1.5 rounded-lg shrink-0 ${
-                activeCategory === "customization" ? "bg-amber-500 text-slate-950" : "bg-slate-200 dark:bg-slate-800 text-slate-500"
-              }`}
-            >
-              <Palette className="h-4 w-4" />
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-1">
+            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Alerts &amp; Governance
             </div>
-            <div>
-              <div className="text-xs sm:text-sm font-bold">Customization</div>
-              <div className="text-[11px] opacity-75">Theme, colours and fonts</div>
-            </div>
-          </button>
-
-          {/* 3. Notification Settings */}
-          <button
-            type="button"
-            onClick={() => setActiveCategory("notifications")}
-            className={`w-full flex items-start gap-3 p-3 rounded-xl transition-all text-left ${
-              activeCategory === "notifications"
-                ? "bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 font-bold shadow-sm"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#181b26]"
-            }`}
-          >
-            <div
-              className={`p-1.5 rounded-lg shrink-0 ${
-                activeCategory === "notifications" ? "bg-amber-500 text-slate-950" : "bg-slate-200 dark:bg-slate-800 text-slate-500"
-              }`}
-            >
-              <Bell className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="text-xs sm:text-sm font-bold">Notification Settings</div>
-              <div className="text-[11px] opacity-75">Sounds, WhatsApp and templates</div>
-            </div>
-          </button>
-
-          {/* Nav Links from reference screenshot */}
-          <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveCategory("general");
-                setTimeout(() => {
-                  const el = document.getElementById("time-date-settings");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                }, 50);
-              }}
-              className="w-full flex items-start gap-3 p-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#181b26] text-left text-xs transition-colors"
-            >
-              <Clock className="h-4 w-4 shrink-0 text-slate-500" />
-              <div>
-                <div className="font-semibold text-slate-700 dark:text-slate-300">Time & Date Settings</div>
-                <div className="text-[10px] text-slate-400">Dashboard timezone and format</div>
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveCategory("notifications");
-                setTimeout(() => {
-                  const el = document.getElementById("expiry-cadence-section");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                }, 50);
-              }}
-              className="w-full flex items-start gap-3 p-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#181b26] text-left text-xs transition-colors"
-            >
-              <Timer className="h-4 w-4 shrink-0 text-slate-500" />
-              <div>
-                <div className="font-semibold text-slate-700 dark:text-slate-300">Expiry Alert Cadence</div>
-                <div className="text-[10px] text-slate-400">Pre & post expiry warning engine</div>
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveCategory("general");
-                setTimeout(() => {
-                  const el = document.getElementById("invoice-settings");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                }, 50);
-              }}
-              className="w-full flex items-start gap-3 p-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#181b26] text-left text-xs transition-colors"
-            >
-              <Sliders className="h-4 w-4 shrink-0 text-slate-500" />
-              <div>
-                <div className="font-semibold text-slate-700 dark:text-slate-300">System Configuration</div>
-                <div className="text-[10px] text-slate-400">Bank remittance &amp; invoice terms</div>
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveCategory("security")}
-              className="w-full flex items-start gap-3 p-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#181b26] text-left text-xs transition-colors"
-            >
-              <Shield className="h-4 w-4 shrink-0 text-slate-500" />
-              <div>
-                <div className="font-semibold text-slate-700 dark:text-slate-300">Security</div>
-                <div className="text-[10px] text-slate-400">Login and access control</div>
-              </div>
-            </button>
+            {(
+              [
+                {
+                  id: "notifications",
+                  label: "Notification Settings",
+                  desc: "Sounds, WhatsApp and email",
+                  Icon: Bell,
+                },
+                {
+                  id: "expiry",
+                  label: "Expiry Alert Cadence",
+                  desc: "Pre & post expiry warning engine",
+                  Icon: Timer,
+                },
+                {
+                  id: "security",
+                  label: "Security & Isolation",
+                  desc: "Tenant isolation & access control",
+                  Icon: Shield,
+                },
+              ] as const
+            ).map(({ id, label, desc, Icon }) => {
+              const isActive = activeCategory === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSelectCategory(id)}
+                  className={`w-full flex items-start gap-3 p-2.5 rounded-xl transition-all text-left cursor-pointer ${
+                    isActive
+                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 border border-transparent hover:bg-slate-100 dark:hover:bg-[#181b26]"
+                  }`}
+                >
+                  <div
+                    className={`p-1.5 rounded-lg shrink-0 transition-colors ${
+                      isActive
+                        ? "bg-amber-500 text-slate-950"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-[13px] font-bold truncate">{label}</div>
+                    <div className="text-[11px] opacity-75 truncate">{desc}</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Right Content Area: Independently scrollable */}
-        <div className="flex-1 min-w-0 h-full overflow-y-auto pr-3 pb-24 space-y-6 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-800">
+        <div
+          ref={rightContentRef}
+          className="flex-1 min-w-0 h-full overflow-y-auto pr-3 pb-24 space-y-6 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-800"
+        >
           {/* ========================================================================= */}
-          {/* TAB 1: GENERAL SETTINGS (Matching Reference Image 1)                      */}
+          {/* TAB 1: GENERAL SETTINGS (Organisation / Platform Identity)                */}
           {/* ========================================================================= */}
           {activeCategory === "general" && (
-            <div className="space-y-6">
-              {/* Row 1: Organisation Information + Time & Date and Invoice Settings Stack */}
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                {/* Card 1: Platform / Organisation Information */}
-                <div className="xl:col-span-7 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
+            <div className="space-y-6 animate-fade-in">
+              {/* Card 1: Platform / Organisation Information */}
+              <div className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
                     <div className="flex items-center gap-2.5">
                       <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
@@ -1111,10 +1131,75 @@ export function SettingsModule({
                   </div>
                 </div>
 
-                {/* Right Stack: Card 2 (Time & Date) + Card 3 (Invoice Settings) */}
-                <div className="xl:col-span-5 space-y-6">
-                  {/* Card 2: Time & Date Settings (for Dashboard) */}
-                  <div id="time-date-settings" className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
+              {/* Workspace Quick Access Overview Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategory("time-date")}
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] hover:border-blue-500/40 text-left shadow-xs transition-all group cursor-pointer space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
+                      <Clock className="h-4 w-4" />
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Time &amp; Date Settings</div>
+                    <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                      {settings.timezone || "Asia/Dubai"} • {liveClockPreview.timeStr || "12h"}
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategory("invoice")}
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] hover:border-purple-500/40 text-left shadow-xs transition-all group cursor-pointer space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-500">
+                      <Receipt className="h-4 w-4" />
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-purple-500 group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Invoice Settings</div>
+                    <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                      {settings.invoiceBankName || "Configure bank remittance & terms"}
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategory("expiry")}
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] hover:border-amber-500/40 text-left shadow-xs transition-all group cursor-pointer space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
+                      <Timer className="h-4 w-4" />
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Expiry Alert Cadence</div>
+                    <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                      Pre: -{settings.preAlert1Days}d, -{settings.preAlert2Days}d, -{settings.preAlert3Days}d • Post: +{settings.postAlert1Days}d
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* TAB 2: TIME & DATE SETTINGS                                               */}
+          {/* ========================================================================= */}
+          {activeCategory === "time-date" && (
+            <div className="space-y-6 animate-fade-in">
+              {/* Time & Date Settings (for Dashboard) */}
+              <div id="time-date-settings" className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 sm:p-6 shadow-sm space-y-5">
                     <div className="flex items-center gap-2.5 pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
                       <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
                         <Clock className="h-4 w-4" />
@@ -1257,9 +1342,16 @@ export function SettingsModule({
                       </div>
                     </div>
                   </div>
+            </div>
+          )}
 
-                  {/* Card 3: Invoice Settings */}
-                  <div id="invoice-settings" className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 shadow-sm space-y-4">
+          {/* ========================================================================= */}
+          {/* TAB 3: INVOICE SETTINGS (Bank Remittance & Terms & Conditions)            */}
+          {/* ========================================================================= */}
+          {activeCategory === "invoice" && (
+            <div className="space-y-6 animate-fade-in">
+              {/* Invoice Settings */}
+              <div id="invoice-settings" className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-5 sm:p-6 shadow-sm space-y-5">
                     <div className="flex items-center gap-2.5 pb-2 border-b border-slate-100 dark:border-[#1c1f2b]">
                       <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-500">
                         <Receipt className="h-4 w-4" />
@@ -1304,7 +1396,7 @@ export function SettingsModule({
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                           {/* Account Name */}
                           <div className="space-y-1">
                             <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
@@ -1315,7 +1407,7 @@ export function SettingsModule({
                               value={settings.invoiceBankAccountName || ""}
                               onChange={(e) => updateField("invoiceBankAccountName", e.target.value)}
                               placeholder="e.g. International Business Hub LLC"
-                              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
 
@@ -1329,7 +1421,7 @@ export function SettingsModule({
                               value={settings.invoiceBankName || ""}
                               onChange={(e) => updateField("invoiceBankName", e.target.value)}
                               placeholder="e.g. Emirates NBD Bank PJSC"
-                              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
 
@@ -1343,7 +1435,23 @@ export function SettingsModule({
                               value={settings.invoiceBankAccountNumber || ""}
                               onChange={(e) => updateField("invoiceBankAccountNumber", e.target.value)}
                               placeholder="e.g. 1015489203101"
-                              className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+
+                          {/* IBAN */}
+                          <div className="space-y-1 lg:col-span-2">
+                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                              IBAN
+                            </label>
+                            <input
+                              type="text"
+                              value={settings.invoiceBankIban || ""}
+                              onChange={(e) =>
+                                updateField("invoiceBankIban", e.target.value.toUpperCase())
+                              }
+                              placeholder="e.g. AE28026000010294820192"
+                              className="w-full px-3.5 py-2 text-xs font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
 
@@ -1359,33 +1467,15 @@ export function SettingsModule({
                                 updateField("invoiceBankSwiftCode", e.target.value.toUpperCase())
                               }
                               placeholder="e.g. EBILAEAD"
-                              className="w-full px-3 py-2 text-xs font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                            />
-                          </div>
-
-                          {/* IBAN */}
-                          <div className="space-y-1 sm:col-span-2">
-                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
-                              IBAN
-                            </label>
-                            <input
-                              type="text"
-                              value={settings.invoiceBankIban || ""}
-                              onChange={(e) =>
-                                updateField("invoiceBankIban", e.target.value.toUpperCase())
-                              }
-                              placeholder="e.g. AE28026000010294820192"
-                              className="w-full px-3 py-2 text-xs font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              className="w-full px-3.5 py-2 text-xs font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                             />
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              {/* Row 1.5: Invoice Terms & Conditions Studio */}
+              {/* Invoice Terms & Conditions Studio */}
               <InvoiceTermsEditor
                 value={settings.invoiceTermsAndConditions || ""}
                 onChange={(nextVal) => updateField("invoiceTermsAndConditions", nextVal)}
@@ -1397,63 +1487,6 @@ export function SettingsModule({
                   swiftCode: settings.invoiceBankSwiftCode,
                 }}
               />
-
-              {/* Row 2: Document Expiry Alert Cadence & Notifications Quick-Link Hub */}
-              <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-r from-amber-500/5 via-amber-500/10 to-transparent dark:from-amber-500/10 dark:via-amber-500/5 dark:to-transparent p-5 shadow-sm space-y-4">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">
-                        <Timer className="h-4 w-4" />
-                      </div>
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                        Document Expiry Alert Cadence & Schedules
-                      </h3>
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold font-mono tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                        CENTRALIZED IN NOTIFICATION SETTINGS
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-                      To prevent fragmented configurations, all 6-tier document expiry warning schedules (3 pre-alerts & 3 post-alerts), audible sound chimes, WhatsApp triggers, and email digests are centrally configured under the <strong className="text-amber-500 font-semibold">Notification & Alert Settings</strong> tab.
-                    </p>
-
-                    {/* Quick status preview badge */}
-                    <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold text-slate-500">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-black/30 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
-                        Active Pre: -{settings.preAlert1Days}d, -{settings.preAlert2Days}d, -{settings.preAlert3Days}d
-                      </span>
-                      <span className="text-slate-400">➔</span>
-                      <span className="px-2 py-0.5 rounded-md bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 font-bold">
-                        EXPIRY
-                      </span>
-                      <span className="text-slate-400">➔</span>
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-black/30 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
-                        Active Post: +{settings.postAlert1Days}d, +{settings.postAlert2Days}d, +{settings.postAlert3Days}d
-                      </span>
-                      <span className="ml-2 text-slate-400">|</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                        <CheckCircle2 className="h-3 w-3" />
-                        {settings.enableSound ? "Sounds Enabled" : "Sounds Muted"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveCategory("notifications");
-                      setTimeout(() => {
-                        const el = document.getElementById("expiry-cadence-section");
-                        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                      }, 50);
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-sm shadow-amber-500/20 transition-all shrink-0 self-start md:self-center"
-                  >
-                    <span>Configure Expiry Cadence & Alerts</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
             </div>
           )}
 
@@ -2344,7 +2377,38 @@ export function SettingsModule({
                 </div>
               </div>
 
-              {/* Row 2: Document Expiry Alert Cadence (Centralized 6-Tier Engine) */}
+              {/* Quick Link to Dedicated Expiry Alert Cadence Tab */}
+              <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-r from-amber-500/5 via-amber-500/10 to-transparent dark:from-amber-500/10 dark:via-amber-500/5 dark:to-transparent p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-xl bg-amber-500 text-slate-950 shrink-0">
+                    <Timer className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">
+                      6-Tier Document Expiry Alert Cadence
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Active Pre: -{settings.preAlert1Days}d, -{settings.preAlert2Days}d, -{settings.preAlert3Days}d • Post: +{settings.postAlert1Days}d, +{settings.postAlert2Days}d, +{settings.postAlert3Days}d
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategory("expiry")}
+                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+                >
+                  <span>Configure Expiry Cadence</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* TAB 6: EXPIRY ALERT CADENCE (Dedicated 6-Tier Warning Engine)             */}
+          {/* ========================================================================= */}
+          {activeCategory === "expiry" && (
+            <div className="space-y-6 animate-fade-in">
               <div id="expiry-cadence-section" className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-6 shadow-sm space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 dark:border-[#1c1f2b] gap-2">
                   <div className="flex items-center gap-2.5">
@@ -2783,6 +2847,35 @@ export function SettingsModule({
                 </div>
               </div>
 
+              {/* Delivery Channels Quick Link from Expiry Tab */}
+              <div className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500 shrink-0">
+                    <Bell className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">
+                      Alert Delivery Channels
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {settings.enableWhatsAppAlerts ? "WhatsApp Enabled" : "WhatsApp Off"} • {settings.enableEmailAlerts ? "Email Enabled" : "Email Off"} • {settings.enableSound ? "Sounds Active" : "Sounds Muted"}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategory("notifications")}
+                  className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#181b26] hover:bg-slate-200 dark:hover:bg-[#222636] text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 cursor-pointer"
+                >
+                  <span>Manage Delivery Channels</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeCategory === "notifications" && (
+            <div className="space-y-6 animate-fade-in">
               {/* Unified WhatsApp Business Cloud API & Compliance Engine */}
               {scope === "ORGANISATION" && (
                 <div className="pt-2">

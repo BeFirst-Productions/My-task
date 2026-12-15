@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, Bell, ChevronDown, Menu, LogOut, User, Shield, Check, MessageSquare, Globe, Inbox, Sun, Moon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { fetchPlatformSetting, playNotificationSoundPreview } from "@/services/setting.service";
 import {
   fetchSystemNotifications,
   markNotificationAsRead,
@@ -36,22 +37,57 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNaviga
   // Live Toast & Real-time Alert state
   const [latestLiveAlert, setLatestLiveAlert] = useState<SystemNotificationItem | null>(null);
   const knownNotifIdsRef = useRef<Set<string>>(new Set());
+  const soundConfigRef = useRef({
+    enableSound: true,
+    notificationSound: "subtle-bell",
+    soundVolume: 80,
+    enableDashboardToast: true,
+    autoDismissSeconds: 6,
+  });
+
+  useEffect(() => {
+    fetchPlatformSetting()
+      .then((s) => {
+        soundConfigRef.current = {
+          enableSound: s.enableSound !== false,
+          notificationSound: s.notificationSound || "subtle-bell",
+          soundVolume: s.soundVolume ?? 80,
+          enableDashboardToast: s.enableDashboardToast !== false,
+          autoDismissSeconds: s.autoDismissSeconds ?? 6,
+        };
+      })
+      .catch(() => {});
+
+    const handlePlatformSettingsUpdated = (e: any) => {
+      const s = e?.detail;
+      if (!s) return;
+      soundConfigRef.current = {
+        enableSound: s.enableSound !== undefined ? s.enableSound : soundConfigRef.current.enableSound,
+        notificationSound: s.notificationSound || soundConfigRef.current.notificationSound,
+        soundVolume: s.soundVolume !== undefined ? s.soundVolume : soundConfigRef.current.soundVolume,
+        enableDashboardToast:
+          s.enableDashboardToast !== undefined
+            ? s.enableDashboardToast
+            : soundConfigRef.current.enableDashboardToast,
+        autoDismissSeconds:
+          s.autoDismissSeconds !== undefined
+            ? s.autoDismissSeconds
+            : soundConfigRef.current.autoDismissSeconds,
+      };
+    };
+
+    window.addEventListener("platform-settings-updated", handlePlatformSettingsUpdated);
+    return () => {
+      window.removeEventListener("platform-settings-updated", handlePlatformSettingsUpdated);
+    };
+  }, []);
 
   const playChime = () => {
-    try {
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.45);
-    } catch {}
+    if (!soundConfigRef.current.enableSound) return;
+    playNotificationSoundPreview(
+      soundConfigRef.current.notificationSound,
+      soundConfigRef.current.soundVolume
+    );
   };
 
   const loadNotifications = async () => {
@@ -67,11 +103,14 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNaviga
           (n) => !n.isRead && !knownNotifIdsRef.current.has(n.id)
         );
         if (newlyArrived) {
-          setLatestLiveAlert(newlyArrived);
+          if (soundConfigRef.current.enableDashboardToast) {
+            setLatestLiveAlert(newlyArrived);
+            const dismissMs = Math.max(1, soundConfigRef.current.autoDismissSeconds || 6) * 1000;
+            setTimeout(() => {
+              setLatestLiveAlert((curr) => (curr?.id === newlyArrived.id ? null : curr));
+            }, dismissMs);
+          }
           playChime();
-          setTimeout(() => {
-            setLatestLiveAlert((curr) => (curr?.id === newlyArrived.id ? null : curr));
-          }, 6000);
         }
       }
       knownNotifIdsRef.current = new Set(notifs.map((n) => n.id));
