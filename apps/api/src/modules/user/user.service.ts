@@ -26,6 +26,10 @@ export interface SanitizedUser {
   permittedModules?: string[];
   department: string | null;
   designation: string | null;
+  isAvailable?: boolean;
+  isOnBreak?: boolean;
+  isOnVacation?: boolean;
+  vacationStartedAt?: Date | null;
   lastLoginAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -54,6 +58,10 @@ const SAFE_USER_SELECT = {
   customPermissions: true,
   department: true,
   designation: true,
+  isAvailable: true,
+  isOnBreak: true,
+  isOnVacation: true,
+  vacationStartedAt: true,
   lastLoginAt: true,
   createdAt: true,
   updatedAt: true,

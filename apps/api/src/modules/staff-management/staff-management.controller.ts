@@ -48,13 +48,14 @@ export async function getStaffManagementHandler(
 export async function updateStaffStatusHandler(
   request: FastifyRequest<{
     Params: { id: string };
-    Body: { status: StaffLiveStatus | "TOGGLE_BREAK" | "TOGGLE_AVAILABLE" };
+    Body: { status: StaffLiveStatus | "TOGGLE_BREAK" | "TOGGLE_AVAILABLE" | "TOGGLE_VACATION" };
   }>,
   reply: FastifyReply
 ) {
   try {
     const { id } = request.params;
     const { status } = request.body || {};
+    const actorUserId = (request as any).user?.userId;
 
     if (!status) {
       return reply.status(400).send({
@@ -63,7 +64,7 @@ export async function updateStaffStatusHandler(
       });
     }
 
-    const result = await updateStaffLiveStatus(id, status);
+    const result = await updateStaffLiveStatus(id, status, actorUserId);
 
     return reply.status(200).send({
       success: true,

@@ -1,6 +1,7 @@
 import { prisma } from "../../database/index.js";
 import { resolveOrganisationId } from "../task/task.service.js";
 import { listTasks } from "../task/task.service.js";
+import { notifyStaffStatusChange, type StaffDutyEvent } from "./staff-status-notifier.js";
 
 export type StaffLiveStatus =
   | "WORKING"
@@ -8,7 +9,15 @@ export type StaffLiveStatus =
   | "OVERTIME"
   | "AVAILABLE"
   | "ON_BREAK"
+  | "ON_VACATION"
   | "OFFLINE";
+
+export interface LastCompletedTaskInfo {
+  taskName: string;
+  clientName?: string | null;
+  clientId?: string | null;
+  completedAt?: string | null;
+}
 
 export interface StaffCardData {
   id: string;
@@ -30,6 +39,7 @@ export interface StaffCardData {
     name: string;
     category?: string | null;
   } | null;
+  lastCompletedTask?: LastCompletedTaskInfo | null;
   timer: {
     elapsedSeconds: number;
     targetMinutes: number;
@@ -45,6 +55,8 @@ export interface StaffCardData {
   isOnBreak: boolean;
   breakStartedAt?: string | null;
   breakDurationSeconds?: number;
+  isOnVacation: boolean;
+  vacationStartedAt?: string | null;
   isTimerPaused: boolean;
   isOffline: boolean;
 }
@@ -124,7 +136,53 @@ export async function getStaffManagementData(
     orderBy: { createdAt: "asc" },
   });
 
-  // Also query tasks for supplementary active task data
+  // Fetch latest completed work-order services per staff member
+  const userIds = dbUsers.map((u) => u.id);
+  const completedServicesMap = new Map<string, LastCompletedTaskInfo>();
+
+  if (userIds.length > 0) {
+    try {
+      const completedServices = await prisma.clientServiceItem.findMany({
+        where: {
+          ...(resolvedOrgId ? { organisationId: resolvedOrgId } : {}),
+          status: "COMPLETED",
+          assignedStaffId: { in: userIds },
+        },
+        include: {
+          client: {
+            select: {
+              clientNumber: true,
+              companyName: true,
+              contactPerson: true,
+            },
+          },
+          serviceItem: {
+            select: {
+              name: true,
+            },
+          },
+        },
+        orderBy: [{ completedAt: "desc" }, { updatedAt: "desc" }],
+      });
+
+      for (const item of completedServices) {
+        if (!item.assignedStaffId || completedServicesMap.has(item.assignedStaffId)) {
+          continue;
+        }
+        const completedTimestamp = item.completedAt || item.updatedAt;
+        completedServicesMap.set(item.assignedStaffId, {
+          taskName: item.serviceItem?.name || "Completed Service",
+          clientName: item.client?.companyName || item.client?.contactPerson || null,
+          clientId: item.client?.clientNumber || null,
+          completedAt: completedTimestamp ? completedTimestamp.toISOString() : null,
+        });
+      }
+    } catch (err) {
+      console.warn("Could not retrieve completed service items for staff monitor:", err);
+    }
+  }
+
+  // Also query tasks for supplementary active and completed task data
   let orgTasks: any[] = [];
   try {
     orgTasks = await listTasks(resolvedOrgId || undefined);
@@ -142,6 +200,7 @@ export async function getStaffManagementData(
     OVERTIME: 0,
     AVAILABLE: 0,
     ON_BREAK: 0,
+    ON_VACATION: 0,
     OFFLINE: 0,
   };
 
@@ -241,21 +300,69 @@ export async function getStaffManagementData(
     const isOnBreak = Boolean((user as any).isOnBreak);
     const breakStartedAt = (user as any).breakStartedAt ? new Date((user as any).breakStartedAt) : null;
     const totalBreakSeconds = Number((user as any).totalBreakSeconds) || 0;
+    const isOnVacation = Boolean((user as any).isOnVacation);
+    const vacationStartedAt = (user as any).vacationStartedAt ? new Date((user as any).vacationStartedAt) : null;
 
     let breakDurationSeconds = 0;
     if (isOnBreak && breakStartedAt) {
       breakDurationSeconds = Math.max(0, Math.floor((now - breakStartedAt.getTime()) / 1000));
     }
 
+    // Resolve the staff member's most recently completed task (Work Order or Intake Task)
+    const completedWorkOrder = completedServicesMap.get(user.id) || null;
+    const completedIntakeTasks = orgTasks
+      .filter(
+        (t) =>
+          (t.assignedToUserId === user.id || t.assignedTo?.id === user.id) &&
+          t.status === "Completed"
+      )
+      .sort((a, b) => {
+        const aTime = new Date(a.completedAt || a.updatedAt || a.createdAt || 0).getTime();
+        const bTime = new Date(b.completedAt || b.updatedAt || b.createdAt || 0).getTime();
+        return bTime - aTime;
+      });
+
+    const latestCompletedIntake = completedIntakeTasks[0]
+      ? {
+          taskName: completedIntakeTasks[0].service || completedIntakeTasks[0].title || "Completed Task",
+          clientName: completedIntakeTasks[0].client || null,
+          clientId: completedIntakeTasks[0].clientId || null,
+          completedAt: completedIntakeTasks[0].completedAt || completedIntakeTasks[0].updatedAt || completedIntakeTasks[0].createdAt || null,
+        }
+      : null;
+
+    let lastCompletedTask: LastCompletedTaskInfo | null = completedWorkOrder;
+    if (latestCompletedIntake) {
+      if (!completedWorkOrder) {
+        lastCompletedTask = latestCompletedIntake;
+      } else {
+        const woTime = completedWorkOrder.completedAt ? new Date(completedWorkOrder.completedAt).getTime() : 0;
+        const intakeTime = latestCompletedIntake.completedAt ? new Date(latestCompletedIntake.completedAt).getTime() : 0;
+        if (intakeTime > woTime) {
+          lastCompletedTask = latestCompletedIntake;
+        }
+      }
+    }
+
     let status: StaffLiveStatus = "AVAILABLE";
-    let statusLabel = "Available";
-    let statusSubtext = "No active task. Ready for new assignment.";
+    let statusLabel = "Available to Work";
+    let statusSubtext = "Online and available to work.";
     let isTimerPaused = false;
     let isOffline = false;
 
-    // 1. If staff has activated a break from their panel:
+    // 1. If staff has switched status to Vacation:
+    if (isOnVacation) {
+      status = "ON_VACATION";
+      statusLabel = "On Vacation";
+      statusSubtext = "On Vacation • Currently away on leave";
+      isTimerPaused = true;
+      currentClient = null;
+      currentService = null;
+      elapsedSeconds = 0;
+    }
+    // 2. If staff has activated a break from their panel:
     // Holds / freezes task timer and shows On Break status
-    if (isOnBreak) {
+    else if (isOnBreak) {
       status = "ON_BREAK";
       statusLabel = "On Break";
       isTimerPaused = true;
@@ -310,8 +417,8 @@ export async function getStaffManagementData(
     // 4. Staff is Online and Free (no active task assigned):
     else {
       status = "AVAILABLE";
-      statusLabel = "Available";
-      statusSubtext = "Available - No active task. Ready for new assignment.";
+      statusLabel = "Available to Work";
+      statusSubtext = "Online and available to work.";
       currentClient = null;
       currentService = null;
       elapsedSeconds = 0;
@@ -338,6 +445,7 @@ export async function getStaffManagementData(
       isAvailable: user.isAvailable,
       currentClient,
       currentService,
+      lastCompletedTask,
       timer: {
         elapsedSeconds,
         targetMinutes,
@@ -353,6 +461,8 @@ export async function getStaffManagementData(
       isOnBreak,
       breakStartedAt: breakStartedAt ? breakStartedAt.toISOString() : null,
       breakDurationSeconds,
+      isOnVacation,
+      vacationStartedAt: vacationStartedAt ? vacationStartedAt.toISOString() : null,
       isTimerPaused,
       isOffline,
     });
@@ -414,6 +524,7 @@ export async function getStaffManagementData(
     { id: "OVERTIME", label: "Overtime", count: statusCounts.OVERTIME },
     { id: "AVAILABLE", label: "Available", count: statusCounts.AVAILABLE },
     { id: "ON_BREAK", label: "On Break", count: statusCounts.ON_BREAK },
+    { id: "ON_VACATION", label: "On Vacation", count: statusCounts.ON_VACATION },
     { id: "OFFLINE", label: "Offline", count: statusCounts.OFFLINE },
   ];
 
@@ -430,7 +541,8 @@ export async function getStaffManagementData(
 
 export async function updateStaffLiveStatus(
   userId: string,
-  newStatus: StaffLiveStatus | "TOGGLE_BREAK" | "TOGGLE_AVAILABLE"
+  newStatus: StaffLiveStatus | "TOGGLE_BREAK" | "TOGGLE_AVAILABLE" | "TOGGLE_VACATION",
+  actorUserId?: string
 ) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -441,26 +553,92 @@ export async function updateStaffLiveStatus(
   }
 
   let isAvailable = user.isAvailable;
-  let status = user.status;
+  let isOnBreak = user.isOnBreak;
+  let breakStartedAt = user.breakStartedAt;
+  let totalBreakSeconds = user.totalBreakSeconds || 0;
+  let isOnVacation = (user as any).isOnVacation ?? false;
+  let vacationStartedAt: Date | null = (user as any).vacationStartedAt ?? null;
+  let notifyEvent: StaffDutyEvent | null = null;
 
-  if (newStatus === "AVAILABLE" || newStatus === "TOGGLE_AVAILABLE") {
+  const finalizeBreakIfOpen = () => {
+    if (user.isOnBreak && user.breakStartedAt) {
+      totalBreakSeconds += Math.max(
+        0,
+        Math.floor((Date.now() - new Date(user.breakStartedAt).getTime()) / 1000)
+      );
+    }
+    isOnBreak = false;
+    breakStartedAt = null;
+  };
+
+  if (newStatus === "AVAILABLE" || (newStatus === "TOGGLE_AVAILABLE" && (!user.isAvailable || isOnVacation))) {
+    const changed = !user.isAvailable || user.isOnBreak || isOnVacation;
+    finalizeBreakIfOpen();
     isAvailable = true;
-    status = "ACTIVE";
-  } else if (newStatus === "ON_BREAK" || newStatus === "TOGGLE_BREAK") {
+    isOnVacation = false;
+    vacationStartedAt = null;
+    if (changed) notifyEvent = user.isOnBreak ? "BREAK_END" : "ONLINE";
+  } else if (newStatus === "TOGGLE_AVAILABLE") {
+    finalizeBreakIfOpen();
     isAvailable = false;
-    status = "ACTIVE";
+    isOnVacation = false;
+    vacationStartedAt = null;
+    notifyEvent = "OFFLINE";
+  } else if (newStatus === "ON_VACATION" || (newStatus === "TOGGLE_VACATION" && !isOnVacation)) {
+    const changed = !isOnVacation;
+    finalizeBreakIfOpen();
+    isAvailable = false;
+    isOnVacation = true;
+    vacationStartedAt = vacationStartedAt || new Date();
+    if (changed) notifyEvent = "VACATION";
+  } else if (newStatus === "TOGGLE_VACATION") {
+    isAvailable = true;
+    isOnVacation = false;
+    vacationStartedAt = null;
+    notifyEvent = "ONLINE";
+  } else if (newStatus === "ON_BREAK" || (newStatus === "TOGGLE_BREAK" && !user.isOnBreak)) {
+    const changed = !user.isOnBreak;
+    isAvailable = true;
+    isOnVacation = false;
+    vacationStartedAt = null;
+    isOnBreak = true;
+    breakStartedAt = user.breakStartedAt || new Date();
+    if (changed) notifyEvent = "BREAK_START";
+  } else if (newStatus === "TOGGLE_BREAK") {
+    finalizeBreakIfOpen();
+    isAvailable = true;
+    isOnVacation = false;
+    vacationStartedAt = null;
+    notifyEvent = "BREAK_END";
   } else if (newStatus === "OFFLINE") {
+    const changed = user.isAvailable || user.isOnBreak || isOnVacation;
+    finalizeBreakIfOpen();
     isAvailable = false;
-    status = "ACTIVE";
+    isOnVacation = false;
+    vacationStartedAt = null;
+    if (changed) notifyEvent = "OFFLINE";
   }
 
   const updatedUser = await prisma.user.update({
     where: { id: userId },
     data: {
       isAvailable,
-      status,
+      isOnBreak,
+      breakStartedAt,
+      totalBreakSeconds,
+      isOnVacation,
+      vacationStartedAt,
+      status: "ACTIVE",
     },
   });
+
+  if (notifyEvent) {
+    await notifyStaffStatusChange({
+      staffUserId: updatedUser.id,
+      event: notifyEvent,
+      actorUserId: actorUserId || userId,
+    });
+  }
 
   return {
     success: true,
@@ -468,6 +646,9 @@ export async function updateStaffLiveStatus(
       id: updatedUser.id,
       name: updatedUser.fullName || updatedUser.username,
       isAvailable: updatedUser.isAvailable,
+      isOnBreak: updatedUser.isOnBreak,
+      isOnVacation: updatedUser.isOnVacation,
+      vacationStartedAt: updatedUser.vacationStartedAt,
       status: updatedUser.status,
     },
   };

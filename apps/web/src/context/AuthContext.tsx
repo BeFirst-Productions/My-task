@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useMemo } from "
 import {
   AuthUser,
   LoginCredentials,
+  StaffAvailabilityMode,
   fetchCurrentUser,
   getStoredToken,
   getStoredUser,
@@ -40,7 +41,7 @@ interface AuthContextType {
   login: (credentials: LoginCredentials) => Promise<AuthUser>;
   logout: () => void;
   refreshUser: () => Promise<void>;
-  setAvailability: (isAvailable: boolean) => Promise<boolean>;
+  setAvailability: (input: boolean | StaffAvailabilityMode) => Promise<boolean>;
   setSeatNumber: (seatNumber: string) => Promise<boolean>;
   releaseSeat: () => Promise<boolean>;
   toggleBreak: (action: "start" | "end") => Promise<boolean>;
@@ -128,17 +129,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const setAvailability = async (isAvailable: boolean): Promise<boolean> => {
+  const setAvailability = async (input: boolean | StaffAvailabilityMode): Promise<boolean> => {
+    const mode: StaffAvailabilityMode =
+      typeof input === "boolean" ? (input ? "ONLINE" : "OFFLINE") : input;
+    const isAvailable = mode === "ONLINE";
+    const isOnVacation = mode === "VACATION";
+
     // Optimistic UI update
-    setUser((prev) => (prev ? { ...prev, isAvailable } : null));
-    const res = await updateStaffAvailability(isAvailable);
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            isAvailable,
+            isOnVacation,
+            vacationStartedAt: isOnVacation ? prev.vacationStartedAt || new Date().toISOString() : null,
+            isOnBreak: false,
+            breakStartedAt: null,
+          }
+        : null
+    );
+    const res = await updateStaffAvailability(mode);
     if (!res.success) {
       // Revert if failed
       refreshUser();
       return false;
     }
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("staff-availability-changed", { detail: { isAvailable } }));
+      window.dispatchEvent(
+        new CustomEvent("staff-availability-changed", { detail: { isAvailable, isOnVacation, mode } })
+      );
     }
     return true;
   };
@@ -176,6 +195,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ...prev,
       isOnBreak,
       breakStartedAt: isOnBreak ? new Date().toISOString() : null,
+      ...(isOnBreak ? { isAvailable: true, isOnVacation: false, vacationStartedAt: null } : {}),
     } : null));
 
     const res = await toggleStaffBreak(action);

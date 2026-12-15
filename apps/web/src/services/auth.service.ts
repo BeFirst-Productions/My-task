@@ -18,6 +18,8 @@ export interface AuthUser {
   isOnBreak?: boolean;
   breakStartedAt?: string | null;
   totalBreakSeconds?: number;
+  isOnVacation?: boolean;
+  vacationStartedAt?: string | null;
   organisationId: string | null;
   organisation: {
     id: string;
@@ -281,13 +283,21 @@ export async function fetchCurrentUser(): Promise<AuthUser | null> {
 }
 
 
+export type StaffAvailabilityMode = "ONLINE" | "OFFLINE" | "VACATION";
+
 /**
- * Updates operational online / offline availability for logged-in staff
+ * Updates operational Online / Offline / Vacation availability for logged-in staff
  */
-export async function updateStaffAvailability(isAvailable: boolean): Promise<{ success: boolean; data?: any; message?: string }> {
+export async function updateStaffAvailability(
+  input: boolean | StaffAvailabilityMode
+): Promise<{ success: boolean; data?: any; message?: string }> {
   try {
     const token = getStoredToken();
     if (!token) return { success: false, message: "No active session found" };
+
+    const mode: StaffAvailabilityMode =
+      typeof input === "boolean" ? (input ? "ONLINE" : "OFFLINE") : input;
+    const isAvailable = mode === "ONLINE";
 
     const response = await fetch(`${getApiBaseUrl()}/api/auth/availability`, {
       method: "PATCH",
@@ -295,15 +305,20 @@ export async function updateStaffAvailability(isAvailable: boolean): Promise<{ s
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ isAvailable }),
+      body: JSON.stringify({ isAvailable, mode }),
     });
 
     const data = await response.json();
     if (response.ok && data.success) {
-      // Update stored user object with new availability
+      // Update stored user object with new availability / vacation state
       const currentUser = getStoredUser();
       if (currentUser) {
         currentUser.isAvailable = isAvailable;
+        currentUser.isOnVacation = mode === "VACATION";
+        currentUser.vacationStartedAt =
+          mode === "VACATION" ? data.data?.vacationStartedAt || new Date().toISOString() : null;
+        currentUser.isOnBreak = false;
+        currentUser.breakStartedAt = null;
         if (typeof window !== "undefined") {
           localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
         }
@@ -441,6 +456,11 @@ export async function toggleStaffBreak(action: "start" | "end"): Promise<{ succe
       if (stored) {
         stored.isOnBreak = action === "start";
         stored.breakStartedAt = action === "start" ? new Date().toISOString() : null;
+        if (action === "start") {
+          stored.isAvailable = true;
+          stored.isOnVacation = false;
+          stored.vacationStartedAt = null;
+        }
         if (data.data?.totalBreakSeconds !== undefined) {
           stored.totalBreakSeconds = data.data.totalBreakSeconds;
         }

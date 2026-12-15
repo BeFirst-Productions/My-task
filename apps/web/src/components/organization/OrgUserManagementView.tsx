@@ -38,7 +38,9 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Hash,
+  Palmtree,
 } from "lucide-react";
+import { updateStaffStatus } from "@/services/staff-management.service";
 import {
   getTenantUsers,
   createTenantUser,
@@ -243,7 +245,11 @@ export function OrgUserManagementView({
       }
 
       // Status filter
-      if (selectedStatus !== "ALL" && u.status !== selectedStatus) {
+      if (selectedStatus === "ON_VACATION") {
+        if (!(u.status === "ACTIVE" && u.isOnVacation)) {
+          return false;
+        }
+      } else if (selectedStatus !== "ALL" && u.status !== selectedStatus) {
         return false;
       }
 
@@ -259,6 +265,7 @@ export function OrgUserManagementView({
       admins: managed.filter((u) => u.role === "ADMIN" || u.role === "SUPER_ADMIN").length,
       staff: managed.filter((u) => u.role === "STAFF").length,
       active: managed.filter((u) => u.status === "ACTIVE").length,
+      onVacation: managed.filter((u) => u.status === "ACTIVE" && u.isOnVacation).length,
     };
   }, [users, currentUser?.id]);
 
@@ -350,6 +357,29 @@ export function OrgUserManagementView({
       setFormError(err instanceof Error ? err.message : "Failed to update user status");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // Toggle user vacation status directly (syncs with Staff Management & triggers notifications)
+  const [vacationUpdatingId, setVacationUpdatingId] = useState<string | null>(null);
+  const handleToggleVacation = async (targetUser: UserItem) => {
+    const nextLiveStatus = targetUser.isOnVacation ? "AVAILABLE" : "ON_VACATION";
+    setVacationUpdatingId(targetUser.id);
+    setError(null);
+    try {
+      await updateStaffStatus(targetUser.id, nextLiveStatus);
+      const userLabel = targetUser.fullName || targetUser.username;
+      setActionSuccessMessage(
+        targetUser.isOnVacation
+          ? `"${userLabel}" returned from vacation and is now Active / Available.`
+          : `"${userLabel}" is now marked On Vacation.`
+      );
+      await loadUsers();
+      setTimeout(() => setActionSuccessMessage(null), 5000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update vacation status");
+    } finally {
+      setVacationUpdatingId(null);
     }
   };
 
@@ -460,7 +490,11 @@ export function OrgUserManagementView({
           <div>
             <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Active Accounts</p>
             <h3 className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{stats.active}</h3>
-            <p className="text-[10px] text-slate-400 mt-0.5">Ready for task assignment</p>
+            <p className="text-[10px] text-slate-400 mt-0.5">
+              {stats.onVacation > 0
+                ? `${stats.onVacation} on vacation`
+                : "Ready for task assignment"}
+            </p>
           </div>
           <div className="h-11 w-11 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
             <CheckCircle2 className="h-5 w-5" />
@@ -518,6 +552,7 @@ export function OrgUserManagementView({
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active</option>
+            <option value="ON_VACATION">On Vacation</option>
             <option value="INACTIVE">Inactive</option>
             <option value="SUSPENDED">Suspended</option>
           </select>
@@ -725,7 +760,21 @@ export function OrgUserManagementView({
 
                       {/* Status */}
                       <td className="py-3 px-4">
-                        {item.status === "ACTIVE" ? (
+                        {item.status === "ACTIVE" && item.isOnVacation ? (
+                          <Tooltip
+                            content={
+                              item.vacationStartedAt
+                                ? `On vacation since ${new Date(item.vacationStartedAt).toLocaleString()}`
+                                : "Currently marked On Vacation"
+                            }
+                            position="top"
+                          >
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/25 cursor-default">
+                              <Palmtree className="h-3 w-3 text-orange-500" />
+                              On Vacation
+                            </span>
+                          </Tooltip>
+                        ) : item.status === "ACTIVE" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                             Active
@@ -806,7 +855,33 @@ export function OrgUserManagementView({
                                 <span>Edit Details</span>
                               </button>
 
-                              {/* Suspend or Reactivate (Only for non-super_admin accounts) */}
+                                {/* Vacation Toggle (Only for active non-super_admin accounts) */}
+                                {!isSuperAdmin && item.status === "ACTIVE" && (
+                                  <button
+                                    type="button"
+                                    disabled={vacationUpdatingId === item.id}
+                                    onClick={() => {
+                                      setActiveDropdownId(null);
+                                      void handleToggleVacation(item);
+                                    }}
+                                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition-colors disabled:opacity-50 ${
+                                      item.isOnVacation
+                                        ? "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
+                                        : "text-orange-600 dark:text-orange-400 hover:bg-orange-500/10"
+                                    }`}
+                                  >
+                                    <Palmtree
+                                      className={`h-3.5 w-3.5 ${
+                                        item.isOnVacation ? "text-emerald-500" : "text-orange-500"
+                                      }`}
+                                    />
+                                    <span>
+                                      {item.isOnVacation ? "End Vacation" : "Mark On Vacation"}
+                                    </span>
+                                  </button>
+                                )}
+
+                                {/* Suspend or Reactivate (Only for non-super_admin accounts) */}
                               {!isSuperAdmin && (
                                 <button
                                   type="button"

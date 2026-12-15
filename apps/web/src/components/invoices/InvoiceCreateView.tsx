@@ -315,6 +315,12 @@ export function InvoiceCreateView({
             invoiceCurrency: orgSetting.invoiceCurrency || currency,
             companyTagline: "Company Formation • PRO Services • Business Support",
             primaryColor: orgSetting.primaryColor,
+            invoiceBankAccountName: orgSetting.invoiceBankAccountName,
+            invoiceBankName: orgSetting.invoiceBankName,
+            invoiceBankAccountNumber: orgSetting.invoiceBankAccountNumber,
+            invoiceBankIban: orgSetting.invoiceBankIban,
+            invoiceBankSwiftCode: orgSetting.invoiceBankSwiftCode,
+            invoiceTermsAndConditions: orgSetting.invoiceTermsAndConditions,
           }
         : null,
     };

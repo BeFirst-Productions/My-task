@@ -21935,6 +21935,12 @@ export namespace Prisma {
     taxVatRate: number | null
     enableVat: boolean | null
     autoGenerateInvoiceNumber: boolean | null
+    invoiceBankAccountName: string | null
+    invoiceBankName: string | null
+    invoiceBankAccountNumber: string | null
+    invoiceBankIban: string | null
+    invoiceBankSwiftCode: string | null
+    invoiceTermsAndConditions: string | null
     defaultTaskPriority: string | null
     defaultTaskDueDays: number | null
     autoAssignTasks: boolean | null
@@ -22012,6 +22018,12 @@ export namespace Prisma {
     taxVatRate: number | null
     enableVat: boolean | null
     autoGenerateInvoiceNumber: boolean | null
+    invoiceBankAccountName: string | null
+    invoiceBankName: string | null
+    invoiceBankAccountNumber: string | null
+    invoiceBankIban: string | null
+    invoiceBankSwiftCode: string | null
+    invoiceTermsAndConditions: string | null
     defaultTaskPriority: string | null
     defaultTaskDueDays: number | null
     autoAssignTasks: boolean | null
@@ -22090,6 +22102,12 @@ export namespace Prisma {
     taxVatRate: number
     enableVat: number
     autoGenerateInvoiceNumber: number
+    invoiceBankAccountName: number
+    invoiceBankName: number
+    invoiceBankAccountNumber: number
+    invoiceBankIban: number
+    invoiceBankSwiftCode: number
+    invoiceTermsAndConditions: number
     defaultTaskPriority: number
     defaultTaskDueDays: number
     autoAssignTasks: number
@@ -22202,6 +22220,12 @@ export namespace Prisma {
     taxVatRate?: true
     enableVat?: true
     autoGenerateInvoiceNumber?: true
+    invoiceBankAccountName?: true
+    invoiceBankName?: true
+    invoiceBankAccountNumber?: true
+    invoiceBankIban?: true
+    invoiceBankSwiftCode?: true
+    invoiceTermsAndConditions?: true
     defaultTaskPriority?: true
     defaultTaskDueDays?: true
     autoAssignTasks?: true
@@ -22279,6 +22303,12 @@ export namespace Prisma {
     taxVatRate?: true
     enableVat?: true
     autoGenerateInvoiceNumber?: true
+    invoiceBankAccountName?: true
+    invoiceBankName?: true
+    invoiceBankAccountNumber?: true
+    invoiceBankIban?: true
+    invoiceBankSwiftCode?: true
+    invoiceTermsAndConditions?: true
     defaultTaskPriority?: true
     defaultTaskDueDays?: true
     autoAssignTasks?: true
@@ -22357,6 +22387,12 @@ export namespace Prisma {
     taxVatRate?: true
     enableVat?: true
     autoGenerateInvoiceNumber?: true
+    invoiceBankAccountName?: true
+    invoiceBankName?: true
+    invoiceBankAccountNumber?: true
+    invoiceBankIban?: true
+    invoiceBankSwiftCode?: true
+    invoiceTermsAndConditions?: true
     defaultTaskPriority?: true
     defaultTaskDueDays?: true
     autoAssignTasks?: true
@@ -22523,6 +22559,12 @@ export namespace Prisma {
     taxVatRate: number
     enableVat: boolean
     autoGenerateInvoiceNumber: boolean
+    invoiceBankAccountName: string | null
+    invoiceBankName: string | null
+    invoiceBankAccountNumber: string | null
+    invoiceBankIban: string | null
+    invoiceBankSwiftCode: string | null
+    invoiceTermsAndConditions: string | null
     defaultTaskPriority: string
     defaultTaskDueDays: number
     autoAssignTasks: boolean
@@ -22621,6 +22663,12 @@ export namespace Prisma {
     taxVatRate?: boolean
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: boolean
+    invoiceBankName?: boolean
+    invoiceBankAccountNumber?: boolean
+    invoiceBankIban?: boolean
+    invoiceBankSwiftCode?: boolean
+    invoiceTermsAndConditions?: boolean
     defaultTaskPriority?: boolean
     defaultTaskDueDays?: boolean
     autoAssignTasks?: boolean
@@ -22702,6 +22750,12 @@ export namespace Prisma {
     taxVatRate?: boolean
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: boolean
+    invoiceBankName?: boolean
+    invoiceBankAccountNumber?: boolean
+    invoiceBankIban?: boolean
+    invoiceBankSwiftCode?: boolean
+    invoiceTermsAndConditions?: boolean
     defaultTaskPriority?: boolean
     defaultTaskDueDays?: boolean
     autoAssignTasks?: boolean
@@ -22783,6 +22837,12 @@ export namespace Prisma {
     taxVatRate?: boolean
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: boolean
+    invoiceBankName?: boolean
+    invoiceBankAccountNumber?: boolean
+    invoiceBankIban?: boolean
+    invoiceBankSwiftCode?: boolean
+    invoiceTermsAndConditions?: boolean
     defaultTaskPriority?: boolean
     defaultTaskDueDays?: boolean
     autoAssignTasks?: boolean
@@ -22864,6 +22924,12 @@ export namespace Prisma {
     taxVatRate?: boolean
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: boolean
+    invoiceBankName?: boolean
+    invoiceBankAccountNumber?: boolean
+    invoiceBankIban?: boolean
+    invoiceBankSwiftCode?: boolean
+    invoiceTermsAndConditions?: boolean
     defaultTaskPriority?: boolean
     defaultTaskDueDays?: boolean
     autoAssignTasks?: boolean
@@ -22901,7 +22967,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "organisationId" | "displayName" | "tagline" | "websiteUrl" | "domainEditUnlocked" | "companyAddress" | "logo" | "supportEmail" | "supportPhone" | "defaultLanguage" | "timezone" | "dateFormat" | "timeFormat" | "defaultCurrency" | "weekStart" | "preAlert1Days" | "preAlert1Enabled" | "preAlert2Days" | "preAlert2Enabled" | "preAlert3Days" | "preAlert3Enabled" | "postAlert1Days" | "postAlert1Enabled" | "postAlert2Days" | "postAlert2Enabled" | "postAlert3Days" | "postAlert3Enabled" | "defaultExpiryReminderDays" | "documentTypes" | "defaultDocumentStatus" | "allowDocumentUploads" | "enableDocAutoNumbering" | "invoicePrefix" | "startingInvoiceNumber" | "defaultDueDays" | "invoiceCurrency" | "taxVatRate" | "enableVat" | "autoGenerateInvoiceNumber" | "defaultTaskPriority" | "defaultTaskDueDays" | "autoAssignTasks" | "enableTaskEmailNotifications" | "showOverdueTasksOnDashboard" | "themeMode" | "primaryColor" | "secondaryColor" | "primaryFont" | "secondaryFont" | "headingFont" | "customCss" | "notificationSound" | "soundVolume" | "deliveryMode" | "enableSystemPush" | "enableDashboardToast" | "enableSound" | "remind7DaysBefore" | "remind3DaysBefore" | "remind1DayBefore" | "remindExpiredToday" | "documentGroupingMode" | "enableWhatsAppAlerts" | "primaryWhatsAppNumber" | "secondaryWhatsAppNumbers" | "enableEmailAlerts" | "notificationEmail" | "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd" | "autoDismissSeconds" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["setting"]>
+  export type SettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "organisationId" | "displayName" | "tagline" | "websiteUrl" | "domainEditUnlocked" | "companyAddress" | "logo" | "supportEmail" | "supportPhone" | "defaultLanguage" | "timezone" | "dateFormat" | "timeFormat" | "defaultCurrency" | "weekStart" | "preAlert1Days" | "preAlert1Enabled" | "preAlert2Days" | "preAlert2Enabled" | "preAlert3Days" | "preAlert3Enabled" | "postAlert1Days" | "postAlert1Enabled" | "postAlert2Days" | "postAlert2Enabled" | "postAlert3Days" | "postAlert3Enabled" | "defaultExpiryReminderDays" | "documentTypes" | "defaultDocumentStatus" | "allowDocumentUploads" | "enableDocAutoNumbering" | "invoicePrefix" | "startingInvoiceNumber" | "defaultDueDays" | "invoiceCurrency" | "taxVatRate" | "enableVat" | "autoGenerateInvoiceNumber" | "invoiceBankAccountName" | "invoiceBankName" | "invoiceBankAccountNumber" | "invoiceBankIban" | "invoiceBankSwiftCode" | "invoiceTermsAndConditions" | "defaultTaskPriority" | "defaultTaskDueDays" | "autoAssignTasks" | "enableTaskEmailNotifications" | "showOverdueTasksOnDashboard" | "themeMode" | "primaryColor" | "secondaryColor" | "primaryFont" | "secondaryFont" | "headingFont" | "customCss" | "notificationSound" | "soundVolume" | "deliveryMode" | "enableSystemPush" | "enableDashboardToast" | "enableSound" | "remind7DaysBefore" | "remind3DaysBefore" | "remind1DayBefore" | "remindExpiredToday" | "documentGroupingMode" | "enableWhatsAppAlerts" | "primaryWhatsAppNumber" | "secondaryWhatsAppNumbers" | "enableEmailAlerts" | "notificationEmail" | "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd" | "autoDismissSeconds" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["setting"]>
   export type SettingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organisation?: boolean | Setting$organisationArgs<ExtArgs>
     updatedBy?: boolean | Setting$updatedByArgs<ExtArgs>
@@ -22963,6 +23029,12 @@ export namespace Prisma {
       taxVatRate: number
       enableVat: boolean
       autoGenerateInvoiceNumber: boolean
+      invoiceBankAccountName: string | null
+      invoiceBankName: string | null
+      invoiceBankAccountNumber: string | null
+      invoiceBankIban: string | null
+      invoiceBankSwiftCode: string | null
+      invoiceTermsAndConditions: string | null
       defaultTaskPriority: string
       defaultTaskDueDays: number
       autoAssignTasks: boolean
@@ -23464,6 +23536,12 @@ export namespace Prisma {
     readonly taxVatRate: FieldRef<"Setting", 'Float'>
     readonly enableVat: FieldRef<"Setting", 'Boolean'>
     readonly autoGenerateInvoiceNumber: FieldRef<"Setting", 'Boolean'>
+    readonly invoiceBankAccountName: FieldRef<"Setting", 'String'>
+    readonly invoiceBankName: FieldRef<"Setting", 'String'>
+    readonly invoiceBankAccountNumber: FieldRef<"Setting", 'String'>
+    readonly invoiceBankIban: FieldRef<"Setting", 'String'>
+    readonly invoiceBankSwiftCode: FieldRef<"Setting", 'String'>
+    readonly invoiceTermsAndConditions: FieldRef<"Setting", 'String'>
     readonly defaultTaskPriority: FieldRef<"Setting", 'String'>
     readonly defaultTaskDueDays: FieldRef<"Setting", 'Int'>
     readonly autoAssignTasks: FieldRef<"Setting", 'Boolean'>
@@ -26347,6 +26425,8 @@ export namespace Prisma {
     isOnBreak: boolean | null
     breakStartedAt: Date | null
     totalBreakSeconds: number | null
+    isOnVacation: boolean | null
+    vacationStartedAt: Date | null
     createdById: string | null
     lastLoginAt: Date | null
     createdAt: Date | null
@@ -26371,6 +26451,8 @@ export namespace Prisma {
     isOnBreak: boolean | null
     breakStartedAt: Date | null
     totalBreakSeconds: number | null
+    isOnVacation: boolean | null
+    vacationStartedAt: Date | null
     createdById: string | null
     lastLoginAt: Date | null
     createdAt: Date | null
@@ -26396,6 +26478,8 @@ export namespace Prisma {
     isOnBreak: number
     breakStartedAt: number
     totalBreakSeconds: number
+    isOnVacation: number
+    vacationStartedAt: number
     createdById: number
     lastLoginAt: number
     createdAt: number
@@ -26432,6 +26516,8 @@ export namespace Prisma {
     isOnBreak?: true
     breakStartedAt?: true
     totalBreakSeconds?: true
+    isOnVacation?: true
+    vacationStartedAt?: true
     createdById?: true
     lastLoginAt?: true
     createdAt?: true
@@ -26456,6 +26542,8 @@ export namespace Prisma {
     isOnBreak?: true
     breakStartedAt?: true
     totalBreakSeconds?: true
+    isOnVacation?: true
+    vacationStartedAt?: true
     createdById?: true
     lastLoginAt?: true
     createdAt?: true
@@ -26481,6 +26569,8 @@ export namespace Prisma {
     isOnBreak?: true
     breakStartedAt?: true
     totalBreakSeconds?: true
+    isOnVacation?: true
+    vacationStartedAt?: true
     createdById?: true
     lastLoginAt?: true
     createdAt?: true
@@ -26593,6 +26683,8 @@ export namespace Prisma {
     isOnBreak: boolean
     breakStartedAt: Date | null
     totalBreakSeconds: number
+    isOnVacation: boolean
+    vacationStartedAt: Date | null
     createdById: string | null
     lastLoginAt: Date | null
     createdAt: Date
@@ -26637,6 +26729,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: boolean
     totalBreakSeconds?: boolean
+    isOnVacation?: boolean
+    vacationStartedAt?: boolean
     createdById?: boolean
     lastLoginAt?: boolean
     createdAt?: boolean
@@ -26675,6 +26769,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: boolean
     totalBreakSeconds?: boolean
+    isOnVacation?: boolean
+    vacationStartedAt?: boolean
     createdById?: boolean
     lastLoginAt?: boolean
     createdAt?: boolean
@@ -26702,6 +26798,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: boolean
     totalBreakSeconds?: boolean
+    isOnVacation?: boolean
+    vacationStartedAt?: boolean
     createdById?: boolean
     lastLoginAt?: boolean
     createdAt?: boolean
@@ -26729,13 +26827,15 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: boolean
     totalBreakSeconds?: boolean
+    isOnVacation?: boolean
+    vacationStartedAt?: boolean
     createdById?: boolean
     lastLoginAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "fullName" | "email" | "username" | "phoneNumber" | "passwordHash" | "role" | "status" | "department" | "designation" | "customPermissions" | "isAvailable" | "activeTasksCount" | "seatNumber" | "isOnBreak" | "breakStartedAt" | "totalBreakSeconds" | "createdById" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "fullName" | "email" | "username" | "phoneNumber" | "passwordHash" | "role" | "status" | "department" | "designation" | "customPermissions" | "isAvailable" | "activeTasksCount" | "seatNumber" | "isOnBreak" | "breakStartedAt" | "totalBreakSeconds" | "isOnVacation" | "vacationStartedAt" | "createdById" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | User$createdByArgs<ExtArgs>
     createdUsers?: boolean | User$createdUsersArgs<ExtArgs>
@@ -26795,6 +26895,8 @@ export namespace Prisma {
       isOnBreak: boolean
       breakStartedAt: Date | null
       totalBreakSeconds: number
+      isOnVacation: boolean
+      vacationStartedAt: Date | null
       createdById: string | null
       lastLoginAt: Date | null
       createdAt: Date
@@ -27252,6 +27354,8 @@ export namespace Prisma {
     readonly isOnBreak: FieldRef<"User", 'Boolean'>
     readonly breakStartedAt: FieldRef<"User", 'DateTime'>
     readonly totalBreakSeconds: FieldRef<"User", 'Int'>
+    readonly isOnVacation: FieldRef<"User", 'Boolean'>
+    readonly vacationStartedAt: FieldRef<"User", 'DateTime'>
     readonly createdById: FieldRef<"User", 'String'>
     readonly lastLoginAt: FieldRef<"User", 'DateTime'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
@@ -29593,6 +29697,12 @@ export namespace Prisma {
     taxVatRate: 'taxVatRate',
     enableVat: 'enableVat',
     autoGenerateInvoiceNumber: 'autoGenerateInvoiceNumber',
+    invoiceBankAccountName: 'invoiceBankAccountName',
+    invoiceBankName: 'invoiceBankName',
+    invoiceBankAccountNumber: 'invoiceBankAccountNumber',
+    invoiceBankIban: 'invoiceBankIban',
+    invoiceBankSwiftCode: 'invoiceBankSwiftCode',
+    invoiceTermsAndConditions: 'invoiceTermsAndConditions',
     defaultTaskPriority: 'defaultTaskPriority',
     defaultTaskDueDays: 'defaultTaskDueDays',
     autoAssignTasks: 'autoAssignTasks',
@@ -29686,6 +29796,8 @@ export namespace Prisma {
     isOnBreak: 'isOnBreak',
     breakStartedAt: 'breakStartedAt',
     totalBreakSeconds: 'totalBreakSeconds',
+    isOnVacation: 'isOnVacation',
+    vacationStartedAt: 'vacationStartedAt',
     createdById: 'createdById',
     lastLoginAt: 'lastLoginAt',
     createdAt: 'createdAt',
@@ -31710,6 +31822,12 @@ export namespace Prisma {
     taxVatRate?: FloatFilter<"Setting"> | number
     enableVat?: BoolFilter<"Setting"> | boolean
     autoGenerateInvoiceNumber?: BoolFilter<"Setting"> | boolean
+    invoiceBankAccountName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankAccountNumber?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
+    invoiceTermsAndConditions?: StringNullableFilter<"Setting"> | string | null
     defaultTaskPriority?: StringFilter<"Setting"> | string
     defaultTaskDueDays?: IntFilter<"Setting"> | number
     autoAssignTasks?: BoolFilter<"Setting"> | boolean
@@ -31791,6 +31909,12 @@ export namespace Prisma {
     taxVatRate?: SortOrder
     enableVat?: SortOrder
     autoGenerateInvoiceNumber?: SortOrder
+    invoiceBankAccountName?: SortOrderInput | SortOrder
+    invoiceBankName?: SortOrderInput | SortOrder
+    invoiceBankAccountNumber?: SortOrderInput | SortOrder
+    invoiceBankIban?: SortOrderInput | SortOrder
+    invoiceBankSwiftCode?: SortOrderInput | SortOrder
+    invoiceTermsAndConditions?: SortOrderInput | SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -31875,6 +31999,12 @@ export namespace Prisma {
     taxVatRate?: FloatFilter<"Setting"> | number
     enableVat?: BoolFilter<"Setting"> | boolean
     autoGenerateInvoiceNumber?: BoolFilter<"Setting"> | boolean
+    invoiceBankAccountName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankAccountNumber?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
+    invoiceTermsAndConditions?: StringNullableFilter<"Setting"> | string | null
     defaultTaskPriority?: StringFilter<"Setting"> | string
     defaultTaskDueDays?: IntFilter<"Setting"> | number
     autoAssignTasks?: BoolFilter<"Setting"> | boolean
@@ -31956,6 +32086,12 @@ export namespace Prisma {
     taxVatRate?: SortOrder
     enableVat?: SortOrder
     autoGenerateInvoiceNumber?: SortOrder
+    invoiceBankAccountName?: SortOrderInput | SortOrder
+    invoiceBankName?: SortOrderInput | SortOrder
+    invoiceBankAccountNumber?: SortOrderInput | SortOrder
+    invoiceBankIban?: SortOrderInput | SortOrder
+    invoiceBankSwiftCode?: SortOrderInput | SortOrder
+    invoiceTermsAndConditions?: SortOrderInput | SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -32043,6 +32179,12 @@ export namespace Prisma {
     taxVatRate?: FloatWithAggregatesFilter<"Setting"> | number
     enableVat?: BoolWithAggregatesFilter<"Setting"> | boolean
     autoGenerateInvoiceNumber?: BoolWithAggregatesFilter<"Setting"> | boolean
+    invoiceBankAccountName?: StringNullableWithAggregatesFilter<"Setting"> | string | null
+    invoiceBankName?: StringNullableWithAggregatesFilter<"Setting"> | string | null
+    invoiceBankAccountNumber?: StringNullableWithAggregatesFilter<"Setting"> | string | null
+    invoiceBankIban?: StringNullableWithAggregatesFilter<"Setting"> | string | null
+    invoiceBankSwiftCode?: StringNullableWithAggregatesFilter<"Setting"> | string | null
+    invoiceTermsAndConditions?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     defaultTaskPriority?: StringWithAggregatesFilter<"Setting"> | string
     defaultTaskDueDays?: IntWithAggregatesFilter<"Setting"> | number
     autoAssignTasks?: BoolWithAggregatesFilter<"Setting"> | boolean
@@ -32281,6 +32423,8 @@ export namespace Prisma {
     isOnBreak?: BoolFilter<"User"> | boolean
     breakStartedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     totalBreakSeconds?: IntFilter<"User"> | number
+    isOnVacation?: BoolFilter<"User"> | boolean
+    vacationStartedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdById?: StringNullableFilter<"User"> | string | null
     lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
@@ -32318,6 +32462,8 @@ export namespace Prisma {
     isOnBreak?: SortOrder
     breakStartedAt?: SortOrderInput | SortOrder
     totalBreakSeconds?: SortOrder
+    isOnVacation?: SortOrder
+    vacationStartedAt?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
     lastLoginAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -32358,6 +32504,8 @@ export namespace Prisma {
     isOnBreak?: BoolFilter<"User"> | boolean
     breakStartedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     totalBreakSeconds?: IntFilter<"User"> | number
+    isOnVacation?: BoolFilter<"User"> | boolean
+    vacationStartedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdById?: StringNullableFilter<"User"> | string | null
     lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
@@ -32395,6 +32543,8 @@ export namespace Prisma {
     isOnBreak?: SortOrder
     breakStartedAt?: SortOrderInput | SortOrder
     totalBreakSeconds?: SortOrder
+    isOnVacation?: SortOrder
+    vacationStartedAt?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
     lastLoginAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -32428,6 +32578,8 @@ export namespace Prisma {
     isOnBreak?: BoolWithAggregatesFilter<"User"> | boolean
     breakStartedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     totalBreakSeconds?: IntWithAggregatesFilter<"User"> | number
+    isOnVacation?: BoolWithAggregatesFilter<"User"> | boolean
+    vacationStartedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     createdById?: StringNullableWithAggregatesFilter<"User"> | string | null
     lastLoginAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -34379,6 +34531,12 @@ export namespace Prisma {
     taxVatRate?: number
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: string | null
+    invoiceBankName?: string | null
+    invoiceBankAccountNumber?: string | null
+    invoiceBankIban?: string | null
+    invoiceBankSwiftCode?: string | null
+    invoiceTermsAndConditions?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -34459,6 +34617,12 @@ export namespace Prisma {
     taxVatRate?: number
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: string | null
+    invoiceBankName?: string | null
+    invoiceBankAccountNumber?: string | null
+    invoiceBankIban?: string | null
+    invoiceBankSwiftCode?: string | null
+    invoiceTermsAndConditions?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -34537,6 +34701,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -34617,6 +34787,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -34696,6 +34872,12 @@ export namespace Prisma {
     taxVatRate?: number
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: string | null
+    invoiceBankName?: string | null
+    invoiceBankAccountNumber?: string | null
+    invoiceBankIban?: string | null
+    invoiceBankSwiftCode?: string | null
+    invoiceTermsAndConditions?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -34774,6 +34956,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -34852,6 +35040,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -35103,6 +35297,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35139,6 +35335,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -35173,6 +35371,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35209,6 +35409,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35244,6 +35446,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -35268,6 +35472,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35292,6 +35498,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -36979,6 +37187,12 @@ export namespace Prisma {
     taxVatRate?: SortOrder
     enableVat?: SortOrder
     autoGenerateInvoiceNumber?: SortOrder
+    invoiceBankAccountName?: SortOrder
+    invoiceBankName?: SortOrder
+    invoiceBankAccountNumber?: SortOrder
+    invoiceBankIban?: SortOrder
+    invoiceBankSwiftCode?: SortOrder
+    invoiceTermsAndConditions?: SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -37073,6 +37287,12 @@ export namespace Prisma {
     taxVatRate?: SortOrder
     enableVat?: SortOrder
     autoGenerateInvoiceNumber?: SortOrder
+    invoiceBankAccountName?: SortOrder
+    invoiceBankName?: SortOrder
+    invoiceBankAccountNumber?: SortOrder
+    invoiceBankIban?: SortOrder
+    invoiceBankSwiftCode?: SortOrder
+    invoiceTermsAndConditions?: SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -37150,6 +37370,12 @@ export namespace Prisma {
     taxVatRate?: SortOrder
     enableVat?: SortOrder
     autoGenerateInvoiceNumber?: SortOrder
+    invoiceBankAccountName?: SortOrder
+    invoiceBankName?: SortOrder
+    invoiceBankAccountNumber?: SortOrder
+    invoiceBankIban?: SortOrder
+    invoiceBankSwiftCode?: SortOrder
+    invoiceTermsAndConditions?: SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -37431,6 +37657,8 @@ export namespace Prisma {
     isOnBreak?: SortOrder
     breakStartedAt?: SortOrder
     totalBreakSeconds?: SortOrder
+    isOnVacation?: SortOrder
+    vacationStartedAt?: SortOrder
     createdById?: SortOrder
     lastLoginAt?: SortOrder
     createdAt?: SortOrder
@@ -37460,6 +37688,8 @@ export namespace Prisma {
     isOnBreak?: SortOrder
     breakStartedAt?: SortOrder
     totalBreakSeconds?: SortOrder
+    isOnVacation?: SortOrder
+    vacationStartedAt?: SortOrder
     createdById?: SortOrder
     lastLoginAt?: SortOrder
     createdAt?: SortOrder
@@ -37484,6 +37714,8 @@ export namespace Prisma {
     isOnBreak?: SortOrder
     breakStartedAt?: SortOrder
     totalBreakSeconds?: SortOrder
+    isOnVacation?: SortOrder
+    vacationStartedAt?: SortOrder
     createdById?: SortOrder
     lastLoginAt?: SortOrder
     createdAt?: SortOrder
@@ -40445,6 +40677,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40480,6 +40714,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -40596,6 +40832,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40631,6 +40869,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41542,6 +41782,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41577,6 +41819,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -41724,6 +41968,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41759,6 +42005,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41853,6 +42101,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41888,6 +42138,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -42163,6 +42415,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42198,6 +42452,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42461,6 +42717,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42496,6 +42754,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -42767,6 +43027,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42802,6 +43064,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43538,6 +43802,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -43572,6 +43838,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -43915,6 +44183,12 @@ export namespace Prisma {
     taxVatRate?: number
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: string | null
+    invoiceBankName?: string | null
+    invoiceBankAccountNumber?: string | null
+    invoiceBankIban?: string | null
+    invoiceBankSwiftCode?: string | null
+    invoiceTermsAndConditions?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -43993,6 +44267,12 @@ export namespace Prisma {
     taxVatRate?: number
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: string | null
+    invoiceBankName?: string | null
+    invoiceBankAccountNumber?: string | null
+    invoiceBankIban?: string | null
+    invoiceBankSwiftCode?: string | null
+    invoiceTermsAndConditions?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -44355,6 +44635,8 @@ export namespace Prisma {
     isOnBreak?: BoolFilter<"User"> | boolean
     breakStartedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     totalBreakSeconds?: IntFilter<"User"> | number
+    isOnVacation?: BoolFilter<"User"> | boolean
+    vacationStartedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdById?: StringNullableFilter<"User"> | string | null
     lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
@@ -44612,6 +44894,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -44690,6 +44978,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -45017,6 +45311,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -45052,6 +45348,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -45223,6 +45521,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45258,6 +45558,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45352,6 +45654,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -45387,6 +45691,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -45503,6 +45809,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45538,6 +45846,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45632,6 +45942,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -45667,6 +45979,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -45811,6 +46125,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45846,6 +46162,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45949,6 +46267,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -45984,6 +46304,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -46080,6 +46402,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46115,6 +46439,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46148,6 +46474,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -46183,6 +46511,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -46221,6 +46551,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -46256,6 +46588,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -46463,6 +46797,12 @@ export namespace Prisma {
     taxVatRate?: number
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: string | null
+    invoiceBankName?: string | null
+    invoiceBankAccountNumber?: string | null
+    invoiceBankIban?: string | null
+    invoiceBankSwiftCode?: string | null
+    invoiceTermsAndConditions?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -46542,6 +46882,12 @@ export namespace Prisma {
     taxVatRate?: number
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: string | null
+    invoiceBankName?: string | null
+    invoiceBankAccountNumber?: string | null
+    invoiceBankIban?: string | null
+    invoiceBankSwiftCode?: string | null
+    invoiceTermsAndConditions?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -46869,6 +47215,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46904,6 +47252,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47095,6 +47445,12 @@ export namespace Prisma {
     taxVatRate?: FloatFilter<"Setting"> | number
     enableVat?: BoolFilter<"Setting"> | boolean
     autoGenerateInvoiceNumber?: BoolFilter<"Setting"> | boolean
+    invoiceBankAccountName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankAccountNumber?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
+    invoiceTermsAndConditions?: StringNullableFilter<"Setting"> | string | null
     defaultTaskPriority?: StringFilter<"Setting"> | string
     defaultTaskDueDays?: IntFilter<"Setting"> | number
     autoAssignTasks?: BoolFilter<"Setting"> | boolean
@@ -47336,6 +47692,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -47371,6 +47729,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -47626,6 +47986,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47661,6 +48023,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48424,6 +48788,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     createdById?: string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
@@ -48619,6 +48985,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48653,6 +49021,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48687,6 +49057,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49281,6 +49653,8 @@ export namespace Prisma {
     isOnBreak?: boolean
     breakStartedAt?: Date | string | null
     totalBreakSeconds?: number
+    isOnVacation?: boolean
+    vacationStartedAt?: Date | string | null
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49356,6 +49730,12 @@ export namespace Prisma {
     taxVatRate?: number
     enableVat?: boolean
     autoGenerateInvoiceNumber?: boolean
+    invoiceBankAccountName?: string | null
+    invoiceBankName?: string | null
+    invoiceBankAccountNumber?: string | null
+    invoiceBankIban?: string | null
+    invoiceBankSwiftCode?: string | null
+    invoiceTermsAndConditions?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -49501,6 +49881,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49536,6 +49918,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49570,6 +49954,8 @@ export namespace Prisma {
     isOnBreak?: BoolFieldUpdateOperationsInput | boolean
     breakStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     totalBreakSeconds?: IntFieldUpdateOperationsInput | number
+    isOnVacation?: BoolFieldUpdateOperationsInput | boolean
+    vacationStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49704,6 +50090,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -49783,6 +50175,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -49861,6 +50259,12 @@ export namespace Prisma {
     taxVatRate?: FloatFieldUpdateOperationsInput | number
     enableVat?: BoolFieldUpdateOperationsInput | boolean
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
+    invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean

@@ -3,6 +3,9 @@ import { prisma } from "../../database/index.js";
 import { signToken } from "./auth.utils.js";
 import type { LoginInput } from "./auth.schema.js";
 import { getPermittedModulesForRole } from "../user/user.constants.js";
+import { notifyStaffStatusChange, type StaffDutyEvent } from "../staff-management/staff-status-notifier.js";
+
+export type AvailabilityMode = "ONLINE" | "OFFLINE" | "VACATION";
 
 export interface AuthUserResponse {
   id: string;
@@ -17,6 +20,8 @@ export interface AuthUserResponse {
   isOnBreak?: boolean;
   breakStartedAt?: string | null;
   totalBreakSeconds?: number;
+  isOnVacation?: boolean;
+  vacationStartedAt?: string | null;
   organisationId: string | null;
   organisation: {
     id: string;
@@ -211,6 +216,8 @@ export async function authenticateUser(input: LoginInput): Promise<LoginResult> 
     isOnBreak: user.isOnBreak ?? false,
     breakStartedAt: user.breakStartedAt ? user.breakStartedAt.toISOString() : null,
     totalBreakSeconds: user.totalBreakSeconds ?? 0,
+    isOnVacation: user.isOnVacation ?? false,
+    vacationStartedAt: user.vacationStartedAt ? user.vacationStartedAt.toISOString() : null,
     organisationId: user.organisationId,
     organisation: user.organisation
       ? {
@@ -265,6 +272,8 @@ export async function getMe(userId: string): Promise<AuthUserResponse> {
     isOnBreak: user.isOnBreak ?? false,
     breakStartedAt: user.breakStartedAt ? user.breakStartedAt.toISOString() : null,
     totalBreakSeconds: user.totalBreakSeconds ?? 0,
+    isOnVacation: user.isOnVacation ?? false,
+    vacationStartedAt: user.vacationStartedAt ? user.vacationStartedAt.toISOString() : null,
     organisationId: user.organisationId,
     organisation: user.organisation
       ? {
@@ -283,12 +292,78 @@ export async function getMe(userId: string): Promise<AuthUserResponse> {
 }
 
 /**
- * Updates a user's operational online/offline availability status.
+ * Updates a user's operational availability status (Online / Offline / Vacation)
+ * and notifies all organization members with access to Staff Management.
  */
-export async function updateUserAvailability(userId: string, isAvailable: boolean) {
+export async function updateUserAvailability(
+  userId: string,
+  input: boolean | AvailabilityMode
+) {
+  const targetMode: AvailabilityMode =
+    typeof input === "boolean" ? (input ? "ONLINE" : "OFFLINE") : input;
+
+  const current = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      isAvailable: true,
+      isOnBreak: true,
+      breakStartedAt: true,
+      totalBreakSeconds: true,
+      isOnVacation: true,
+      vacationStartedAt: true,
+    },
+  });
+
+  if (!current) {
+    throw new Error("User not found");
+  }
+
+  const prevMode: AvailabilityMode = current.isOnVacation
+    ? "VACATION"
+    : current.isAvailable
+    ? "ONLINE"
+    : "OFFLINE";
+
+  let additionalBreakSeconds = 0;
+  if (current.isOnBreak && current.breakStartedAt) {
+    additionalBreakSeconds = Math.max(
+      0,
+      Math.floor((Date.now() - new Date(current.breakStartedAt).getTime()) / 1000)
+    );
+  }
+
+  const nextData =
+    targetMode === "VACATION"
+      ? {
+          isAvailable: false,
+          isOnVacation: true,
+          vacationStartedAt: current.isOnVacation && current.vacationStartedAt ? current.vacationStartedAt : new Date(),
+          isOnBreak: false,
+          breakStartedAt: null,
+          totalBreakSeconds: (current.totalBreakSeconds || 0) + additionalBreakSeconds,
+        }
+      : targetMode === "ONLINE"
+      ? {
+          isAvailable: true,
+          isOnVacation: false,
+          vacationStartedAt: null,
+          isOnBreak: false,
+          breakStartedAt: null,
+          totalBreakSeconds: (current.totalBreakSeconds || 0) + additionalBreakSeconds,
+        }
+      : {
+          isAvailable: false,
+          isOnVacation: false,
+          vacationStartedAt: null,
+          isOnBreak: false,
+          breakStartedAt: null,
+          totalBreakSeconds: (current.totalBreakSeconds || 0) + additionalBreakSeconds,
+        };
+
   const updated = await prisma.user.update({
     where: { id: userId },
-    data: { isAvailable },
+    data: nextData,
     select: {
       id: true,
       fullName: true,
@@ -297,59 +372,16 @@ export async function updateUserAvailability(userId: string, isAvailable: boolea
       department: true,
       organisationId: true,
       isAvailable: true,
+      isOnBreak: true,
+      isOnVacation: true,
+      vacationStartedAt: true,
       status: true,
     },
   });
 
-  // When staff changes online/offline status, notify ADMIN and SUPER_ADMIN
-  try {
-    if (
-      updated.organisationId &&
-      (updated.role === "STAFF" ||
-        updated.role === "SALES_STAFF" ||
-        updated.role === "ACCOUNTANT" ||
-        updated.role === "ADMIN")
-    ) {
-      const staffName = updated.fullName || updated.username;
-      const statusLabel = isAvailable ? "Online" : "Offline";
-      let roleLabel = "Operations Staff";
-      if (updated.role === "SALES_STAFF") roleLabel = "Sales Staff";
-      else if (updated.role === "ACCOUNTANT") roleLabel = "Accountant";
-      else if (updated.role === "ADMIN") roleLabel = "Admin";
-      const deptLabel = updated.department ? ` (${updated.department})` : "";
-      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-      const notifTitle = `Staff ${statusLabel}: ${staffName}`;
-      const notifMsg = `${staffName} (${roleLabel}${deptLabel}) marked their status as ${statusLabel} at ${timeStr}. ${
-        isAvailable ? "Now available for assignments." : "Currently away from duty."
-      }`;
-
-      // Notify Super Admin
-      await prisma.systemNotification.create({
-        data: {
-          title: notifTitle,
-          message: notifMsg,
-          type: "STAFF_STATUS",
-          referenceId: updated.id,
-          recipientRole: "SUPER_ADMIN",
-          organisationId: updated.organisationId,
-        },
-      });
-
-      // Notify Admin
-      await prisma.systemNotification.create({
-        data: {
-          title: notifTitle,
-          message: notifMsg,
-          type: "STAFF_STATUS",
-          referenceId: updated.id,
-          recipientRole: "ADMIN",
-          organisationId: updated.organisationId,
-        },
-      });
-    }
-  } catch (notifErr) {
-    console.warn("Failed to create staff status notification:", notifErr);
+  if (prevMode !== targetMode || current.isOnBreak) {
+    const event: StaffDutyEvent = targetMode;
+    await notifyStaffStatusChange({ staffUserId: updated.id, event, actorUserId: userId });
   }
 
   return updated;
@@ -485,6 +517,9 @@ export async function toggleUserBreak(userId: string, action: "start" | "end") {
     const updated = await prisma.user.update({
       where: { id: userId },
       data: {
+        isAvailable: true,
+        isOnVacation: false,
+        vacationStartedAt: null,
         isOnBreak: true,
         breakStartedAt: new Date(),
       },
@@ -492,11 +527,17 @@ export async function toggleUserBreak(userId: string, action: "start" | "end") {
         id: true,
         fullName: true,
         username: true,
+        isAvailable: true,
+        isOnVacation: true,
+        vacationStartedAt: true,
         isOnBreak: true,
         breakStartedAt: true,
         totalBreakSeconds: true,
       },
     });
+    if (!user.isOnBreak) {
+      await notifyStaffStatusChange({ staffUserId: userId, event: "BREAK_START", actorUserId: userId });
+    }
     return updated;
   } else {
     let additionalSeconds = 0;
@@ -515,11 +556,17 @@ export async function toggleUserBreak(userId: string, action: "start" | "end") {
         id: true,
         fullName: true,
         username: true,
+        isAvailable: true,
+        isOnVacation: true,
+        vacationStartedAt: true,
         isOnBreak: true,
         breakStartedAt: true,
         totalBreakSeconds: true,
       },
     });
+    if (user.isOnBreak) {
+      await notifyStaffStatusChange({ staffUserId: userId, event: "BREAK_END", actorUserId: userId });
+    }
     return updated;
   }
 }

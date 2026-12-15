@@ -51,6 +51,12 @@ export interface SettingData {
   taxVatRate: number;
   enableVat: boolean;
   autoGenerateInvoiceNumber: boolean;
+  invoiceBankAccountName: string | null;
+  invoiceBankName: string | null;
+  invoiceBankAccountNumber: string | null;
+  invoiceBankIban: string | null;
+  invoiceBankSwiftCode: string | null;
+  invoiceTermsAndConditions: string | null;
 
   // Task Settings
   defaultTaskPriority: string;

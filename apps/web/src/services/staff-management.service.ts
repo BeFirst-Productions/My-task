@@ -6,6 +6,7 @@ export type StaffLiveStatus =
   | "OVERTIME"
   | "AVAILABLE"
   | "ON_BREAK"
+  | "ON_VACATION"
   | "OFFLINE";
 
 export interface StaffCardData {
@@ -28,6 +29,12 @@ export interface StaffCardData {
     name: string;
     category?: string | null;
   } | null;
+  lastCompletedTask?: {
+    taskName: string;
+    clientName?: string | null;
+    clientId?: string | null;
+    completedAt?: string | null;
+  } | null;
   timer: {
     elapsedSeconds: number;
     targetMinutes: number;
@@ -43,6 +50,8 @@ export interface StaffCardData {
   isOnBreak?: boolean;
   breakStartedAt?: string | null;
   breakDurationSeconds?: number;
+  isOnVacation?: boolean;
+  vacationStartedAt?: string | null;
   isTimerPaused?: boolean;
   isOffline?: boolean;
 }
@@ -113,7 +122,7 @@ export async function fetchStaffManagement(
 
 export async function updateStaffStatus(
   userId: string,
-  status: StaffLiveStatus | "TOGGLE_BREAK" | "TOGGLE_AVAILABLE"
+  status: StaffLiveStatus | "TOGGLE_BREAK" | "TOGGLE_AVAILABLE" | "TOGGLE_VACATION"
 ): Promise<{ success: boolean; message?: string }> {
   try {
     const res = await fetch(`/api/staff-management/${userId}/status`, {

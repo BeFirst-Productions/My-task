@@ -98,14 +98,23 @@ export async function updateAvailabilityHandler(request: FastifyRequest, reply: 
       });
     }
 
-    const body = request.body as { isAvailable?: boolean };
-    const isAvailable = Boolean(body?.isAvailable);
+    const body = request.body as {
+      isAvailable?: boolean;
+      status?: "ONLINE" | "OFFLINE" | "VACATION";
+      mode?: "ONLINE" | "OFFLINE" | "VACATION";
+    };
+    const requestedMode = body?.mode || body?.status;
+    const input =
+      requestedMode === "ONLINE" || requestedMode === "OFFLINE" || requestedMode === "VACATION"
+        ? requestedMode
+        : Boolean(body?.isAvailable);
 
-    const updated = await updateUserAvailability(userId, isAvailable);
+    const updated = await updateUserAvailability(userId, input);
+    const label = updated.isOnVacation ? "On Vacation" : updated.isAvailable ? "Online" : "Offline";
 
     return reply.status(200).send({
       success: true,
-      message: `Staff availability updated to ${isAvailable ? "Online" : "Offline"}`,
+      message: `Staff availability updated to ${label}`,
       data: updated,
     });
   } catch (error) {

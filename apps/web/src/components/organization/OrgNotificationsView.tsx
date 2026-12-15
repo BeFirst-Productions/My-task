@@ -2230,7 +2230,9 @@ export function OrgNotificationsView({
                   </div>
                 ) : ((activeDetails as SystemNotificationItem).type === "STAFF_STATUS" ||
                   (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("online") ||
-                  (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("offline")) ? (
+                  (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("offline") ||
+                  (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("vacation") ||
+                  (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("on break")) ? (
                   <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                       Staff Availability &amp; Duty Status
@@ -2282,9 +2284,14 @@ export function OrgNotificationsView({
                         onNavigateTab("doc-list");
                       } else if (
                         item.type === "STAFF_STATUS" ||
-                        item.type === "WORK_ORDER" ||
                         item.title?.toLowerCase().includes("online") ||
                         item.title?.toLowerCase().includes("offline") ||
+                        item.title?.toLowerCase().includes("vacation") ||
+                        item.title?.toLowerCase().includes("on break")
+                      ) {
+                        onNavigateTab("staff-management");
+                      } else if (
+                        item.type === "WORK_ORDER" ||
                         item.title?.toLowerCase().includes("work order")
                       ) {
                         onNavigateTab("work-orders");
@@ -2301,8 +2308,10 @@ export function OrgNotificationsView({
                         ? "Open Document Repository →"
                         : ((activeDetails as SystemNotificationItem).type === "STAFF_STATUS" ||
                           (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("online") ||
-                          (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("offline"))
-                        ? "Open Work Orders & Staff Board →"
+                          (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("offline") ||
+                          (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("vacation") ||
+                          (activeDetails as SystemNotificationItem).title?.toLowerCase().includes("on break"))
+                        ? "Open Staff Management →"
                         : "Open Task Board →"}
                     </span>
                   </button>

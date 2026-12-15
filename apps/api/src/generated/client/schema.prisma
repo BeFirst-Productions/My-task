@@ -91,6 +91,7 @@ model ServiceItem {
   currency       String   @default("AED") @map("currency")
   governmentFee  Decimal? @default(0.00) @map("government_fee") @db.Decimal(12, 2)
   serviceFee     Decimal? @default(0.00) @map("service_fee") @db.Decimal(12, 2)
+  vat            Decimal? @map("vat") @db.Decimal(5, 2)
   isActive       Boolean  @default(true) @map("is_active")
   status         String   @default("ACTIVE") @map("status")
   createdAt      DateTime @default(now()) @map("created_at")
@@ -586,6 +587,12 @@ model Setting {
   taxVatRate                Float   @default(5.0) @map("tax_vat_rate")
   enableVat                 Boolean @default(true) @map("enable_vat")
   autoGenerateInvoiceNumber Boolean @default(true) @map("auto_generate_invoice_number")
+  invoiceBankAccountName    String? @map("invoice_bank_account_name")
+  invoiceBankName           String? @map("invoice_bank_name")
+  invoiceBankAccountNumber  String? @map("invoice_bank_account_number")
+  invoiceBankIban           String? @map("invoice_bank_iban")
+  invoiceBankSwiftCode      String? @map("invoice_bank_swift_code")
+  invoiceTermsAndConditions String? @map("invoice_terms_and_conditions") @db.Text
 
   // Task Settings
   defaultTaskPriority          String  @default("Medium") @map("default_task_priority")
@@ -735,11 +742,13 @@ model User {
   isAvailable      Boolean @default(true) @map("is_available")
   activeTasksCount Int     @default(0) @map("active_tasks_count")
 
-  // Staff Seat Number & Live Break tracking
+  // Staff Seat Number & Live Break / Vacation tracking
   seatNumber        String?   @map("seat_number")
   isOnBreak         Boolean   @default(false) @map("is_on_break")
   breakStartedAt    DateTime? @map("break_started_at")
   totalBreakSeconds Int       @default(0) @map("total_break_seconds")
+  isOnVacation      Boolean   @default(false) @map("is_on_vacation")
+  vacationStartedAt DateTime? @map("vacation_started_at")
 
   // Self relation: tracked creator (e.g. Platform Owner created Super Admin, Super Admin created Admin/Staff)
   createdById  String? @map("created_by_id")

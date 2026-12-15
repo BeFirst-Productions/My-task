@@ -21,6 +21,10 @@ import {
   TrendingUp,
   AlertTriangle,
   Flame,
+  Briefcase,
+  ClipboardCheck,
+  Palmtree,
+  Calendar,
 } from "lucide-react";
 import {
   fetchStaffManagement,
@@ -39,6 +43,43 @@ function formatSeconds(totalSeconds: number): string {
     return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   }
   return `${pad(minutes)}:${pad(seconds)}`;
+}
+
+function formatCompletedTime(isoDate?: string | null): string {
+  if (!isoDate) return "";
+  const date = new Date(isoDate);
+  if (isNaN(date.getTime())) return "";
+
+  const diffMins = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatVacationStart(isoDate?: string | null): { dateLabel: string; timeLabel: string; daysLabel: string } | null {
+  if (!isoDate) return null;
+  const date = new Date(isoDate);
+  if (isNaN(date.getTime())) return null;
+
+  const dateLabel = date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  const timeLabel = date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const diffDays = Math.max(0, Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24)));
+  const daysLabel = diffDays === 0 ? "Started Today" : diffDays === 1 ? "1 day away" : `${diffDays} days away`;
+
+  return { dateLabel, timeLabel, daysLabel };
 }
 
 interface StaffManagementViewProps {
@@ -191,10 +232,12 @@ export function StaffManagementView({
       OVERTIME: 0,
       AVAILABLE: 0,
       ON_BREAK: 0,
+      ON_VACATION: 0,
       OFFLINE: 0,
     };
     staffList.forEach((s) => {
-      if (s.isOffline || s.status === "OFFLINE") c.OFFLINE++;
+      if (s.isOnVacation || s.status === "ON_VACATION") c.ON_VACATION++;
+      else if (s.isOffline || s.status === "OFFLINE") c.OFFLINE++;
       else if (s.isOnBreak || s.status === "ON_BREAK") c.ON_BREAK++;
       else if (s.status === "WORKING") c.WORKING++;
       else if (s.status === "ALMOST_DUE") c.ALMOST_DUE++;
@@ -304,6 +347,22 @@ export function StaffManagementView({
           progressBar: "bg-purple-500",
           timerBg: "bg-purple-500/10 border-purple-500/20",
           timerText: "text-purple-800 dark:text-purple-300",
+        };
+      case "ON_VACATION":
+        return {
+          cardBg:
+            "bg-gradient-to-b from-orange-500/[0.09] via-amber-500/[0.03] to-white dark:from-orange-950/35 dark:via-[#1a120d] dark:to-[#130d09] border-orange-500/30 dark:border-orange-500/20 shadow-sm hover:shadow-xl hover:shadow-orange-500/10 hover:border-orange-500/50",
+          badge:
+            "bg-orange-500/15 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 border border-orange-500/30 dark:border-orange-700/50",
+          dotColor: "bg-orange-500",
+          seatPill:
+            "bg-orange-500/10 text-orange-800 dark:text-orange-300 border border-orange-500/25",
+          seatIcon: "text-orange-600 dark:text-orange-400",
+          seatText: "text-orange-800 dark:text-orange-300",
+          avatarGradient: "from-orange-500 to-amber-600 text-white ring-2 ring-orange-500/40",
+          progressBar: "bg-orange-500",
+          timerBg: "bg-orange-500/10 border-orange-500/20",
+          timerText: "text-orange-800 dark:text-orange-300",
         };
       default:
         return {
@@ -466,6 +525,23 @@ export function StaffManagementView({
           </span>
         </button>
 
+        {/* On Vacation */}
+        <button
+          type="button"
+          onClick={() => setSelectedStatus("ON_VACATION")}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+            selectedStatus === "ON_VACATION"
+              ? "bg-orange-600 text-white shadow-sm shadow-orange-600/30 ring-2 ring-orange-500/30"
+              : "bg-orange-500/10 text-orange-800 dark:text-orange-300 border border-orange-500/25 hover:bg-orange-500/20"
+          }`}
+        >
+          <Palmtree className="h-3.5 w-3.5 text-orange-500" />
+          <span>On Vacation</span>
+          <span className="px-1.5 py-0.2 rounded-md bg-orange-500/20 text-[10px] font-mono">
+            {counts.ON_VACATION}
+          </span>
+        </button>
+
         {/* Offline */}
         <button
           type="button"
@@ -568,9 +644,10 @@ export function StaffManagementView({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {staffList.map((staff) => {
-            const isOffline = staff.status === "OFFLINE" || staff.isOffline;
-            const isOnBreak = staff.status === "ON_BREAK" || staff.isOnBreak;
-            const isAvailable = staff.status === "AVAILABLE" && !isOffline && !isOnBreak;
+            const isOnVacation = staff.status === "ON_VACATION" || staff.isOnVacation;
+            const isOffline = !isOnVacation && (staff.status === "OFFLINE" || staff.isOffline);
+            const isOnBreak = !isOnVacation && (staff.status === "ON_BREAK" || staff.isOnBreak);
+            const isAvailable = staff.status === "AVAILABLE" && !isOffline && !isOnBreak && !isOnVacation;
             const styles = getStatusStyles(staff.status, isOffline);
 
             // Compute elapsed progress percentage (target is 30 mins)
@@ -606,7 +683,13 @@ export function StaffManagementView({
                         {/* Live micro-status indicator attached to avatar corner */}
                         <span
                           className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full ring-2 ring-white dark:ring-[#0e121d] flex items-center justify-center ${
-                            isOffline ? "bg-slate-400" : isOnBreak ? "bg-purple-400" : "bg-emerald-500"
+                            isOnVacation
+                              ? "bg-orange-500"
+                              : isOffline
+                              ? "bg-slate-400"
+                              : isOnBreak
+                              ? "bg-purple-400"
+                              : "bg-emerald-500"
                           }`}
                         />
                       </div>
@@ -625,12 +708,22 @@ export function StaffManagementView({
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-tight ${styles.badge}`}
                           >
-                            {isOnBreak ? (
+                            {isOnVacation ? (
+                              <Palmtree className="h-3 w-3" />
+                            ) : isOnBreak ? (
                               <Coffee className="h-3 w-3" />
                             ) : (
                               <span className={`h-1.5 w-1.5 rounded-full ${styles.dotColor}`} />
                             )}
-                            <span>{isOffline ? "Not Online" : staff.statusLabel}</span>
+                            <span>
+                              {isOnVacation
+                                ? "On Vacation"
+                                : isOffline
+                                ? "Not Online"
+                                : isAvailable
+                                ? "Available to Work"
+                                : staff.statusLabel}
+                            </span>
                           </span>
                         </div>
                       </div>
@@ -665,7 +758,7 @@ export function StaffManagementView({
                   </div>
 
                   {/* ── CARD MIDDLE: Task & Client Engagement ── */}
-                  {!isAvailable && !isOffline && (staff.currentClient || staff.currentService) ? (
+                  {!isAvailable && !isOffline && !isOnVacation && (staff.currentClient || staff.currentService) ? (
                     /* Active Work Assignment Details */
                     <div className="space-y-2 mb-4 p-3 rounded-2xl bg-white/75 dark:bg-black/20 border border-black/[0.04] dark:border-white/[0.04] shadow-2xs">
                       {/* Client Row */}
@@ -712,33 +805,130 @@ export function StaffManagementView({
                       </div>
                     </div>
                   ) : isAvailable ? (
-                    /* Creative Standby Showcase for Available Staff */
-                    <div className="mb-4 p-3.5 rounded-2xl bg-sky-500/[0.08] dark:bg-sky-950/30 border border-sky-500/20 flex items-center justify-between gap-3 shadow-2xs">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25 shrink-0">
-                          <UserCheck className="h-4 w-4" />
+                    /* Organized Available-to-Work Card: Status + Last Completed Task (No inline assign button) */
+                    <div className="mb-4 p-3 rounded-2xl bg-sky-500/[0.08] dark:bg-sky-950/30 border border-sky-500/20 space-y-2.5 shadow-2xs">
+                      {/* Row 1: Available to Work Status Banner with Matching Icon */}
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-emerald-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25 shrink-0 shadow-2xs">
+                            <Briefcase className="h-4 w-4" />
+                            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0c1524]" />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-xs font-black text-sky-950 dark:text-sky-200 block leading-tight truncate">
+                              Available to Work
+                            </span>
+                            <span className="text-[10px] font-medium text-sky-700/80 dark:text-sky-300/80 block mt-0.5 truncate">
+                              Online • Ready for next assignment
+                            </span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="text-xs font-black text-sky-900 dark:text-sky-300 block leading-none">
-                            Standby • Ready for Work
-                          </span>
-                          <span className="text-[10px] text-sky-700/80 dark:text-sky-300/80 mt-0.5 block">
-                            Staff is online and available for new client assignments.
-                          </span>
-                        </div>
+
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 shrink-0">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          Ready
+                        </span>
                       </div>
 
-                      {/* Quick Assign Shortcut for Admin */}
-                      <button
-                        type="button"
-                        onClick={() => setShowCreateTaskModal(true)}
-                        className="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-extrabold shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer"
-                        title="Assign work to this staff member"
-                      >
-                        + Assign
-                      </button>
+                      {/* Row 2: Last Completed Task Summary */}
+                      <div className="pt-2.5 border-t border-sky-500/15 dark:border-white/[0.06] flex items-start gap-2">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/90 dark:bg-sky-900/40 text-emerald-600 dark:text-emerald-400 border border-sky-500/20 shrink-0 mt-0.5 shadow-2xs">
+                          <ClipboardCheck className="h-3.5 w-3.5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[9px] uppercase tracking-wider font-extrabold text-sky-700/75 dark:text-sky-300/75 leading-none">
+                              Last Completed Task
+                            </span>
+                            {staff.lastCompletedTask?.completedAt && (
+                              <span className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 shrink-0 leading-none">
+                                {formatCompletedTime(staff.lastCompletedTask.completedAt)}
+                              </span>
+                            )}
+                          </div>
+
+                          {staff.lastCompletedTask ? (
+                            <div className="mt-1">
+                              <p
+                                className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate leading-snug"
+                                title={staff.lastCompletedTask.taskName}
+                              >
+                                {staff.lastCompletedTask.taskName}
+                              </p>
+                              {(staff.lastCompletedTask.clientName || staff.lastCompletedTask.clientId) && (
+                                <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                                  <Building2 className="h-2.5 w-2.5 text-sky-500 shrink-0" />
+                                  <span className="truncate font-semibold">
+                                    {staff.lastCompletedTask.clientName || "Client Account"}
+                                  </span>
+                                  {staff.lastCompletedTask.clientId && (
+                                    <span className="font-mono text-[9.5px] font-bold text-sky-700 dark:text-sky-300 bg-white/80 dark:bg-black/25 px-1.5 py-0.2 rounded border border-sky-500/15 shrink-0">
+                                      {staff.lastCompletedTask.clientId}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1 truncate">
+                              No completed tasks recorded yet
+                            </p>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  ) : isOnBreak ? (
+                  ) : isOnVacation ? (() => {
+                    const vacInfo = formatVacationStart(staff.vacationStartedAt);
+                    return (
+                      /* Organized Vacation Leave Status Box */
+                      <div className="mb-4 p-3 rounded-2xl bg-orange-500/[0.08] dark:bg-orange-950/30 border border-orange-500/20 space-y-2.5 shadow-2xs">
+                        {/* Row 1: Vacation Banner */}
+                        <div className="flex items-center justify-between gap-2.5">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/25 shrink-0 shadow-2xs">
+                              <Palmtree className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <span className="text-xs font-black text-orange-950 dark:text-orange-200 block leading-tight truncate">
+                                On Vacation
+                              </span>
+                              <span className="text-[10px] font-medium text-orange-700/85 dark:text-orange-300/80 block mt-0.5 truncate">
+                                Away on leave • Unavailable for tasks
+                              </span>
+                            </div>
+                          </div>
+
+                          {vacInfo && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-orange-500/15 text-orange-800 dark:text-orange-300 border border-orange-500/25 shrink-0">
+                              {vacInfo.daysLabel}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Row 2: Vacation Start Date */}
+                        <div className="pt-2.5 border-t border-orange-500/15 dark:border-white/[0.06] flex items-center gap-2">
+                          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/90 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 border border-orange-500/20 shrink-0 shadow-2xs">
+                            <Calendar className="h-3.5 w-3.5" />
+                          </div>
+                          <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
+                            <div>
+                              <span className="text-[9px] uppercase tracking-wider font-extrabold text-orange-700/75 dark:text-orange-300/75 block leading-none">
+                                Vacation Started
+                              </span>
+                              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 mt-1 leading-none">
+                                {vacInfo ? vacInfo.dateLabel : "Date not recorded"}
+                              </p>
+                            </div>
+                            {vacInfo && (
+                              <span className="text-[10px] font-mono font-bold text-orange-700 dark:text-orange-300 bg-white/80 dark:bg-black/25 px-1.5 py-0.5 rounded border border-orange-500/15 shrink-0">
+                                {vacInfo.timeLabel}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })() : isOnBreak ? (
                     /* On Break Information Box */
                     <div className="mb-4 p-3 rounded-2xl bg-purple-500/[0.08] dark:bg-purple-950/30 border border-purple-500/20 flex items-center gap-2.5 shadow-2xs">
                       <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/25 shrink-0">
@@ -773,7 +963,23 @@ export function StaffManagementView({
 
                 {/* ── CARD BOTTOM: Timer & Execution Progress Bar ── */}
                 <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.06]">
-                  {isOnBreak ? (
+                  {isOnVacation ? (() => {
+                    const vacFooter = formatVacationStart(staff.vacationStartedAt);
+                    return (
+                      // 🌴 On Vacation Status
+                      <div className="flex items-center justify-between text-xs font-bold text-orange-700 dark:text-orange-300">
+                        <div className="flex items-center gap-1.5">
+                          <Palmtree className="h-4 w-4 text-orange-500" />
+                          <span className="text-xs font-extrabold">
+                            {vacFooter ? `Since ${vacFooter.dateLabel}` : "On Vacation"}
+                          </span>
+                        </div>
+                        <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-700 dark:text-orange-300 font-extrabold border border-orange-500/25">
+                          On Leave
+                        </span>
+                      </div>
+                    );
+                  })() : isOnBreak ? (
                     // ☕ On Break Status
                     <div className="flex items-center justify-between text-xs font-black text-purple-700 dark:text-purple-300">
                       <div className="flex items-center gap-2">
@@ -798,14 +1004,14 @@ export function StaffManagementView({
                       <span className="text-[10px] opacity-75">Offline</span>
                     </div>
                   ) : isAvailable ? (
-                    // 🔵 Available / Free Status
+                    // 🔵 Available to Work Footer
                     <div className="flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300">
                       <div className="flex items-center gap-1.5">
-                        <CheckCircle2 className="h-4 w-4 text-sky-500" />
-                        <span className="text-xs font-extrabold">Available for Duty</span>
+                        <UserCheck className="h-4 w-4 text-sky-500" />
+                        <span className="text-xs font-extrabold">Available to Work</span>
                       </div>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 font-extrabold border border-sky-500/25">
-                        Free
+                      <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 font-extrabold border border-sky-500/25">
+                        Standby
                       </span>
                     </div>
                   ) : (

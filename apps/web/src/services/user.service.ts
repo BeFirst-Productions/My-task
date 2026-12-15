@@ -35,6 +35,9 @@ export interface UserItem {
   department: string | null;
   designation: string | null;
   isAvailable?: boolean;
+  isOnBreak?: boolean;
+  isOnVacation?: boolean;
+  vacationStartedAt?: string | null;
   activeTasksCount?: number;
   lastLoginAt: string | null;
   createdAt: string;

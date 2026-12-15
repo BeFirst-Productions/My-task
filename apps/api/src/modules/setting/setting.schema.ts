@@ -49,6 +49,12 @@ export const updateSettingInputSchema = z.object({
   taxVatRate: z.number().min(0).max(100).optional(),
   enableVat: z.boolean().optional(),
   autoGenerateInvoiceNumber: z.boolean().optional(),
+  invoiceBankAccountName: z.string().max(200).nullable().optional(),
+  invoiceBankName: z.string().max(200).nullable().optional(),
+  invoiceBankAccountNumber: z.string().max(100).nullable().optional(),
+  invoiceBankIban: z.string().max(64).nullable().optional(),
+  invoiceBankSwiftCode: z.string().max(32).nullable().optional(),
+  invoiceTermsAndConditions: z.string().max(20000).nullable().optional(),
 
   // Task Settings
   defaultTaskPriority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),

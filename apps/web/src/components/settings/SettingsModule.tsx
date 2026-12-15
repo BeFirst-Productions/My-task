@@ -42,8 +42,10 @@ import {
   HelpCircle,
   Info,
   Moon,
+  Landmark,
 } from "lucide-react";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { InvoiceTermsEditor } from "./InvoiceTermsEditor";
 import {
   SettingData,
   UpdateSettingPayload,
@@ -444,6 +446,12 @@ export function SettingsModule({
         taxVatRate: settings.taxVatRate,
         enableVat: settings.enableVat,
         autoGenerateInvoiceNumber: settings.autoGenerateInvoiceNumber,
+        invoiceBankAccountName: settings.invoiceBankAccountName?.trim() || null,
+        invoiceBankName: settings.invoiceBankName?.trim() || null,
+        invoiceBankAccountNumber: settings.invoiceBankAccountNumber?.trim() || null,
+        invoiceBankIban: settings.invoiceBankIban?.trim() || null,
+        invoiceBankSwiftCode: settings.invoiceBankSwiftCode?.trim() || null,
+        invoiceTermsAndConditions: settings.invoiceTermsAndConditions?.trim() || null,
         defaultTaskPriority: settings.defaultTaskPriority,
         defaultTaskDueDays: settings.defaultTaskDueDays,
         autoAssignTasks: settings.autoAssignTasks,
@@ -1352,10 +1360,127 @@ export function SettingsModule({
                           />
                         </button>
                       </div>
+
+                      {/* Bank Remittance Details (Only Account Name, Bank, A/C Number, IBAN, SWIFT Code) */}
+                      <div className="pt-3 border-t border-slate-100 dark:border-[#1c1f2b] space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <Landmark className="h-3.5 w-3.5 text-amber-500" />
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                              Bank Remittance Details
+                            </span>
+                            <Tooltip content="Official bank details printed on client invoices and proforma quotations.">
+                              <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
+                                <HelpCircle className="h-3 w-3" />
+                              </span>
+                            </Tooltip>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const el = document.getElementById("invoice-terms-settings");
+                              if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                            }}
+                            className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+                          >
+                            Terms &amp; Conditions ↓
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {/* Account Name */}
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                              Account Name
+                            </label>
+                            <input
+                              type="text"
+                              value={settings.invoiceBankAccountName || ""}
+                              onChange={(e) => updateField("invoiceBankAccountName", e.target.value)}
+                              placeholder="e.g. International Business Hub LLC"
+                              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+
+                          {/* Bank */}
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                              Bank
+                            </label>
+                            <input
+                              type="text"
+                              value={settings.invoiceBankName || ""}
+                              onChange={(e) => updateField("invoiceBankName", e.target.value)}
+                              placeholder="e.g. Emirates NBD Bank PJSC"
+                              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+
+                          {/* A/C Number */}
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                              A/C Number
+                            </label>
+                            <input
+                              type="text"
+                              value={settings.invoiceBankAccountNumber || ""}
+                              onChange={(e) => updateField("invoiceBankAccountNumber", e.target.value)}
+                              placeholder="e.g. 1015489203101"
+                              className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+
+                          {/* SWIFT Code */}
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                              SWIFT Code
+                            </label>
+                            <input
+                              type="text"
+                              value={settings.invoiceBankSwiftCode || ""}
+                              onChange={(e) =>
+                                updateField("invoiceBankSwiftCode", e.target.value.toUpperCase())
+                              }
+                              placeholder="e.g. EBILAEAD"
+                              className="w-full px-3 py-2 text-xs font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+
+                          {/* IBAN */}
+                          <div className="space-y-1 sm:col-span-2">
+                            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                              IBAN
+                            </label>
+                            <input
+                              type="text"
+                              value={settings.invoiceBankIban || ""}
+                              onChange={(e) =>
+                                updateField("invoiceBankIban", e.target.value.toUpperCase())
+                              }
+                              placeholder="e.g. AE28026000010294820192"
+                              className="w-full px-3 py-2 text-xs font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
+
+              {/* Row 1.5: Invoice Terms & Conditions Studio */}
+              <InvoiceTermsEditor
+                value={settings.invoiceTermsAndConditions || ""}
+                onChange={(nextVal) => updateField("invoiceTermsAndConditions", nextVal)}
+                bankDetails={{
+                  accountName: settings.invoiceBankAccountName,
+                  bankName: settings.invoiceBankName,
+                  accountNumber: settings.invoiceBankAccountNumber,
+                  iban: settings.invoiceBankIban,
+                  swiftCode: settings.invoiceBankSwiftCode,
+                }}
+              />
+
               {/* Row 2: Document Expiry Alert Cadence & Notifications Quick-Link Hub */}
               <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-r from-amber-500/5 via-amber-500/10 to-transparent dark:from-amber-500/10 dark:via-amber-500/5 dark:to-transparent p-5 shadow-sm space-y-4">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

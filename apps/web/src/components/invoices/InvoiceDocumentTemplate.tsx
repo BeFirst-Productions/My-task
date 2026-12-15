@@ -29,6 +29,12 @@ export interface InvoiceDocumentTemplateProps {
       invoiceCurrency?: string | null;
       companyTagline?: string | null;
       primaryColor?: string | null;
+      invoiceBankAccountName?: string | null;
+      invoiceBankName?: string | null;
+      invoiceBankAccountNumber?: string | null;
+      invoiceBankIban?: string | null;
+      invoiceBankSwiftCode?: string | null;
+      invoiceTermsAndConditions?: string | null;
     } | null;
   } | null;
   client?: {
@@ -338,52 +344,75 @@ export function InvoiceDocumentTemplate({
         </div>
       </div>
 
-      {/* ── BANK REMITTANCE DETAILS (PRINTABLE / COMPLIANCE FOOTER) ──── */}
-      {showBankDetails && (
-        <div className="pt-5 border-t border-slate-200 print:border-slate-300">
-          <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200/60 print:bg-white print:border-slate-300">
-            <div className="flex items-center gap-2 mb-2">
-              <Landmark className="h-4 w-4 text-amber-600 shrink-0" />
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-900">
-                Official Bank Remittance Details
-              </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-700">
-              <div>
-                <span className="text-[10px] text-slate-400 font-semibold block uppercase">
-                  Bank Name
-                </span>
-                <span className="font-bold text-slate-900">Emirates NBD Bank PJSC</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 font-semibold block uppercase">
-                  Account Name
-                </span>
-                <span className="font-bold text-slate-900 truncate block">
-                  {organisation?.companyName || "International Business Hub LLC"}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 font-semibold block uppercase">
-                  IBAN Number
-                </span>
-                <span className="font-mono font-bold text-slate-950">
-                  AE28026000010294820192
-                </span>
-              </div>
-            </div>
-          </div>
+      {/* ── BANK REMITTANCE DETAILS & TERMS (PRINTABLE / COMPLIANCE FOOTER) ──── */}
+      {showBankDetails && (() => {
+        const setting = organisation?.setting;
+        const bankFields = [
+          { label: "Account Name", value: setting?.invoiceBankAccountName?.trim(), mono: false },
+          { label: "Bank", value: setting?.invoiceBankName?.trim(), mono: false },
+          { label: "A/C Number", value: setting?.invoiceBankAccountNumber?.trim(), mono: true },
+          { label: "IBAN", value: setting?.invoiceBankIban?.trim(), mono: true },
+          { label: "SWIFT Code", value: setting?.invoiceBankSwiftCode?.trim(), mono: true },
+        ].filter((f) => Boolean(f.value));
 
-          {/* Dual Signatures / Compliance Seal */}
-          <div className="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500 print:pt-4">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-amber-500 shrink-0" />
-              <span>Electronically Verified & Generated Document • Subject to UAE Federal Tax Regulations</span>
+        const termsLines = (setting?.invoiceTermsAndConditions || "")
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        return (
+          <div className="pt-5 border-t border-slate-200 print:border-slate-300 space-y-4">
+            {bankFields.length > 0 && (
+              <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200/60 print:bg-white print:border-slate-300">
+                <div className="flex items-center gap-2 mb-2.5">
+                  <Landmark className="h-4 w-4 text-amber-600 shrink-0" />
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-900">
+                    Official Bank Remittance Details
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs text-slate-700">
+                  {bankFields.map((field) => (
+                    <div key={field.label}>
+                      <span className="text-[10px] text-slate-400 font-semibold block uppercase">
+                        {field.label}
+                      </span>
+                      <span
+                        className={`text-slate-950 break-words block ${
+                          field.mono ? "font-mono font-bold" : "font-bold"
+                        }`}
+                      >
+                        {field.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {termsLines.length > 0 && (
+              <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 print:bg-white print:border-slate-300">
+                <div className="text-[11px] font-black uppercase tracking-wider text-slate-900 mb-2">
+                  Terms &amp; Conditions
+                </div>
+                <div className="space-y-1 text-[11px] text-slate-600 leading-relaxed print:text-slate-800">
+                  {termsLines.map((line, idx) => (
+                    <p key={idx}>{line}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Dual Signatures / Compliance Seal */}
+            <div className="pt-4 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500 print:pt-4">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-amber-500 shrink-0" />
+                <span>Electronically Verified &amp; Generated Document • Subject to UAE Federal Tax Regulations</span>
+              </div>
+              <span className="font-mono font-semibold">{displayDocNumber}</span>
             </div>
-            <span className="font-mono font-semibold">{displayDocNumber}</span>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

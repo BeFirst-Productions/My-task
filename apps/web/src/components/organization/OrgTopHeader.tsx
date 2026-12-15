@@ -37,7 +37,17 @@ import {
   Loader2,
   Trash2,
   UserCheck,
+  Coffee,
+  Palmtree,
 } from "lucide-react";
+
+function classifyStaffStatusNotif(title: string) {
+  const lower = title.toLowerCase();
+  if (lower.includes("vacation")) return { kind: "VACATION" as const, label: "On Vacation" };
+  if (lower.includes("break") && !lower.includes("back")) return { kind: "BREAK" as const, label: "On Break" };
+  if (lower.includes("offline")) return { kind: "OFFLINE" as const, label: "Offline" };
+  return { kind: "ONLINE" as const, label: "Online" };
+}
 import {
   fetchGlobalSearch,
   GlobalSearchResults,
@@ -106,7 +116,16 @@ export function OrgTopHeader({
 }: OrgTopHeaderProps) {
   const { user, logout, isPlatformOwner, setAvailability } = useAuth();
   const isStaffUser = user?.role === "STAFF" || user?.role === "SALES_STAFF";
-  const isOnline = user?.isAvailable !== false;
+  const isOnVacation = Boolean(user?.isOnVacation);
+  const isOnBreak = !isOnVacation && Boolean(user?.isOnBreak);
+  const isOnline = !isOnVacation && user?.isAvailable !== false;
+
+  // Staff Management permission check:
+  const canAccessStaffManagement =
+    user?.role === "SUPER_ADMIN" ||
+    user?.role === "ADMIN" ||
+    user?.role === "PLATFORM_OWNER" ||
+    Boolean(user?.permittedModules && user.permittedModules.includes("staff"));
 
   // Support Center permission check:
   // Visible to Super Admin, Platform Owner, or members explicitly granted by Super Admin
@@ -583,9 +602,11 @@ export function OrgTopHeader({
         notif.type === "STAFF_STATUS" ||
         notif.title.toLowerCase().includes("online") ||
         notif.title.toLowerCase().includes("offline") ||
+        notif.title.toLowerCase().includes("vacation") ||
+        notif.title.toLowerCase().includes("on break") ||
         notif.title.toLowerCase().includes("availability")
       ) {
-        onNavigateTab("work-orders");
+        onNavigateTab(canAccessStaffManagement ? "staff-management" : "work-orders");
       } else {
         onNavigateTab("tokens", notif.referenceId || undefined);
       }
@@ -622,7 +643,12 @@ export function OrgTopHeader({
         notif.type === "STAFF_STATUS" ||
         notif.title.toLowerCase().includes("online") ||
         notif.title.toLowerCase().includes("offline") ||
-        notif.title.toLowerCase().includes("availability") ||
+        notif.title.toLowerCase().includes("vacation") ||
+        notif.title.toLowerCase().includes("on break") ||
+        notif.title.toLowerCase().includes("availability")
+      ) {
+        onNavigateTab(canAccessStaffManagement ? "staff-management" : "work-orders");
+      } else if (
         notif.type === "WORK_ORDER" ||
         notif.title.toLowerCase().includes("work order") ||
         isStaffUser
@@ -1844,11 +1870,14 @@ export function OrgTopHeader({
                           notif.type === "DOCUMENT" ||
                           notif.type === "DOC" ||
                           notif.title.toLowerCase().includes("document");
+                        const lowerTitle = notif.title.toLowerCase();
                         const isStaffStatus =
                           notif.type === "STAFF_STATUS" ||
-                          notif.title.toLowerCase().includes("online") ||
-                          notif.title.toLowerCase().includes("offline");
-                        const isOnline = notif.title.toLowerCase().includes("online");
+                          lowerTitle.includes("online") ||
+                          lowerTitle.includes("offline") ||
+                          lowerTitle.includes("vacation") ||
+                          lowerTitle.includes("on break");
+                        const staffMeta = classifyStaffStatusNotif(notif.title);
 
                         return (
                           <div
@@ -1859,8 +1888,12 @@ export function OrgTopHeader({
                                 ? isDocNotif
                                   ? "border-indigo-500/40 bg-indigo-50/60 dark:bg-indigo-950/30 hover:bg-indigo-50/90 dark:hover:bg-indigo-950/50"
                                   : isStaffStatus
-                                  ? isOnline
+                                  ? staffMeta.kind === "ONLINE"
                                     ? "border-emerald-500/40 bg-emerald-50/60 dark:bg-emerald-950/30 hover:bg-emerald-50/90 dark:hover:bg-emerald-950/50"
+                                    : staffMeta.kind === "BREAK"
+                                    ? "border-purple-500/40 bg-purple-50/60 dark:bg-purple-950/30 hover:bg-purple-50/90 dark:hover:bg-purple-950/50"
+                                    : staffMeta.kind === "VACATION"
+                                    ? "border-orange-500/40 bg-orange-50/60 dark:bg-orange-950/30 hover:bg-orange-50/90 dark:hover:bg-orange-950/50"
                                     : "border-slate-500/40 bg-slate-100/60 dark:bg-slate-900/60 hover:bg-slate-100/90 dark:hover:bg-slate-900/80"
                                   : "border-blue-500/40 bg-blue-50/60 dark:bg-blue-950/30 hover:bg-blue-50/90 dark:hover:bg-blue-950/50"
                                 : "border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#141824] hover:bg-slate-100 dark:hover:bg-[#1a2030]"
@@ -1874,8 +1907,12 @@ export function OrgTopHeader({
                                       ? isDocNotif
                                         ? "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30"
                                         : isStaffStatus
-                                        ? isOnline
+                                        ? staffMeta.kind === "ONLINE"
                                           ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                                          : staffMeta.kind === "BREAK"
+                                          ? "bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30"
+                                          : staffMeta.kind === "VACATION"
+                                          ? "bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30"
                                           : "bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30"
                                         : "bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30"
                                       : "bg-slate-200/60 dark:bg-slate-800 text-slate-500 border border-slate-300/40 dark:border-slate-700/60"
@@ -1884,7 +1921,13 @@ export function OrgTopHeader({
                                   {isDocNotif ? (
                                     <FileText className="h-3.5 w-3.5" />
                                   ) : isStaffStatus ? (
-                                    <UserCheck className="h-3.5 w-3.5" />
+                                    staffMeta.kind === "BREAK" ? (
+                                      <Coffee className="h-3.5 w-3.5" />
+                                    ) : staffMeta.kind === "VACATION" ? (
+                                      <Palmtree className="h-3.5 w-3.5" />
+                                    ) : (
+                                      <UserCheck className="h-3.5 w-3.5" />
+                                    )
                                   ) : (
                                     <CheckSquare className="h-3.5 w-3.5" />
                                   )}
@@ -1903,13 +1946,21 @@ export function OrgTopHeader({
                                     {isStaffStatus && (
                                       <span
                                         className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
-                                          isOnline
+                                          staffMeta.kind === "ONLINE"
                                             ? "bg-emerald-500 text-white"
+                                            : staffMeta.kind === "BREAK"
+                                            ? "bg-purple-600 text-white"
+                                            : staffMeta.kind === "VACATION"
+                                            ? "bg-orange-500 text-white"
                                             : "bg-slate-500 text-white"
                                         }`}
                                       >
-                                        <span className={`h-1.5 w-1.5 rounded-full bg-white ${isOnline ? "animate-pulse" : ""}`} />
-                                        {isOnline ? "Online" : "Offline"}
+                                        <span
+                                          className={`h-1.5 w-1.5 rounded-full bg-white ${
+                                            staffMeta.kind === "ONLINE" ? "animate-pulse" : ""
+                                          }`}
+                                        />
+                                        {staffMeta.label}
                                       </span>
                                     )}
                                     {!notif.isRead && !isStaffStatus && !isDocNotif && (
@@ -1955,7 +2006,13 @@ export function OrgTopHeader({
                                     : "text-blue-600 dark:text-blue-400"
                                 }`}
                               >
-                                {isDocNotif ? "View in Documents →" : isStaffStatus ? "View Staff & Work Orders →" : "View Task →"}
+                                {isDocNotif
+                                  ? "View in Documents →"
+                                  : isStaffStatus
+                                  ? canAccessStaffManagement
+                                    ? "View in Staff Management →"
+                                    : "View Staff & Work Orders →"
+                                  : "View Task →"}
                               </span>
                             </div>
                           </div>
@@ -2116,26 +2173,46 @@ export function OrgTopHeader({
           )}
         </div>
 
-        {/* Staff Online/Offline Quick Toggle Pill */}
+        {/* Staff Duty Status Quick Toggle Pill (Online / Break / Vacation / Offline) */}
         {isStaffUser && (
           <button
             type="button"
             onClick={async () => {
-              await setAvailability(!isOnline);
+              await setAvailability(isOnVacation || !isOnline ? "ONLINE" : "OFFLINE");
             }}
-            title={isOnline ? "You are Online. Click to go Offline" : "You are Offline. Click to go Online"}
+            title={
+              isOnVacation
+                ? "You are On Vacation. Click to return Online"
+                : isOnBreak
+                ? "You are On Break"
+                : isOnline
+                ? "You are Online. Click to go Offline"
+                : "You are Offline. Click to go Online"
+            }
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shadow-2xs select-none ${
-              isOnline
+              isOnVacation
+                ? "border-orange-500/35 bg-orange-500/10 hover:bg-orange-500/20 text-orange-700 dark:text-orange-300"
+                : isOnBreak
+                ? "border-purple-500/35 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300"
+                : isOnline
                 ? "border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
                 : "border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
             }`}
           >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                isOnline ? "bg-emerald-500 animate-pulse ring-2 ring-emerald-500/30" : "bg-slate-400"
-              }`}
-            />
-            <span>{isOnline ? "Online" : "Offline"}</span>
+            {isOnVacation ? (
+              <Palmtree className="h-3.5 w-3.5 text-orange-500" />
+            ) : isOnBreak ? (
+              <Coffee className="h-3.5 w-3.5 text-purple-500 animate-pulse" />
+            ) : (
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  isOnline ? "bg-emerald-500 animate-pulse ring-2 ring-emerald-500/30" : "bg-slate-400"
+                }`}
+              />
+            )}
+            <span>
+              {isOnVacation ? "On Vacation" : isOnBreak ? "On Break" : isOnline ? "Online" : "Offline"}
+            </span>
           </button>
         )}
 
@@ -2179,25 +2256,37 @@ export function OrgTopHeader({
                 </div>
               </div>
 
-              {/* Staff Online/Offline Toggle in Dropdown */}
+              {/* Staff Duty Status Selector in Dropdown (Online / Offline / Vacation) */}
               {isStaffUser && (
                 <div className="p-2 mb-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    <span>Staff Availability</span>
+                    <span>Staff Status</span>
                     <span
                       className={`text-[10px] font-bold ${
-                        isOnline ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"
+                        isOnVacation
+                          ? "text-orange-600 dark:text-orange-400"
+                          : isOnBreak
+                          ? "text-purple-600 dark:text-purple-400"
+                          : isOnline
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-slate-400"
                       }`}
                     >
-                      {isOnline ? "Online (Available)" : "Offline (Away)"}
+                      {isOnVacation
+                        ? "On Vacation"
+                        : isOnBreak
+                        ? "On Break"
+                        : isOnline
+                        ? "Online (Available)"
+                        : "Offline (Away)"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1">
                     <button
                       type="button"
-                      onClick={() => setAvailability(true)}
+                      onClick={() => setAvailability("ONLINE")}
                       className={`py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
-                        isOnline
+                        isOnline && !isOnBreak
                           ? "bg-emerald-600 text-white shadow-xs"
                           : "text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800"
                       }`}
@@ -2206,14 +2295,26 @@ export function OrgTopHeader({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setAvailability(false)}
+                      onClick={() => setAvailability("OFFLINE")}
                       className={`py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
-                        !isOnline
+                        !isOnline && !isOnVacation
                           ? "bg-slate-700 text-white shadow-xs"
                           : "text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800"
                       }`}
                     >
                       ○ Offline
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAvailability("VACATION")}
+                      className={`py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-1 ${
+                        isOnVacation
+                          ? "bg-orange-600 text-white shadow-xs"
+                          : "text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800"
+                      }`}
+                    >
+                      <Palmtree className="h-3 w-3" />
+                      <span>Vacation</span>
                     </button>
                   </div>
                 </div>
@@ -2269,11 +2370,14 @@ export function OrgTopHeader({
           latestLiveAlert.type === "DOCUMENT" ||
           latestLiveAlert.type === "DOC" ||
           latestLiveAlert.title.toLowerCase().includes("document");
+        const lowerTitle = latestLiveAlert.title.toLowerCase();
         const isStaffStatus =
           latestLiveAlert.type === "STAFF_STATUS" ||
-          latestLiveAlert.title.toLowerCase().includes("online") ||
-          latestLiveAlert.title.toLowerCase().includes("offline");
-        const isOnline = latestLiveAlert.title.toLowerCase().includes("online");
+          lowerTitle.includes("online") ||
+          lowerTitle.includes("offline") ||
+          lowerTitle.includes("vacation") ||
+          lowerTitle.includes("on break");
+        const staffMeta = classifyStaffStatusNotif(latestLiveAlert.title);
 
         return (
           <div
@@ -2285,8 +2389,12 @@ export function OrgTopHeader({
               isDocNotif
                 ? "border-indigo-500 shadow-indigo-500/20"
                 : isStaffStatus
-                ? isOnline
+                ? staffMeta.kind === "ONLINE"
                   ? "border-emerald-500 shadow-emerald-500/20"
+                  : staffMeta.kind === "BREAK"
+                  ? "border-purple-500 shadow-purple-500/20"
+                  : staffMeta.kind === "VACATION"
+                  ? "border-orange-500 shadow-orange-500/20"
                   : "border-slate-500 shadow-slate-500/20"
                 : "border-amber-500 shadow-amber-500/20"
             }`}
@@ -2298,8 +2406,12 @@ export function OrgTopHeader({
                 isDocNotif
                   ? "bg-indigo-500/10 border-indigo-500/30 text-indigo-600 dark:text-indigo-400"
                   : isStaffStatus
-                  ? isOnline
+                  ? staffMeta.kind === "ONLINE"
                     ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                    : staffMeta.kind === "BREAK"
+                    ? "bg-purple-500/10 border-purple-500/30 text-purple-600 dark:text-purple-400"
+                    : staffMeta.kind === "VACATION"
+                    ? "bg-orange-500/10 border-orange-500/30 text-orange-600 dark:text-orange-400"
                     : "bg-slate-500/10 border-slate-500/30 text-slate-600 dark:text-slate-400"
                   : "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400"
               }`}
@@ -2307,7 +2419,13 @@ export function OrgTopHeader({
               {isDocNotif ? (
                 <FileText className="h-5 w-5" />
               ) : isStaffStatus ? (
-                <UserCheck className="h-5 w-5" />
+                staffMeta.kind === "BREAK" ? (
+                  <Coffee className="h-5 w-5" />
+                ) : staffMeta.kind === "VACATION" ? (
+                  <Palmtree className="h-5 w-5" />
+                ) : (
+                  <UserCheck className="h-5 w-5" />
+                )
               ) : (
                 <Bell className="h-5 w-5 animate-bounce" />
               )}
@@ -2319,8 +2437,12 @@ export function OrgTopHeader({
                     isDocNotif
                       ? "text-indigo-600 dark:text-indigo-400"
                       : isStaffStatus
-                      ? isOnline
+                      ? staffMeta.kind === "ONLINE"
                         ? "text-emerald-600 dark:text-emerald-400"
+                        : staffMeta.kind === "BREAK"
+                        ? "text-purple-600 dark:text-purple-400"
+                        : staffMeta.kind === "VACATION"
+                        ? "text-orange-600 dark:text-orange-400"
                         : "text-slate-600 dark:text-slate-400"
                       : "text-amber-600 dark:text-amber-400"
                   }`}
@@ -2328,7 +2450,7 @@ export function OrgTopHeader({
                   {isDocNotif
                     ? "Document Upload Alert"
                     : isStaffStatus
-                    ? "Staff Availability Alert"
+                    ? `Staff Status • ${staffMeta.label}`
                     : "New Notification Alert"}
                 </span>
                 <button

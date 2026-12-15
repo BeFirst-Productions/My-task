@@ -56,6 +56,12 @@ model Setting {
   taxVatRate                Float   @default(5.0) @map("tax_vat_rate")
   enableVat                 Boolean @default(true) @map("enable_vat")
   autoGenerateInvoiceNumber Boolean @default(true) @map("auto_generate_invoice_number")
+  invoiceBankAccountName    String? @map("invoice_bank_account_name")
+  invoiceBankName           String? @map("invoice_bank_name")
+  invoiceBankAccountNumber  String? @map("invoice_bank_account_number")
+  invoiceBankIban           String? @map("invoice_bank_iban")
+  invoiceBankSwiftCode      String? @map("invoice_bank_swift_code")
+  invoiceTermsAndConditions String? @map("invoice_terms_and_conditions") @db.Text
 
   // Task Settings
   defaultTaskPriority          String  @default("Medium") @map("default_task_priority")
