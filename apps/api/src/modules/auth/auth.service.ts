@@ -104,7 +104,7 @@ export async function authenticateUser(input: LoginInput): Promise<LoginResult> 
   }
 
   // Multi-Tenant Isolation & Portal Enforcement:
-  // If logging in from an organization-specific subdomain portal (e.g. ibh.mytask.com/login or ibh.localhost:3000/login),
+  // If logging in from an organization-specific subdomain portal (e.g. ibh.bfdesk.com/login or ibh.localhost:3000/login),
   // 1. Platform Owner CANNOT log in through an organization-specific portal.
   // 2. Only users registered directly under that organization can log in.
   // 3. All others receive an access restricted error message directing them to their own portal or Universal Login.

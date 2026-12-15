@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   ArrowLeft,
   Building2,
@@ -41,6 +41,7 @@ interface SelectedServiceState {
   basePrice: number;
   commissionAmount: number;
   totalPrice: number;
+  vat: number | null;
 }
 
 export function ClientCreateView({
@@ -78,54 +79,52 @@ export function ClientCreateView({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    async function loadData() {
-      setIsLoadingCatalog(true);
-      try {
-        const [cats, staffData] = await Promise.all([
-          fetchServiceCatalog(orgId || orgSubdomain),
-          fetchSalesStaff(orgId || orgSubdomain),
-        ]);
+  const loadCatalogAndStaff = useCallback(async () => {
+    setIsLoadingCatalog(true);
+    try {
+      const [cats, staffData] = await Promise.all([
+        fetchServiceCatalog(orgId || orgSubdomain),
+        fetchSalesStaff(orgId || orgSubdomain),
+      ]);
 
-        if (mounted) {
-          setCatalog(cats);
-          if (cats.length > 0) {
-            setActiveCategoryId(cats[0].id);
-          }
-
-          // Strictly real sales staff from the database (role SALES_STAFF)
-          const salesStaffOnly = staffData
-            .filter((s: any) => s.role === "SALES_STAFF" || !s.role) // in case backend returns only SALES_STAFF
-            .map((s: any) => ({
-              id: s.id,
-              name: s.fullName || s.name || s.username,
-              role: s.role || "SALES_STAFF",
-              department: s.department,
-              email: s.email,
-            }));
-
-          setStaffList(salesStaffOnly);
-
-          // Select logged-in user if they are SALES_STAFF, otherwise leave unassigned by default
-          if (user?.role === "SALES_STAFF" && user?.id) {
-            setSelectedSalesStaffId(user.id);
-          } else {
-            setSelectedSalesStaffId("");
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to load catalog or sales staff:", err);
-      } finally {
-        if (mounted) setIsLoadingCatalog(false);
+      setCatalog(cats);
+      if (cats.length > 0) {
+        setActiveCategoryId((prev) =>
+          prev && cats.some((c) => c.id === prev) ? prev : cats[0].id
+        );
+      } else {
+        setActiveCategoryId("");
       }
-    }
 
-    loadData();
-    return () => {
-      mounted = false;
-    };
+      // Strictly real sales staff from the database (role SALES_STAFF)
+      const salesStaffOnly = staffData
+        .filter((s: any) => s.role === "SALES_STAFF" || !s.role) // in case backend returns only SALES_STAFF
+        .map((s: any) => ({
+          id: s.id,
+          name: s.fullName || s.name || s.username,
+          role: s.role || "SALES_STAFF",
+          department: s.department,
+          email: s.email,
+        }));
+
+      setStaffList(salesStaffOnly);
+
+      // Select logged-in user if they are SALES_STAFF, otherwise leave unassigned by default
+      if (user?.role === "SALES_STAFF" && user?.id) {
+        setSelectedSalesStaffId(user.id);
+      } else {
+        setSelectedSalesStaffId("");
+      }
+    } catch (err) {
+      console.warn("Failed to load catalog or sales staff:", err);
+    } finally {
+      setIsLoadingCatalog(false);
+    }
   }, [orgId, orgSubdomain, user]);
+
+  useEffect(() => {
+    loadCatalogAndStaff();
+  }, [loadCatalogAndStaff]);
 
   // Handle phone changes with auto-sync to WhatsApp if "same as contact" is checked
   const handlePhoneChange = (val: string) => {
@@ -143,19 +142,35 @@ export function ClientCreateView({
     }
   };
 
-  // Calculations (UAE Compliant: Base + Commission + 5% VAT = Grand Total)
+  // Calculations (Subcategory-aware VAT: apply VAT only when selected subcategories configure it)
   const calculations = useMemo(() => {
     let subTotal = 0;
     let totalCommission = 0;
+    let rawVat = 0;
+    let hasAnyVat = false;
+
     for (const s of selectedServices) {
-      subTotal += Number(s.basePrice || 0);
-      totalCommission += Number(s.commissionAmount || 0);
+      const base = Number(s.basePrice || 0);
+      const comm = Number(s.commissionAmount || 0);
+      subTotal += base;
+      totalCommission += comm;
+      if (s.vat !== null && s.vat > 0) {
+        hasAnyVat = true;
+        rawVat += ((base + comm) * s.vat) / 100;
+      }
     }
     subTotal = Number(subTotal.toFixed(2));
     totalCommission = Number(totalCommission.toFixed(2));
     const combinedSubTotal = Number((subTotal + totalCommission).toFixed(2));
-    const vatAmount = Number((combinedSubTotal * 0.05).toFixed(2));
+    const vatAmount = Number(rawVat.toFixed(2));
     const grandTotal = Number((combinedSubTotal + vatAmount).toFixed(2));
+
+    const firstVat = selectedServices[0]?.vat ?? 0;
+    const isUniformVat =
+      hasAnyVat &&
+      selectedServices.length > 0 &&
+      firstVat > 0 &&
+      selectedServices.every((s) => (s.vat ?? 0) === firstVat);
 
     return {
       subTotal,
@@ -164,6 +179,8 @@ export function ClientCreateView({
       vatAmount,
       grandTotal,
       serviceCount: selectedServices.length,
+      hasAnyVat,
+      effectiveVatRate: isUniformVat ? firstVat : undefined,
     };
   }, [selectedServices]);
 
@@ -177,6 +194,10 @@ export function ClientCreateView({
       } else {
         // Select
         const base = Number(srv.basePrice || 0);
+        const parsedVat =
+          srv.vat !== null && srv.vat !== undefined && Number(srv.vat) > 0
+            ? Number(srv.vat)
+            : null;
         return [
           ...prev.filter((s) => s.serviceItemId !== srv.id), // extra safety against duplicate
           {
@@ -186,6 +207,7 @@ export function ClientCreateView({
             basePrice: base,
             commissionAmount: 0,
             totalPrice: base,
+            vat: parsedVat,
           },
         ];
       }
@@ -217,6 +239,10 @@ export function ClientCreateView({
         for (const srv of activeCategoryServices) {
           if (!existingIds.has(srv.id)) {
             const base = Number(srv.basePrice || 0);
+            const parsedVat =
+              srv.vat !== null && srv.vat !== undefined && Number(srv.vat) > 0
+                ? Number(srv.vat)
+                : null;
             toAdd.push({
               serviceItemId: srv.id,
               name: srv.name,
@@ -224,6 +250,7 @@ export function ClientCreateView({
               basePrice: base,
               commissionAmount: 0,
               totalPrice: base,
+              vat: parsedVat,
             });
             existingIds.add(srv.id);
           }
@@ -598,25 +625,43 @@ export function ClientCreateView({
 
               {/* Service Category Dropdown Selector */}
               <div className="mb-6">
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
-                  Service Category <span className="text-rose-500">*</span>
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+                    Service Category <span className="text-rose-500">*</span>
+                  </label>
+                  {!isLoadingCatalog && catalog.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={loadCatalogAndStaff}
+                      className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                    >
+                      Retry Loading Services
+                    </button>
+                  )}
+                </div>
                 <div className="relative">
                   <Layers className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                   <select
                     value={activeCategoryId}
                     onChange={(e) => setActiveCategoryId(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-9 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/20 cursor-pointer shadow-2xs"
+                    disabled={isLoadingCatalog || catalog.length === 0}
+                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-9 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/20 cursor-pointer shadow-2xs disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {catalog.map((cat) => {
-                      const countSelected = selectedServices.filter((s) => s.categoryName === cat.name).length;
-                      return (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.name} ({cat.services?.length || 0} services)
-                          {countSelected > 0 ? ` — ${countSelected} selected` : ""}
-                        </option>
-                      );
-                    })}
+                    {isLoadingCatalog ? (
+                      <option value="">Loading service categories...</option>
+                    ) : catalog.length === 0 ? (
+                      <option value="">No service categories available</option>
+                    ) : (
+                      catalog.map((cat) => {
+                        const countSelected = selectedServices.filter((s) => s.categoryName === cat.name).length;
+                        return (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name} ({cat.services?.length || 0} services)
+                            {countSelected > 0 ? ` — ${countSelected} selected` : ""}
+                          </option>
+                        );
+                      })
+                    )}
                   </select>
                   <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                 </div>
@@ -702,6 +747,11 @@ export function ClientCreateView({
                                 <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
                                   Base Fee: AED {basePriceNum.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                                 </span>
+                                {srv.vat !== null && srv.vat !== undefined && Number(srv.vat) > 0 && (
+                                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-semibold">
+                                    VAT {Number(srv.vat)}%
+                                  </span>
+                                )}
                                 {srv.estimatedDays && (
                                   <span className="flex items-center gap-1">
                                     <Clock className="h-3 w-3" />
@@ -859,12 +909,18 @@ export function ClientCreateView({
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400 font-semibold">
-                  <span>VAT @ 5%:</span>
-                  <span className="font-mono">
-                    + AED {calculations.vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
+                {calculations.hasAnyVat && calculations.vatAmount > 0 && (
+                  <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span>
+                      {calculations.effectiveVatRate
+                        ? `VAT @ ${calculations.effectiveVatRate}%:`
+                        : "VAT:"}
+                    </span>
+                    <span className="font-mono">
+                      + AED {calculations.vatAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                )}
 
                 <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex justify-between items-baseline">
                   <div>

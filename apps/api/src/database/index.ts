@@ -25,6 +25,14 @@ export async function connectDatabase(): Promise<boolean> {
   try {
     await prisma.$connect();
     await prisma.$queryRaw`SELECT 1`;
+    // Ensure incremental nullable columns exist across deployments (e.g., when db:push wasn't run in prod)
+    try {
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS service_items ADD COLUMN IF NOT EXISTS vat DECIMAL(5, 2)`
+      );
+    } catch (schemaErr) {
+      console.warn("   ➜ Database schema sync warning (vat column):", schemaErr);
+    }
     console.log("   ➜ Database: Connected successfully (PostgreSQL)");
     return true;
   } catch (error) {

@@ -294,9 +294,13 @@ export function ServiceManageView({
         service.innerServices?.length || 0
       } subcategories.`,
       onConfirm: async () => {
-        await deleteMainService(service.id, orgIdentifier);
-        setServices((prev) => prev.filter((s) => s.id !== service.id));
-        showFeedback("success", `Category "${service.name}" deleted.`);
+        try {
+          await deleteMainService(service.id, orgIdentifier);
+          setServices((prev) => prev.filter((s) => s.id !== service.id));
+          showFeedback("success", `Category "${service.name}" deleted.`);
+        } catch (err: any) {
+          showFeedback("error", err?.message || `Failed to delete category "${service.name}".`);
+        }
       },
     });
   };
@@ -360,13 +364,17 @@ export function ServiceManageView({
       itemTitle: `${inner.name} (${inner.currency || "AED"} ${inner.price.toLocaleString()})`,
       description: `Are you sure you want to delete this subcategory from "${mainService.name}"?`,
       onConfirm: async () => {
-        const updated = await deleteInnerService(
-          mainService.id,
-          inner.id,
-          orgIdentifier
-        );
-        setServices((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-        showFeedback("success", `Subcategory "${inner.name}" deleted.`);
+        try {
+          const updated = await deleteInnerService(
+            mainService.id,
+            inner.id,
+            orgIdentifier
+          );
+          setServices((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+          showFeedback("success", `Subcategory "${inner.name}" deleted.`);
+        } catch (err: any) {
+          showFeedback("error", err?.message || `Failed to delete subcategory "${inner.name}".`);
+        }
       },
     });
   };
@@ -424,10 +432,14 @@ export function ServiceManageView({
         "Are you sure you want to clear all categories and subcategories?"
       )
     ) {
-      await resetServiceCatalog(orgIdentifier);
-      setServices([]);
-      setExpandedIds(new Set());
-      showFeedback("success", "All categories cleared.");
+      try {
+        await resetServiceCatalog(orgIdentifier);
+        setServices([]);
+        setExpandedIds(new Set());
+        showFeedback("success", "All categories cleared.");
+      } catch (err: any) {
+        showFeedback("error", err?.message || "Failed to clear all categories.");
+      }
     }
   };
 

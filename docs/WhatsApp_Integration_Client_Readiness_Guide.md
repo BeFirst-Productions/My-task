@@ -1,7 +1,7 @@
 # Official WhatsApp Business Cloud API Integration
 ## Client Readiness & Verification Checklist
 
-**Prepared by:** Befirst Enterprises — MyTask CRM Platform  
+**Prepared by:** Befirst Enterprises — Bfdesk CRM Platform  
 **Document Version:** 1.0 (Enterprise Edition)  
 **Target Audience:** Organization Super Admins, IT Managers, and Business Owners  
 
@@ -9,18 +9,18 @@
 
 ## 1. Executive Summary & Architecture
 
-This guide assists your organization in preparing and verifying all required Meta (Facebook) assets for the **Official WhatsApp Business Cloud API Integration** with **MyTask CRM**.
+This guide assists your organization in preparing and verifying all required Meta (Facebook) assets for the **Official WhatsApp Business Cloud API Integration** with **Bfdesk CRM**.
 
 ### What This Integration Enables
 1. **Automated Document Expiry Alerts**: Pre-alerts automatically dispatched to your corporate and individual clients at 7, 3, and 1 days before their Trade Licenses, Visas, Establishment Cards, and Passports expire.
 2. **Simultaneous Portal Notifications**: Your internal staff and officials simultaneously receive in-app system notifications, audio chimes, and dashboard alerts.
-3. **Official Mobile Coexistence**: **You do NOT lose your phone WhatsApp!** Your staff can continue using the official WhatsApp Business app on your company smartphone for daily client conversations and calls, while MyTask CRM concurrently sends automated notices through the Cloud API.
+3. **Official Mobile Coexistence**: **You do NOT lose your phone WhatsApp!** Your staff can continue using the official WhatsApp Business app on your company smartphone for daily client conversations and calls, while Bfdesk CRM concurrently sends automated notices through the Cloud API.
 
 ---
 
 ## 2. Prerequisites & Verification Checklist
 
-Before connecting your WhatsApp account to the MyTask CRM Settings module, verify each of the following 5 requirements:
+Before connecting your WhatsApp account to the Bfdesk CRM Settings module, verify each of the following 5 requirements:
 
 ```
 [ ] Step 1: Smartphone running official WhatsApp Business App (v2.24.17 or newer)
@@ -74,7 +74,7 @@ Before connecting your WhatsApp account to the MyTask CRM Settings module, verif
 > **Caution:** Do NOT use the temporary 24-hour test token shown on the API Setup screen. It will expire after 24 hours and halt notifications. Follow these steps to generate a permanent token:
 
 1. In **Meta Business Settings** ([https://business.facebook.com/settings](https://business.facebook.com/settings)), click **Users > System Users** in the left menu.
-2. Click **Add**, name the user (e.g., `MyTask CRM Automation`), and set the role to **Admin System User**.
+2. Click **Add**, name the user (e.g., `Bfdesk CRM Automation`), and set the role to **Admin System User**.
 3. Click **Add Assets**, select **Apps**, choose your WhatsApp Developer App, and toggle **Full Control (Manage App)**.
 4. Click **Generate New Token**:
    * Select your WhatsApp App.
@@ -124,7 +124,7 @@ Thank you,
 
 ## 4. Client Credentials Extraction Form
 
-Fill in the extracted values below to input into the **MyTask CRM > Settings > Notification & Alert Settings** module:
+Fill in the extracted values below to input into the **Bfdesk CRM > Settings > Notification & Alert Settings** module:
 
 | Field Name | Description | Extracted Value |
 | :--- | :--- | :--- |
@@ -139,7 +139,7 @@ Fill in the extracted values below to input into the **MyTask CRM > Settings > N
 
 ## 5. Security & Encryption Standards
 
-* **AES-256-GCM Encryption**: Your Permanent System User Token is encrypted at rest in the MyTask CRM database using military-grade AES-256-GCM authenticated cipher.
+* **AES-256-GCM Encryption**: Your Permanent System User Token is encrypted at rest in the Bfdesk CRM database using military-grade AES-256-GCM authenticated cipher.
 * **Zero Exposure**: Access tokens are never returned over API calls to client browsers and are never logged in plain text.
 * **Official Compliance**: By using Meta's official Cloud API, your organization incurs zero risk of phone number blocking or blacklisting.
 

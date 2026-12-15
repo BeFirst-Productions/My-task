@@ -39,14 +39,14 @@ function getInitials(name: string | null | undefined): string {
 }
 
 const AVATAR_COLORS = [
-  "bg-blue-100 text-blue-700",
-  "bg-purple-100 text-purple-700",
-  "bg-emerald-100 text-emerald-700",
-  "bg-rose-100 text-rose-700",
-  "bg-amber-100 text-amber-700",
-  "bg-cyan-100 text-cyan-700",
-  "bg-indigo-100 text-indigo-700",
-  "bg-pink-100 text-pink-700",
+  "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+  "bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300",
+  "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
+  "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+  "bg-cyan-100 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300",
+  "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+  "bg-pink-100 text-pink-700 dark:bg-pink-950/60 dark:text-pink-300",
 ];
 
 function avatarColor(seed: string): string {
@@ -73,22 +73,22 @@ function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; cls: string }> = {
     DRAFT: {
       label: "Draft",
-      cls: "bg-slate-100 text-slate-600 border-slate-200",
+      cls: "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
     },
     ISSUED: {
       label: "Issued",
-      cls: "bg-blue-50 text-blue-700 border-blue-200",
+      cls: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60",
     },
     CONVERTED_TO_WORK: {
       label: "Converted",
-      cls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800/60",
     },
     CANCELLED: {
       label: "Cancelled",
-      cls: "bg-rose-50 text-rose-600 border-rose-200",
+      cls: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/50 dark:text-rose-400 dark:border-rose-800/60",
     },
   };
-  const info = map[status] ?? { label: status, cls: "bg-slate-100 text-slate-500 border-slate-200" };
+  const info = map[status] ?? { label: status, cls: "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700" };
   return (
     <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${info.cls}`}>
       {info.label}
@@ -107,14 +107,14 @@ interface StatCardProps {
 }
 function StatCard({ icon, iconBg, label, value, sub }: StatCardProps) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex items-start gap-3 min-w-0">
+    <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex items-start gap-3 min-w-0">
       <div className={`shrink-0 flex h-10 w-10 items-center justify-center rounded-xl ${iconBg}`}>
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-slate-500 font-medium truncate">{label}</p>
-        <p className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">{value}</p>
-        <p className="text-[11px] text-slate-400 mt-0.5">{sub}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">{label}</p>
+        <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mt-0.5">{value}</p>
+        <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{sub}</p>
       </div>
     </div>
   );
@@ -203,10 +203,10 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
       {/* ── Header ── */}
       <div className="mb-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Proforma Invoices
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Official proforma quotations generated for client service packages.
           </p>
         </div>
@@ -227,36 +227,36 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5 mb-6">
         <StatCard
-          icon={<FileText className="h-5 w-5 text-blue-600" />}
-          iconBg="bg-blue-50 border border-blue-100"
+          icon={<FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />}
+          iconBg="bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/60"
           label="Total Proformas"
           value={stats.total}
           sub="All records"
         />
         <StatCard
-          icon={<Clock className="h-5 w-5 text-slate-500" />}
-          iconBg="bg-slate-50 border border-slate-200"
+          icon={<Clock className="h-5 w-5 text-slate-500 dark:text-slate-400" />}
+          iconBg="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
           label="Draft"
           value={stats.draft}
           sub="Pending issue"
         />
         <StatCard
-          icon={<Receipt className="h-5 w-5 text-blue-600" />}
-          iconBg="bg-blue-50 border border-blue-100"
+          icon={<Receipt className="h-5 w-5 text-blue-600 dark:text-blue-400" />}
+          iconBg="bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/60"
           label="Issued"
           value={stats.issued}
           sub="Sent to client"
         />
         <StatCard
-          icon={<CheckCircle2 className="h-5 w-5 text-emerald-600" />}
-          iconBg="bg-emerald-50 border border-emerald-100"
+          icon={<CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />}
+          iconBg="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-900/60"
           label="Converted"
           value={stats.converted}
           sub="To work order"
         />
         <StatCard
-          icon={<XCircle className="h-5 w-5 text-rose-500" />}
-          iconBg="bg-rose-50 border border-rose-100"
+          icon={<XCircle className="h-5 w-5 text-rose-500 dark:text-rose-400" />}
+          iconBg="bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/60"
           label="Cancelled"
           value={stats.cancelled}
           sub="Void / cancelled"
@@ -264,9 +264,9 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
       </div>
 
       {/* ── Filter Bar ── */}
-      <div className="mb-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+      <div className="mb-4 bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         {/* Status tabs */}
-        <div className="flex items-center gap-1 px-4 pt-3 pb-0 border-b border-slate-100 overflow-x-auto">
+        <div className="flex items-center gap-1 px-4 pt-3 pb-0 border-b border-slate-100 dark:border-slate-800 overflow-x-auto">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab.key}
@@ -277,8 +277,8 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
               }}
               className={`px-3.5 py-2 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
                 statusFilter === tab.key
-                  ? "border-orange-500 text-orange-600"
-                  : "border-transparent text-slate-500 hover:text-slate-700"
+                  ? "border-orange-500 text-orange-600 dark:text-amber-400"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white"
               }`}
             >
               {tab.label}
@@ -286,8 +286,8 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                 <span
                   className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                     statusFilter === tab.key
-                      ? "bg-orange-100 text-orange-600"
-                      : "bg-slate-100 text-slate-500"
+                      ? "bg-orange-100 dark:bg-amber-500/20 text-orange-600 dark:text-amber-400"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                   }`}
                 >
                   {tab.key === "DRAFT"
@@ -315,7 +315,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                 setCurrentPage(1);
               }}
               placeholder="Search by proforma no., client name, or company..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-orange-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#181a24] pl-9 pr-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-orange-400 focus:outline-none"
             />
           </div>
           <button
@@ -325,7 +325,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
               setStatusFilter("ALL");
               setCurrentPage(1);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -334,11 +334,11 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
       </div>
 
       {/* ── Table ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161822] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                 <th className="py-3 px-4 w-10 text-center">#</th>
                 <th className="py-3 px-4 min-w-[150px]">Proforma No.</th>
                 <th className="py-3 px-4 min-w-[190px]">Client</th>
@@ -351,7 +351,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                 <th className="py-3 px-4 w-24 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {isLoading ? (
                 <tr>
                   <td colSpan={10} className="py-16 text-center text-slate-400">
@@ -362,9 +362,9 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
               ) : paginated.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-16 text-center text-slate-400">
-                    <Receipt className="h-8 w-8 mx-auto text-slate-300 mb-2" />
-                    <p className="font-bold text-slate-700 text-sm">No proforma invoices found</p>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <Receipt className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+                    <p className="font-bold text-slate-700 dark:text-slate-200 text-sm">No proforma invoices found</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
                       {searchQuery || statusFilter !== "ALL"
                         ? "Try adjusting your filters."
                         : "Proforma invoices are generated when onboarding a client or creating a quote."}
@@ -397,7 +397,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                     <tr
                       key={inv.id}
                       onClick={() => setSelectedProformaId(inv.id)}
-                      className="hover:bg-slate-50/60 transition-colors cursor-pointer"
+                      className="hover:bg-slate-50/60 dark:hover:bg-[#161824]/70 transition-colors cursor-pointer"
                     >
                       <td className="py-3 px-4 text-center text-slate-400 font-mono text-[11px]">
                         {globalIdx}
@@ -405,7 +405,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
 
                       {/* Proforma No */}
                       <td className="py-3 px-4">
-                        <span className="font-mono font-bold text-amber-600 text-[11px]">
+                        <span className="font-mono font-bold text-amber-600 dark:text-amber-400 text-[11px]">
                           {inv.proformaNumber}
                         </span>
                       </td>
@@ -419,11 +419,11 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                             {clientInitials}
                           </div>
                           <div>
-                            <div className="font-semibold text-slate-800 leading-tight">
+                            <div className="font-semibold text-slate-800 dark:text-slate-100 leading-tight">
                               {clientName}
                             </div>
                             {company && clientName !== company && (
-                              <div className="text-[10px] text-slate-400 truncate max-w-[130px]">
+                              <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate max-w-[130px]">
                                 {company}
                               </div>
                             )}
@@ -433,26 +433,26 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
 
                       {/* Client ID */}
                       <td className="py-3 px-4">
-                        <span className="font-mono text-[11px] text-slate-500">{clientId}</span>
+                        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{clientId}</span>
                       </td>
 
                       {/* Subtotal */}
-                      <td className="py-3 px-4 text-right font-mono text-slate-500">
+                      <td className="py-3 px-4 text-right font-mono text-slate-500 dark:text-slate-400">
                         {sub.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                       </td>
 
                       {/* Commission */}
-                      <td className="py-3 px-4 text-right font-mono text-amber-600">
+                      <td className="py-3 px-4 text-right font-mono text-amber-600 dark:text-amber-400">
                         + {comm.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                       </td>
 
                       {/* Grand Total */}
-                      <td className="py-3 px-4 text-right font-mono font-black text-slate-900">
+                      <td className="py-3 px-4 text-right font-mono font-black text-slate-900 dark:text-white">
                         {grand.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                       </td>
 
                       {/* Issue Date */}
-                      <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
+                      <td className="py-3 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {formatDate(inv.createdAt)}
                       </td>
 
@@ -469,7 +469,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                         <button
                           type="button"
                           onClick={() => setSelectedProformaId(inv.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow-sm transition-all"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow-sm transition-all cursor-pointer"
                         >
                           <Printer className="h-3 w-3" />
                           Print
@@ -485,18 +485,18 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
 
         {/* ── Pagination ── */}
         {!isLoading && filtered.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 bg-white">
-            <p className="text-xs text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#12141c]">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Showing{" "}
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
                 {(currentPage - 1) * pageSize + 1}
               </span>{" "}
               to{" "}
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
                 {Math.min(currentPage * pageSize, filtered.length)}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-slate-700">{filtered.length}</span> proformas
+              <span className="font-semibold text-slate-700 dark:text-slate-200">{filtered.length}</span> proformas
             </p>
 
             <div className="flex items-center gap-1">
@@ -504,7 +504,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -522,7 +522,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                     className={`h-7 w-7 rounded-lg text-xs font-semibold transition-colors ${
                       currentPage === p
                         ? "bg-orange-500 text-white border border-orange-500"
-                        : "border border-slate-200 text-slate-600 hover:bg-slate-100"
+                        : "border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                   >
                     {p}
@@ -534,13 +534,13 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-slate-500">
+            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               Show
               <select
                 value={pageSize}
@@ -548,7 +548,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                   setPageSize(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 font-medium focus:outline-none focus:border-orange-400"
+                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181a24] px-2 py-1 text-xs text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:border-orange-400"
               >
                 {[10, 25, 50].map((n) => (
                   <option key={n} value={n}>{n}</option>

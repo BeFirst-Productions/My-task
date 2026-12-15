@@ -118,7 +118,7 @@ export function RaiseTokenModal({
   if (!isOpen) return null;
 
   const currentPrefix = initialCurrentDomain
-    ? initialCurrentDomain.replace(/^https?:\/\//i, "").replace(/\.mytask\.com.*$/i, "").replace(/\..*$/, "")
+    ? initialCurrentDomain.replace(/^https?:\/\//i, "").replace(/\.(?:bfdesk|mytask)\.com.*$/i, "").replace(/\..*$/, "")
     : orgSubdomain;
 
   const cleanRequestedPrefix = requestedPrefix.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
@@ -151,9 +151,9 @@ export function RaiseTokenModal({
     setSubmitting(true);
     try {
       const fullRequestedDomain =
-        category === "DOMAIN_CHANGE" ? `https://${cleanRequestedPrefix}.mytask.com` : undefined;
+        category === "DOMAIN_CHANGE" ? `https://${cleanRequestedPrefix}.bfdesk.com` : undefined;
       const fullCurrentDomain =
-        category === "DOMAIN_CHANGE" ? `https://${currentPrefix}.mytask.com` : undefined;
+        category === "DOMAIN_CHANGE" ? `https://${currentPrefix}.bfdesk.com` : undefined;
 
       const created = await createSupportToken(orgSubdomain, {
         category,
@@ -307,7 +307,7 @@ export function RaiseTokenModal({
                   <div className="flex items-center px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-black/40 text-xs font-mono font-bold text-slate-600 dark:text-slate-400">
                     <Lock className="h-3.5 w-3.5 mr-1.5 text-slate-400" />
                     <span>{currentPrefix}</span>
-                    <span className="text-slate-400 dark:text-slate-500 font-normal">.mytask.com</span>
+                    <span className="text-slate-400 dark:text-slate-500 font-normal">.bfdesk.com</span>
                   </div>
                 </div>
 
@@ -328,7 +328,7 @@ export function RaiseTokenModal({
                       className="w-full px-2.5 py-2 text-xs font-mono font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none"
                     />
                     <span className="px-2.5 py-2 text-xs font-mono text-amber-500 font-bold bg-amber-500/10 border-l border-slate-200 dark:border-slate-800 shrink-0 select-none">
-                      .mytask.com
+                      .bfdesk.com
                     </span>
                   </div>
                 </div>
@@ -337,10 +337,10 @@ export function RaiseTokenModal({
               {/* Preview banner */}
               <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2 pt-1 border-t border-blue-500/20">
                 <span>Domain Preview:</span>
-                <span className="font-mono text-slate-400">https://{currentPrefix}.mytask.com</span>
+                <span className="font-mono text-slate-400">https://{currentPrefix}.bfdesk.com</span>
                 <ArrowRight className="h-3 w-3 text-amber-500 shrink-0" />
                 <span className="font-mono font-bold text-amber-500">
-                  https://{cleanRequestedPrefix || "yourprefix"}.mytask.com
+                  https://{cleanRequestedPrefix || "yourprefix"}.bfdesk.com
                 </span>
               </div>
             </div>

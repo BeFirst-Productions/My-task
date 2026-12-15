@@ -52,7 +52,7 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
     const interval = setInterval(loadStats, 10000);
     const handleRefresh = () => loadStats();
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "mytask_token_ping") {
+      if (e.key === "bfdesk_token_ping") {
         loadStats();
       }
     };
@@ -70,11 +70,13 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
     <aside className="w-64 bg-[#0d0e13] border-r border-[#1e2029] flex flex-col justify-between shrink-0 h-screen overflow-y-auto text-slate-300 select-none">
       <div>
         {/* Brand Logo Header */}
-        <div className="h-20 flex items-center gap-3 px-6 border-b border-[#1e2029]/80 shrink-0">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 font-sans">
-              My Task
-            </h1>
+        <div className="py-4 flex items-center justify-center px-5 border-b border-[#1e2029]/80 shrink-0">
+          <div className="bg-[#e4e2e3] px-5 py-2 rounded-2xl shadow-sm border border-white/20 inline-flex items-center justify-center">
+            <img
+              src="/bfdesk-logo.png"
+              alt="BFDESK - CRM by BeFirst Media"
+              className="h-14 w-auto object-contain select-none"
+            />
           </div>
         </div>
 

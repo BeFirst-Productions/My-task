@@ -4,7 +4,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
 export const metadata: Metadata = {
-  title: "My Task CRM | Multi-Tenant Platform",
+  title: "Bfdesk CRM | Multi-Tenant Platform",
   description:
     "Enterprise multi-tenant platform for automated expiry tracking, document compliance, and organization management.",
 };

@@ -19,6 +19,10 @@ import {
   MapPin,
   CreditCard,
   User as UserIcon,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
 } from "lucide-react";
 import {
   ClientData,
@@ -33,6 +37,24 @@ import { ProformaInvoiceData } from "@/services/proforma.service";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
+
+const CLIENTS_PER_PAGE = 10;
+
+/**
+ * Calculates page numbers with ellipsis for pagination display.
+ */
+function getPageNumbers(currentPage: number, totalPages: number): (number | "...")[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  if (currentPage <= 4) {
+    return [1, 2, 3, 4, 5, "...", totalPages];
+  }
+  if (currentPage >= totalPages - 3) {
+    return [1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+  }
+  return [1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages];
+}
 
 interface ClientListViewProps {
   orgId?: string;
@@ -77,6 +99,7 @@ export function ClientListView({
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // 3-dots action dropdown state
   const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
@@ -329,6 +352,25 @@ export function ClientListView({
     });
   }, [clients, searchQuery, statusFilter]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter]);
+
+  const totalPages = useMemo(() => {
+    return Math.max(1, Math.ceil(filteredClients.length / CLIENTS_PER_PAGE));
+  }, [filteredClients.length]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const paginatedClients = useMemo(() => {
+    const startIndex = (currentPage - 1) * CLIENTS_PER_PAGE;
+    return filteredClients.slice(startIndex, startIndex + CLIENTS_PER_PAGE);
+  }, [filteredClients, currentPage]);
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "WORK_APPROVED":
@@ -439,9 +481,9 @@ export function ClientListView({
         </div>
       </div>
 
-      {/* 3. Clients Table */}
+      {/* 3. Clients Table (dedicated vertical height for 10 rows per page) */}
       <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto min-h-[650px]">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161924] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -464,14 +506,14 @@ export function ClientListView({
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {isLoading ? (
                 <tr>
-                  <td colSpan={totalColumns} className="py-16 text-center text-slate-400">
+                  <td colSpan={totalColumns} className="h-[600px] align-middle text-center text-slate-400">
                     <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
                     <p className="mt-2 text-xs">Loading clients directory...</p>
                   </td>
                 </tr>
               ) : filteredClients.length === 0 ? (
                 <tr>
-                  <td colSpan={totalColumns} className="py-16 text-center text-slate-400">
+                  <td colSpan={totalColumns} className="h-[600px] align-middle text-center text-slate-400">
                     <Building2 className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
                     <p className="font-bold text-slate-700 dark:text-slate-300 text-sm">No clients found</p>
                     <p className="text-xs text-slate-400 mt-1">Start by onboarding a client with service package.</p>
@@ -486,7 +528,7 @@ export function ClientListView({
                   </td>
                 </tr>
               ) : (
-                filteredClients.map((client, idx) => {
+                paginatedClients.map((client, idx) => {
                   const statusInfo = getStatusBadge(client.status);
                   const walletBalance = Number(client.wallet?.balance || 0);
                   const latestProforma = client.proformaInvoices?.[0];
@@ -508,7 +550,7 @@ export function ClientListView({
                     >
                       {/* # */}
                       <td className="py-3.5 px-3.5 text-center text-slate-400 font-mono text-[11px]">
-                        {idx + 1}
+                        {(currentPage - 1) * CLIENTS_PER_PAGE + idx + 1}
                       </td>
 
                       {/* Company */}
@@ -679,7 +721,7 @@ export function ClientListView({
                                 <div
                                   onClick={(e) => e.stopPropagation()}
                                   className={`absolute right-0 ${
-                                    idx >= filteredClients.length - 1 && filteredClients.length > 2
+                                    paginatedClients.length >= 8 && idx >= paginatedClients.length - 2
                                       ? "bottom-full mb-1"
                                       : "top-full mt-1"
                                   } w-44 rounded-xl bg-white dark:bg-[#161822] border border-slate-200 dark:border-slate-800 shadow-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 text-left`}
@@ -780,6 +822,107 @@ export function ClientListView({
             </tbody>
           </table>
         </div>
+
+        {/* Pagination Bar (10 items per page) */}
+        {!isLoading && filteredClients.length > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#161924]/60 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-slate-500 dark:text-slate-400">
+              <span>
+                Showing{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {(currentPage - 1) * CLIENTS_PER_PAGE + 1}
+                </span>{" "}
+                to{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {Math.min(currentPage * CLIENTS_PER_PAGE, filteredClients.length)}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {filteredClients.length}
+                </span>{" "}
+                clients
+              </span>
+              <span className="pl-3 border-l border-slate-200 dark:border-slate-800 text-[11px] font-medium">
+                10 per page
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setCurrentPage(1)}
+                disabled={currentPage === 1}
+                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                aria-label="First Page"
+                title="First Page"
+              >
+                <ChevronsLeft className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-xs font-medium cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Prev</span>
+              </button>
+
+              <div className="flex items-center gap-1 px-1">
+                {getPageNumbers(currentPage, totalPages).map((p, idx) => {
+                  if (p === "...") {
+                    return (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-1.5 py-1 text-slate-400 dark:text-slate-500 text-xs select-none"
+                      >
+                        ...
+                      </span>
+                    );
+                  }
+                  const pageNum = Number(p);
+                  const isActive = pageNum === currentPage;
+                  return (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`min-w-7 h-7 px-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-amber-500 text-slate-950 font-bold shadow-xs shadow-amber-500/20"
+                          : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-xs font-medium cursor-pointer"
+              >
+                <span className="hidden sm:inline">Next</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage(totalPages)}
+                disabled={currentPage === totalPages}
+                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                aria-label="Last Page"
+                title="Last Page"
+              >
+                <ChevronsRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Edit Client Modal */}

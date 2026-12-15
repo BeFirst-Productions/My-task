@@ -87,7 +87,7 @@ export function TokenDetailModal({
 
       const handleRefresh = () => loadDetails(false);
       const handleStorage = (e: StorageEvent) => {
-        if (e.key === "mytask_token_ping") {
+        if (e.key === "bfdesk_token_ping") {
           loadDetails(false);
         }
       };
@@ -395,7 +395,7 @@ export function TokenDetailModal({
                     </span>
                   </div>
                   <span className="text-[10px] text-slate-400 font-mono">
-                    Postfix: .mytask.com
+                    Postfix: .bfdesk.com
                   </span>
                 </div>
 
@@ -404,7 +404,7 @@ export function TokenDetailModal({
                     <span className="text-[10px] text-slate-400 block">Current Domain</span>
                     <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1">
                       <Lock className="h-3 w-3 text-slate-400" />
-                      {token.currentDomain || `${token.organisation?.subdomain}.mytask.com`}
+                      {token.currentDomain || `${token.organisation?.subdomain}.bfdesk.com`}
                     </span>
                   </div>
 

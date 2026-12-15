@@ -156,7 +156,7 @@ export async function sendWhatsAppTestPingHandler(req: FastifyRequest, reply: Fa
           ? []
           : [
               "Valued Client",
-              "MyTask CRM Organization",
+              "Bfdesk CRM Organization",
               "Trade License",
               "TL-2026-001",
               "Dec 15, 2026",
@@ -165,7 +165,7 @@ export async function sendWhatsAppTestPingHandler(req: FastifyRequest, reply: Fa
             ]),
     });
   } else {
-    const messageText = `✅ [MyTask CRM] WhatsApp Cloud API integration test is successful!\n\nYour WhatsApp Business connection and automated expiry notification service are active.\nSent: ${new Date().toLocaleString()}`;
+    const messageText = `✅ [Bfdesk CRM] WhatsApp Cloud API integration test is successful!\n\nYour WhatsApp Business connection and automated expiry notification service are active.\nSent: ${new Date().toLocaleString()}`;
     result = await sendWhatsAppTextMessage({
       organisationId: orgId,
       recipientPhone: body.recipientPhone,

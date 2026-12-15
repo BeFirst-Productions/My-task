@@ -16,6 +16,7 @@ export interface ClientServiceItemData {
   serviceItem?: {
     id: string;
     name: string;
+    vat?: number | string | null;
     category?: {
       id: string;
       name: string;

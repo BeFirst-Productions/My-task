@@ -160,13 +160,14 @@ export function OrgSidebar({
       {!isCollapsed ? (
         // Expanded Header View
         <div className="px-5 pt-5 pb-3 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl tenant-brand-active text-slate-950 font-black text-lg shadow-md">
-              <Sparkles className="h-4 w-4 fill-slate-950" />
+          <div className="flex items-center justify-center w-full">
+            <div className="bg-[#e4e2e3] px-5 py-2 rounded-2xl shadow-sm border border-white/20 inline-flex items-center justify-center">
+              <img
+                src="/bfdesk-logo.png"
+                alt="BFDESK - CRM by BeFirst Media"
+                className="h-14 w-auto object-contain select-none"
+              />
             </div>
-            <span className="font-extrabold text-amber-400 text-xl tracking-tight leading-none">
-              My Task
-            </span>
           </div>
 
           {/* Organization Info Box */}
@@ -194,14 +195,14 @@ export function OrgSidebar({
       ) : (
         // Collapsed Header View: SaaS Platform Logo + Organization Logo below it
         <div className="pt-4 pb-2 shrink-0 flex flex-col items-center">
-          {/* SaaS Platform Logo (My Task) */}
+          {/* SaaS Platform Logo (Bfdesk) */}
           <div
             onClick={() => handleNavClick("dashboard")}
             onMouseEnter={(e) =>
               handleItemHover(
                 {
                   id: "saas-brand",
-                  name: "My Task Platform",
+                  name: "Bfdesk Platform",
                   icon: Sparkles,
                   defaultTab: "dashboard",
                 },
@@ -209,10 +210,14 @@ export function OrgSidebar({
               )
             }
             onMouseLeave={handleItemLeave}
-            className="flex h-9 w-9 items-center justify-center rounded-xl tenant-brand-active text-slate-950 font-black text-lg shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer"
-            title="My Task Platform"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e4e2e3] p-1.5 border border-white/20 shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+            title="Bfdesk Platform"
           >
-            <Sparkles className="h-4.5 w-4.5 fill-slate-950" />
+            <img
+              src="/bfdesk-logo.png"
+              alt="Bfdesk"
+              className="h-full w-full object-contain select-none"
+            />
           </div>
 
           {/* Organization Logo below SaaS Platform Logo */}

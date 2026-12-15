@@ -53,57 +53,24 @@ export async function getOrSeedServiceCatalog(organisationId?: string) {
     return [];
   }
 
-  // Check if categories already exist for this organisation
+  // Return active, non-archived categories configured by this organisation.
+  // Do NOT auto-reseed defaults when empty so deleted services never reappear on refresh.
   const existingCategories = await prisma.serviceCategory.findMany({
-    where: { organisationId: resolvedOrgId },
+    where: {
+      organisationId: resolvedOrgId,
+      status: { notIn: ["INACTIVE", "ARCHIVED"] },
+    },
     include: {
       services: {
-        where: { isActive: true },
+        where: { isActive: true, status: { not: "ARCHIVED" } },
         orderBy: { name: "asc" },
       },
     },
     orderBy: { createdAt: "asc" },
   });
 
-  if (existingCategories.length > 0) {
-    return existingCategories;
-  }
-
-  // Seed default catalog for this organisation
-  for (const catData of DEFAULT_CATALOG_DATA) {
-    const category = await prisma.serviceCategory.create({
-      data: {
-        organisationId: resolvedOrgId,
-        name: catData.name,
-        type: catData.type,
-        description: catData.description,
-      },
-    });
-
-    for (const srv of catData.services) {
-      await prisma.serviceItem.create({
-        data: {
-          organisationId: resolvedOrgId,
-          categoryId: category.id,
-          name: srv.name,
-          basePrice: srv.basePrice,
-          estimatedDays: srv.estimatedDays,
-          description: srv.description,
-          isActive: true,
-        },
-      });
-    }
-  }
-
-  return prisma.serviceCategory.findMany({
-    where: { organisationId: resolvedOrgId },
-    include: {
-      services: {
-        where: { isActive: true },
-        orderBy: { name: "asc" },
-      },
-    },
-    orderBy: { createdAt: "asc" },
-  });
+  return existingCategories;
 }
+
+export { DEFAULT_CATALOG_DATA };
 

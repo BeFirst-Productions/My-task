@@ -9,7 +9,7 @@ function notifyTokenSystemUpdated() {
   if (typeof window !== "undefined") {
     try {
       window.dispatchEvent(new CustomEvent("token-notification-refresh"));
-      localStorage.setItem("mytask_token_ping", Date.now().toString());
+      localStorage.setItem("bfdesk_token_ping", Date.now().toString());
     } catch {}
   }
 }

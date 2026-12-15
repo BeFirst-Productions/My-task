@@ -90,7 +90,7 @@ export function OrgTokensView({
 
     const handleRefresh = () => loadTokens();
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "mytask_token_ping") {
+      if (e.key === "bfdesk_token_ping") {
         loadTokens();
       }
     };

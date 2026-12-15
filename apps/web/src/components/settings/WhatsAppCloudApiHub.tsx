@@ -363,7 +363,7 @@ export function WhatsAppCloudApiHub({
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
                 Connect your official Meta WhatsApp Business account. With <strong>Mobile Coexistence</strong>, your staff
-                uses the same phone number in the WhatsApp Business mobile app while MyTask CRM dispatches automated
+                uses the same phone number in the WhatsApp Business mobile app while Bfdesk CRM dispatches automated
                 document expiry notifications.
               </p>
             </div>
@@ -567,7 +567,7 @@ export function WhatsAppCloudApiHub({
                 <div className="flex items-center gap-2">
                   <FieldTooltip
                     title="Permanent System User Access Token"
-                    whatItDoes="Authorizes MyTask CRM to authenticate against Meta Cloud API to send automated expiry notices without expiring every 60 days."
+                    whatItDoes="Authorizes Bfdesk CRM to authenticate against Meta Cloud API to send automated expiry notices without expiring every 60 days."
                     whereToFind="Meta Business Settings > Users > System Users"
                     steps={[
                       "Go to business.facebook.com/settings > Users > System Users",
