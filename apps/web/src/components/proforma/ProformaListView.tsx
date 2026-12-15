@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
   Search,
-  Printer,
+  Download,
   Receipt,
   FileText,
   Clock,
@@ -16,8 +16,9 @@ import {
   Building2,
   Plus,
 } from "lucide-react";
-import { ProformaInvoiceData, fetchProformas } from "@/services/proforma.service";
+import { ProformaInvoiceData, fetchProformas, fetchProformaById } from "@/services/proforma.service";
 import { ProformaInvoiceModal } from "./ProformaInvoiceModal";
+import { buildInvoiceTemplateProps, downloadInvoicePdf } from "@/lib/invoice-pdf";
 
 interface ProformaListViewProps {
   onCreateProforma?: () => void;
@@ -130,6 +131,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedProformaId, setSelectedProformaId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   // ── Load data ──────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -468,11 +470,36 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                       >
                         <button
                           type="button"
-                          onClick={() => setSelectedProformaId(inv.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow-sm transition-all cursor-pointer"
+                          disabled={downloadingId === inv.id}
+                          onClick={async () => {
+                            if (downloadingId) return;
+                            setDownloadingId(inv.id);
+                            try {
+                              const full = await fetchProformaById(inv.id);
+                              if (full) {
+                                await downloadInvoicePdf(buildInvoiceTemplateProps(full, "PROFORMA"));
+                              } else {
+                                setSelectedProformaId(inv.id);
+                              }
+                            } catch {
+                              setSelectedProformaId(inv.id);
+                            } finally {
+                              setDownloadingId(null);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow-sm transition-all disabled:opacity-60 cursor-pointer"
                         >
-                          <Printer className="h-3 w-3" />
-                          Print
+                          {downloadingId === inv.id ? (
+                            <>
+                              <div className="h-3 w-3 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
+                              <span>PDF...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Download className="h-3 w-3" />
+                              <span>Download PDF</span>
+                            </>
+                          )}
                         </button>
                       </td>
                     </tr>

@@ -31,6 +31,7 @@ export interface InvoiceDocumentTemplateProps {
       primaryColor?: string | null;
       invoiceBankAccountName?: string | null;
       invoiceBankName?: string | null;
+      invoiceBankBranch?: string | null;
       invoiceBankAccountNumber?: string | null;
       invoiceBankIban?: string | null;
       invoiceBankSwiftCode?: string | null;
@@ -164,6 +165,21 @@ export function InvoiceDocumentTemplate({
     ? `TRN: ${client.trnNumber.trim()}`
     : "TRN: 104541674800003";
 
+  const setting = organisation?.setting;
+  const bankFields = [
+    { label: "Account Name", value: setting?.invoiceBankAccountName?.trim(), mono: false },
+    { label: "Bank Name", value: setting?.invoiceBankName?.trim(), mono: false },
+    { label: "Branch", value: setting?.invoiceBankBranch?.trim(), mono: false },
+    { label: "Account Number", value: setting?.invoiceBankAccountNumber?.trim(), mono: true },
+    { label: "IBAN", value: setting?.invoiceBankIban?.trim(), mono: true },
+    { label: "SWIFT Code", value: setting?.invoiceBankSwiftCode?.trim(), mono: true },
+  ].filter((f) => Boolean(f.value));
+
+  const termsLines = (setting?.invoiceTermsAndConditions || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
   return (
     <div className="w-full bg-white text-slate-900 font-sans p-6 sm:p-10 select-text max-w-4xl mx-auto print:p-0 print:m-0 print:max-w-none print:bg-white print:text-black">
       {/* ── TOP SECTION: LOGO & DOCUMENT HEADER ──────────────────────── */}
@@ -250,6 +266,34 @@ export function InvoiceDocumentTemplate({
           <p className="text-xs text-slate-600 mt-1 leading-relaxed">{serviceScopeDesc}</p>
         </div>
       </div>
+
+      {/* ── OFFICIAL BANK REMITTANCE DETAILS (TOP SECTION FROM DB SETTINGS) ─ */}
+      {showBankDetails && bankFields.length > 0 && (
+        <div className="w-full rounded-xl bg-amber-50/45 border border-amber-200/70 p-4 mb-6 print:bg-white print:border-slate-300 break-inside-avoid">
+          <div className="flex items-center gap-2 mb-2.5">
+            <Landmark className="h-4 w-4 text-amber-600 shrink-0" />
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-900">
+              Bank Remittance Details
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-2.5 text-xs text-slate-700">
+            {bankFields.map((field) => (
+              <div key={field.label}>
+                <span className="text-[10px] text-slate-500 font-semibold block uppercase">
+                  {field.label}
+                </span>
+                <span
+                  className={`text-slate-950 break-words block ${
+                    field.mono ? "font-mono font-bold" : "font-bold"
+                  }`}
+                >
+                  {field.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ── LINE ITEMS TABLE ────────────────────────────────────────── */}
       <div className="w-full overflow-hidden rounded-xl border border-slate-200 mb-6 print:border-black">
@@ -353,75 +397,30 @@ export function InvoiceDocumentTemplate({
         </div>
       </div>
 
-      {/* ── BANK REMITTANCE DETAILS & TERMS (PRINTABLE / COMPLIANCE FOOTER) ──── */}
-      {showBankDetails && (() => {
-        const setting = organisation?.setting;
-        const bankFields = [
-          { label: "Account Name", value: setting?.invoiceBankAccountName?.trim(), mono: false },
-          { label: "Bank", value: setting?.invoiceBankName?.trim(), mono: false },
-          { label: "A/C Number", value: setting?.invoiceBankAccountNumber?.trim(), mono: true },
-          { label: "IBAN", value: setting?.invoiceBankIban?.trim(), mono: true },
-          { label: "SWIFT Code", value: setting?.invoiceBankSwiftCode?.trim(), mono: true },
-        ].filter((f) => Boolean(f.value));
-
-        const termsLines = (setting?.invoiceTermsAndConditions || "")
-          .split(/\r?\n/)
-          .map((line) => line.trim())
-          .filter(Boolean);
-
-        return (
-          <div className="pt-5 border-t border-slate-200 print:border-slate-300 space-y-4">
-            {bankFields.length > 0 && (
-              <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200/60 print:bg-white print:border-slate-300">
-                <div className="flex items-center gap-2 mb-2.5">
-                  <Landmark className="h-4 w-4 text-amber-600 shrink-0" />
-                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-900">
-                    Official Bank Remittance Details
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs text-slate-700">
-                  {bankFields.map((field) => (
-                    <div key={field.label}>
-                      <span className="text-[10px] text-slate-400 font-semibold block uppercase">
-                        {field.label}
-                      </span>
-                      <span
-                        className={`text-slate-950 break-words block ${
-                          field.mono ? "font-mono font-bold" : "font-bold"
-                        }`}
-                      >
-                        {field.value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {termsLines.length > 0 && (
-              <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 print:bg-white print:border-slate-300">
-                <div className="text-[11px] font-black uppercase tracking-wider text-slate-900 mb-2">
-                  Terms &amp; Conditions
-                </div>
-                <div className="space-y-1 text-[11px] text-slate-600 leading-relaxed print:text-slate-800">
-                  {termsLines.map((line, idx) => (
-                    <p key={idx}>{line}</p>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Dual Signatures / Compliance Seal */}
-            <div className="pt-4 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500 print:pt-4">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-amber-500 shrink-0" />
-                <span>Electronically Verified &amp; Generated Document • Subject to UAE Federal Tax Regulations</span>
-              </div>
-              <span className="font-mono font-semibold">{displayDocNumber}</span>
+      {/* ── TERMS & CONDITIONS + COMPLIANCE FOOTER (DYNAMIC LAST SECTION OF PDF) ──── */}
+      <div className="pt-5 border-t border-slate-200 print:border-slate-300 space-y-4">
+        {termsLines.length > 0 && (
+          <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 print:bg-white print:border-slate-300 break-inside-avoid">
+            <div className="text-[11px] font-black uppercase tracking-wider text-slate-900 mb-2">
+              Terms &amp; Conditions
+            </div>
+            <div className="space-y-1 text-[11px] text-slate-600 leading-relaxed print:text-slate-800">
+              {termsLines.map((line, idx) => (
+                <p key={idx}>{line}</p>
+              ))}
             </div>
           </div>
-        );
-      })()}
+        )}
+
+        {/* Dual Signatures / Compliance Seal */}
+        <div className="pt-3 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500 print:pt-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-amber-500 shrink-0" />
+            <span>Electronically Verified &amp; Generated Document • Subject to UAE Federal Tax Regulations</span>
+          </div>
+          <span className="font-mono font-semibold">{displayDocNumber}</span>
+        </div>
+      </div>
     </div>
   );
 }

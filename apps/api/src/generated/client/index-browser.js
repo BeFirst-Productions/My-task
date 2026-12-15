@@ -409,6 +409,7 @@ exports.Prisma.SettingScalarFieldEnum = {
   autoGenerateInvoiceNumber: 'autoGenerateInvoiceNumber',
   invoiceBankAccountName: 'invoiceBankAccountName',
   invoiceBankName: 'invoiceBankName',
+  invoiceBankBranch: 'invoiceBankBranch',
   invoiceBankAccountNumber: 'invoiceBankAccountNumber',
   invoiceBankIban: 'invoiceBankIban',
   invoiceBankSwiftCode: 'invoiceBankSwiftCode',

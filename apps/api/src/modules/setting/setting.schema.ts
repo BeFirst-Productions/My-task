@@ -51,6 +51,7 @@ export const updateSettingInputSchema = z.object({
   autoGenerateInvoiceNumber: z.boolean().optional(),
   invoiceBankAccountName: z.string().max(200).nullable().optional(),
   invoiceBankName: z.string().max(200).nullable().optional(),
+  invoiceBankBranch: z.string().max(200).nullable().optional(),
   invoiceBankAccountNumber: z.string().max(100).nullable().optional(),
   invoiceBankIban: z.string().max(64).nullable().optional(),
   invoiceBankSwiftCode: z.string().max(32).nullable().optional(),
