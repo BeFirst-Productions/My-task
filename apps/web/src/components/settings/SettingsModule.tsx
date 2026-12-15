@@ -416,7 +416,6 @@ export function SettingsModule({
         timezone: settings.timezone,
         dateFormat: settings.dateFormat,
         timeFormat: settings.timeFormat || "12h",
-        defaultCurrency: settings.defaultCurrency,
         weekStart: settings.weekStart,
 
         // Document Expiry Alert Settings (3 Pre-Alerts & 3 Post-Alerts)
@@ -442,9 +441,6 @@ export function SettingsModule({
         invoicePrefix: settings.invoicePrefix,
         startingInvoiceNumber: settings.startingInvoiceNumber,
         defaultDueDays: settings.defaultDueDays,
-        invoiceCurrency: settings.invoiceCurrency,
-        taxVatRate: settings.taxVatRate,
-        enableVat: settings.enableVat,
         autoGenerateInvoiceNumber: settings.autoGenerateInvoiceNumber,
         invoiceBankAccountName: settings.invoiceBankAccountName?.trim() || null,
         invoiceBankName: settings.invoiceBankName?.trim() || null,
@@ -759,7 +755,7 @@ export function SettingsModule({
               <Sliders className="h-4 w-4 shrink-0 text-slate-500" />
               <div>
                 <div className="font-semibold text-slate-700 dark:text-slate-300">System Configuration</div>
-                <div className="text-[10px] text-slate-400">Billing, tax and invoicing defaults</div>
+                <div className="text-[10px] text-slate-400">Bank remittance &amp; invoice terms</div>
               </div>
             </button>
             <button
@@ -1271,98 +1267,19 @@ export function SettingsModule({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Invoice Settings</h3>
-                          <Tooltip content="Standard billing currency and Value Added Tax preferences applied to invoices.">
+                          <Tooltip content="Official bank remittance details displayed on generated invoices and proforma quotations.">
                             <span className="text-slate-400 hover:text-purple-500 cursor-help transition-colors inline-flex">
                               <HelpCircle className="h-3 w-3" />
                             </span>
                           </Tooltip>
                         </div>
-                        <p className="text-[11px] text-slate-400">Configure default currency, tax rates and VAT preferences.</p>
+                        <p className="text-[11px] text-slate-400">Configure bank remittance details for client invoices and quotations.</p>
                       </div>
                     </div>
 
                     <div className="space-y-4">
-                      {/* Default Currency */}
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                          <span>Default Currency</span>
-                          <Tooltip content="Primary currency code and symbol used when creating invoices and quotes.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
-                              <HelpCircle className="h-3 w-3" />
-                            </span>
-                          </Tooltip>
-                        </label>
-                        <select
-                          value={settings.invoiceCurrency || settings.defaultCurrency}
-                          onChange={(e) => {
-                            updateField("invoiceCurrency", e.target.value);
-                            updateField("defaultCurrency", e.target.value);
-                          }}
-                          className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                        >
-                          <option value="AED">AED (د.إ) - UAE Dirham</option>
-                          <option value="USD">USD ($) - US Dollar</option>
-                          <option value="EUR">EUR (€) - Euro</option>
-                          <option value="GBP">GBP (£) - British Pound</option>
-                          <option value="SAR">SAR (﷼) - Saudi Riyal</option>
-                          <option value="QAR">QAR (ر.ق) - Qatari Riyal</option>
-                          <option value="INR">INR (₹) - Indian Rupee</option>
-                        </select>
-                      </div>
-
-                      {/* Tax (VAT) rate */}
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                          <span>Tax (VAT)</span>
-                          <Tooltip content="Standard VAT percentage calculated automatically on invoice service items.">
-                            <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
-                              <HelpCircle className="h-3 w-3" />
-                            </span>
-                          </Tooltip>
-                        </label>
-                        <select
-                          value={settings.taxVatRate}
-                          onChange={(e) => updateField("taxVatRate", Number(e.target.value))}
-                          className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                        >
-                          <option value={0}>0% (Zero Rated)</option>
-                          <option value={5}>5% (UAE Standard VAT)</option>
-                          <option value={10}>10%</option>
-                          <option value={15}>15% (KSA Standard VAT)</option>
-                          <option value={20}>20%</option>
-                        </select>
-                      </div>
-
-                      {/* Enable VAT toggle */}
-                      <div className="flex items-center justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151722]">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Enable VAT</span>
-                            <Tooltip content="When enabled, VAT is automatically added to line items and totaled on generated invoices.">
-                              <span className="text-slate-400 hover:text-amber-500 cursor-help transition-colors inline-flex">
-                                <HelpCircle className="h-3 w-3" />
-                              </span>
-                            </Tooltip>
-                          </div>
-                          <div className="text-[10px] text-slate-400">Apply VAT to all invoices by default</div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => updateField("enableVat", !settings.enableVat)}
-                          className={`h-6 w-11 rounded-full p-1 transition-colors ${
-                            settings.enableVat ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-700"
-                          }`}
-                        >
-                          <div
-                            className={`h-4 w-4 rounded-full bg-white transition-transform ${
-                              settings.enableVat ? "translate-x-5" : "translate-x-0"
-                            }`}
-                          />
-                        </button>
-                      </div>
-
                       {/* Bank Remittance Details (Only Account Name, Bank, A/C Number, IBAN, SWIFT Code) */}
-                      <div className="pt-3 border-t border-slate-100 dark:border-[#1c1f2b] space-y-3">
+                      <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
                             <Landmark className="h-3.5 w-3.5 text-amber-500" />

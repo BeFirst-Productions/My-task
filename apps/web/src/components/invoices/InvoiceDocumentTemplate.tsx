@@ -27,7 +27,6 @@ export interface InvoiceDocumentTemplateProps {
       companyAddress?: string | null;
       supportEmail?: string | null;
       supportPhone?: string | null;
-      invoiceCurrency?: string | null;
       companyTagline?: string | null;
       primaryColor?: string | null;
       invoiceBankAccountName?: string | null;

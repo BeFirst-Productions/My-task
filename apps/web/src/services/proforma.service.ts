@@ -46,7 +46,6 @@ export interface ProformaInvoiceData {
       companyAddress?: string | null;
       supportEmail?: string | null;
       supportPhone?: string | null;
-      invoiceCurrency?: string;
       invoiceBankAccountName?: string | null;
       invoiceBankName?: string | null;
       invoiceBankAccountNumber?: string | null;

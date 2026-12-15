@@ -347,7 +347,6 @@ export function InvoiceCreateView({
             companyAddress: orgSetting.companyAddress,
             supportEmail: orgSetting.supportEmail,
             supportPhone: orgSetting.supportPhone,
-            invoiceCurrency: orgSetting.invoiceCurrency || currency,
             companyTagline: "Company Formation • PRO Services • Business Support",
             primaryColor: orgSetting.primaryColor,
             invoiceBankAccountName: orgSetting.invoiceBankAccountName,
