@@ -23,7 +23,7 @@ import {
   Search,
   X,
   Eye,
-  Printer,
+  Download,
   Sparkles,
 } from "lucide-react";
 import {
@@ -43,6 +43,7 @@ import { useAuth } from "@/context/AuthContext";
 import { InvoiceDocumentTemplate, InvoiceLineItem } from "./InvoiceDocumentTemplate";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { createProforma, ProformaInvoiceData } from "@/services/proforma.service";
+import { downloadInvoicePdf } from "@/lib/invoice-pdf";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -153,6 +154,7 @@ export function InvoiceCreateView({
 
   // ── Modal & Preview ───────────────────────────────────────────────────────
   const [showLivePreviewModal, setShowLivePreviewModal] = useState(false);
+  const [isDownloadingPreviewPdf, setIsDownloadingPreviewPdf] = useState(false);
   const [createdInvoiceData, setCreatedInvoiceData] = useState<ProformaInvoiceData | null>(null);
 
   // ── Submission ────────────────────────────────────────────────────────────
@@ -172,7 +174,7 @@ export function InvoiceCreateView({
         const [cat, staff, setting] = await Promise.all([
           fetchServiceCatalog(orgId || targetSubdomain),
           fetchSalesStaff(orgId || targetSubdomain),
-          fetchOrganisationSetting(targetSubdomain).catch(() => null),
+          fetchOrganisationSetting(orgId || targetSubdomain).catch(() => null),
         ]);
         if (mounted) {
           setCatalog(cat);
@@ -351,6 +353,7 @@ export function InvoiceCreateView({
             primaryColor: orgSetting.primaryColor,
             invoiceBankAccountName: orgSetting.invoiceBankAccountName,
             invoiceBankName: orgSetting.invoiceBankName,
+            invoiceBankBranch: orgSetting.invoiceBankBranch,
             invoiceBankAccountNumber: orgSetting.invoiceBankAccountNumber,
             invoiceBankIban: orgSetting.invoiceBankIban,
             invoiceBankSwiftCode: orgSetting.invoiceBankSwiftCode,
@@ -1181,10 +1184,10 @@ export function InvoiceCreateView({
 
       {/* ── LIVE PREVIEW MODAL ── */}
       {showLivePreviewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md overflow-hidden animate-in fade-in duration-200">
-          <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-[#12141c] rounded-2xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md overflow-hidden print:p-0 print:bg-white print:overflow-visible animate-in fade-in duration-200">
+          <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-[#12141c] rounded-2xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 print:border-none print:shadow-none print:m-0 print:w-full print:rounded-none print:max-h-none">
             {/* Header */}
-            <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#161822]">
+            <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#161822] print:hidden">
               <div className="flex items-center gap-2">
                 <span className="flex h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />
                 <span className="text-xs font-black uppercase text-slate-800 dark:text-slate-100 tracking-wider">
@@ -1194,11 +1197,51 @@ export function InvoiceCreateView({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => window.print()}
-                  className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  disabled={isDownloadingPreviewPdf}
+                  onClick={async () => {
+                    if (isDownloadingPreviewPdf) return;
+                    setIsDownloadingPreviewPdf(true);
+                    try {
+                      await downloadInvoicePdf({
+                        documentType: "INVOICE",
+                        invoiceNumber: `IBH-17001/${new Date().getFullYear().toString().slice(-2)}`,
+                        issueDate,
+                        dueDate,
+                        organisation: activeOrgData,
+                        client: activeClientData,
+                        serviceReference: {
+                          title: (serviceRefTitle || "CORPORATE SERVICES").toUpperCase(),
+                          description:
+                            serviceRefDesc || notes || "Visa renewal and related processing charges",
+                        },
+                        items: templateLineItems,
+                        currency,
+                        vatRate: effectiveVatRate,
+                        vatAmount,
+                        subTotal: subTotal + commission,
+                        totalAmount: grandTotal,
+                        paidAmount,
+                        balanceDue: computedBalanceDue,
+                        notes,
+                        showBankDetails: true,
+                      });
+                    } finally {
+                      setIsDownloadingPreviewPdf(false);
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs inline-flex items-center gap-1.5 shadow-xs disabled:opacity-50 cursor-pointer"
                 >
-                  <Printer className="h-3.5 w-3.5" />
-                  <span>Print Document</span>
+                  {isDownloadingPreviewPdf ? (
+                    <>
+                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
+                      <span>Downloading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Download PDF</span>
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -1211,8 +1254,11 @@ export function InvoiceCreateView({
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100/50 dark:bg-[#0b0c10]">
-              <div className="rounded-2xl border border-slate-200/80 shadow-md bg-white overflow-hidden">
+            <div
+              id="printable-invoice"
+              className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100/50 dark:bg-[#0b0c10] print:p-0 print:overflow-visible print:bg-white"
+            >
+              <div className="rounded-2xl border border-slate-200/80 shadow-md bg-white overflow-hidden print:border-none print:shadow-none print:rounded-none">
                 <InvoiceDocumentTemplate
                   documentType="INVOICE"
                   invoiceNumber={`IBH-17001/${new Date().getFullYear().toString().slice(-2)}`}

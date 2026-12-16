@@ -21937,6 +21937,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber: boolean | null
     invoiceBankAccountName: string | null
     invoiceBankName: string | null
+    invoiceBankBranch: string | null
     invoiceBankAccountNumber: string | null
     invoiceBankIban: string | null
     invoiceBankSwiftCode: string | null
@@ -22020,6 +22021,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber: boolean | null
     invoiceBankAccountName: string | null
     invoiceBankName: string | null
+    invoiceBankBranch: string | null
     invoiceBankAccountNumber: string | null
     invoiceBankIban: string | null
     invoiceBankSwiftCode: string | null
@@ -22104,6 +22106,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber: number
     invoiceBankAccountName: number
     invoiceBankName: number
+    invoiceBankBranch: number
     invoiceBankAccountNumber: number
     invoiceBankIban: number
     invoiceBankSwiftCode: number
@@ -22222,6 +22225,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: true
     invoiceBankAccountName?: true
     invoiceBankName?: true
+    invoiceBankBranch?: true
     invoiceBankAccountNumber?: true
     invoiceBankIban?: true
     invoiceBankSwiftCode?: true
@@ -22305,6 +22309,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: true
     invoiceBankAccountName?: true
     invoiceBankName?: true
+    invoiceBankBranch?: true
     invoiceBankAccountNumber?: true
     invoiceBankIban?: true
     invoiceBankSwiftCode?: true
@@ -22389,6 +22394,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: true
     invoiceBankAccountName?: true
     invoiceBankName?: true
+    invoiceBankBranch?: true
     invoiceBankAccountNumber?: true
     invoiceBankIban?: true
     invoiceBankSwiftCode?: true
@@ -22561,6 +22567,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber: boolean
     invoiceBankAccountName: string | null
     invoiceBankName: string | null
+    invoiceBankBranch: string | null
     invoiceBankAccountNumber: string | null
     invoiceBankIban: string | null
     invoiceBankSwiftCode: string | null
@@ -22665,6 +22672,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: boolean
     invoiceBankName?: boolean
+    invoiceBankBranch?: boolean
     invoiceBankAccountNumber?: boolean
     invoiceBankIban?: boolean
     invoiceBankSwiftCode?: boolean
@@ -22752,6 +22760,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: boolean
     invoiceBankName?: boolean
+    invoiceBankBranch?: boolean
     invoiceBankAccountNumber?: boolean
     invoiceBankIban?: boolean
     invoiceBankSwiftCode?: boolean
@@ -22839,6 +22848,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: boolean
     invoiceBankName?: boolean
+    invoiceBankBranch?: boolean
     invoiceBankAccountNumber?: boolean
     invoiceBankIban?: boolean
     invoiceBankSwiftCode?: boolean
@@ -22926,6 +22936,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: boolean
     invoiceBankName?: boolean
+    invoiceBankBranch?: boolean
     invoiceBankAccountNumber?: boolean
     invoiceBankIban?: boolean
     invoiceBankSwiftCode?: boolean
@@ -22967,7 +22978,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "organisationId" | "displayName" | "tagline" | "websiteUrl" | "domainEditUnlocked" | "companyAddress" | "logo" | "supportEmail" | "supportPhone" | "defaultLanguage" | "timezone" | "dateFormat" | "timeFormat" | "defaultCurrency" | "weekStart" | "preAlert1Days" | "preAlert1Enabled" | "preAlert2Days" | "preAlert2Enabled" | "preAlert3Days" | "preAlert3Enabled" | "postAlert1Days" | "postAlert1Enabled" | "postAlert2Days" | "postAlert2Enabled" | "postAlert3Days" | "postAlert3Enabled" | "defaultExpiryReminderDays" | "documentTypes" | "defaultDocumentStatus" | "allowDocumentUploads" | "enableDocAutoNumbering" | "invoicePrefix" | "startingInvoiceNumber" | "defaultDueDays" | "invoiceCurrency" | "taxVatRate" | "enableVat" | "autoGenerateInvoiceNumber" | "invoiceBankAccountName" | "invoiceBankName" | "invoiceBankAccountNumber" | "invoiceBankIban" | "invoiceBankSwiftCode" | "invoiceTermsAndConditions" | "defaultTaskPriority" | "defaultTaskDueDays" | "autoAssignTasks" | "enableTaskEmailNotifications" | "showOverdueTasksOnDashboard" | "themeMode" | "primaryColor" | "secondaryColor" | "primaryFont" | "secondaryFont" | "headingFont" | "customCss" | "notificationSound" | "soundVolume" | "deliveryMode" | "enableSystemPush" | "enableDashboardToast" | "enableSound" | "remind7DaysBefore" | "remind3DaysBefore" | "remind1DayBefore" | "remindExpiredToday" | "documentGroupingMode" | "enableWhatsAppAlerts" | "primaryWhatsAppNumber" | "secondaryWhatsAppNumbers" | "enableEmailAlerts" | "notificationEmail" | "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd" | "autoDismissSeconds" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["setting"]>
+  export type SettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "organisationId" | "displayName" | "tagline" | "websiteUrl" | "domainEditUnlocked" | "companyAddress" | "logo" | "supportEmail" | "supportPhone" | "defaultLanguage" | "timezone" | "dateFormat" | "timeFormat" | "defaultCurrency" | "weekStart" | "preAlert1Days" | "preAlert1Enabled" | "preAlert2Days" | "preAlert2Enabled" | "preAlert3Days" | "preAlert3Enabled" | "postAlert1Days" | "postAlert1Enabled" | "postAlert2Days" | "postAlert2Enabled" | "postAlert3Days" | "postAlert3Enabled" | "defaultExpiryReminderDays" | "documentTypes" | "defaultDocumentStatus" | "allowDocumentUploads" | "enableDocAutoNumbering" | "invoicePrefix" | "startingInvoiceNumber" | "defaultDueDays" | "invoiceCurrency" | "taxVatRate" | "enableVat" | "autoGenerateInvoiceNumber" | "invoiceBankAccountName" | "invoiceBankName" | "invoiceBankBranch" | "invoiceBankAccountNumber" | "invoiceBankIban" | "invoiceBankSwiftCode" | "invoiceTermsAndConditions" | "defaultTaskPriority" | "defaultTaskDueDays" | "autoAssignTasks" | "enableTaskEmailNotifications" | "showOverdueTasksOnDashboard" | "themeMode" | "primaryColor" | "secondaryColor" | "primaryFont" | "secondaryFont" | "headingFont" | "customCss" | "notificationSound" | "soundVolume" | "deliveryMode" | "enableSystemPush" | "enableDashboardToast" | "enableSound" | "remind7DaysBefore" | "remind3DaysBefore" | "remind1DayBefore" | "remindExpiredToday" | "documentGroupingMode" | "enableWhatsAppAlerts" | "primaryWhatsAppNumber" | "secondaryWhatsAppNumbers" | "enableEmailAlerts" | "notificationEmail" | "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd" | "autoDismissSeconds" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["setting"]>
   export type SettingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organisation?: boolean | Setting$organisationArgs<ExtArgs>
     updatedBy?: boolean | Setting$updatedByArgs<ExtArgs>
@@ -23031,6 +23042,7 @@ export namespace Prisma {
       autoGenerateInvoiceNumber: boolean
       invoiceBankAccountName: string | null
       invoiceBankName: string | null
+      invoiceBankBranch: string | null
       invoiceBankAccountNumber: string | null
       invoiceBankIban: string | null
       invoiceBankSwiftCode: string | null
@@ -23538,6 +23550,7 @@ export namespace Prisma {
     readonly autoGenerateInvoiceNumber: FieldRef<"Setting", 'Boolean'>
     readonly invoiceBankAccountName: FieldRef<"Setting", 'String'>
     readonly invoiceBankName: FieldRef<"Setting", 'String'>
+    readonly invoiceBankBranch: FieldRef<"Setting", 'String'>
     readonly invoiceBankAccountNumber: FieldRef<"Setting", 'String'>
     readonly invoiceBankIban: FieldRef<"Setting", 'String'>
     readonly invoiceBankSwiftCode: FieldRef<"Setting", 'String'>
@@ -29699,6 +29712,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber: 'autoGenerateInvoiceNumber',
     invoiceBankAccountName: 'invoiceBankAccountName',
     invoiceBankName: 'invoiceBankName',
+    invoiceBankBranch: 'invoiceBankBranch',
     invoiceBankAccountNumber: 'invoiceBankAccountNumber',
     invoiceBankIban: 'invoiceBankIban',
     invoiceBankSwiftCode: 'invoiceBankSwiftCode',
@@ -31824,6 +31838,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFilter<"Setting"> | boolean
     invoiceBankAccountName?: StringNullableFilter<"Setting"> | string | null
     invoiceBankName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankBranch?: StringNullableFilter<"Setting"> | string | null
     invoiceBankAccountNumber?: StringNullableFilter<"Setting"> | string | null
     invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
     invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
@@ -31911,6 +31926,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: SortOrder
     invoiceBankAccountName?: SortOrderInput | SortOrder
     invoiceBankName?: SortOrderInput | SortOrder
+    invoiceBankBranch?: SortOrderInput | SortOrder
     invoiceBankAccountNumber?: SortOrderInput | SortOrder
     invoiceBankIban?: SortOrderInput | SortOrder
     invoiceBankSwiftCode?: SortOrderInput | SortOrder
@@ -32001,6 +32017,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFilter<"Setting"> | boolean
     invoiceBankAccountName?: StringNullableFilter<"Setting"> | string | null
     invoiceBankName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankBranch?: StringNullableFilter<"Setting"> | string | null
     invoiceBankAccountNumber?: StringNullableFilter<"Setting"> | string | null
     invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
     invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
@@ -32088,6 +32105,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: SortOrder
     invoiceBankAccountName?: SortOrderInput | SortOrder
     invoiceBankName?: SortOrderInput | SortOrder
+    invoiceBankBranch?: SortOrderInput | SortOrder
     invoiceBankAccountNumber?: SortOrderInput | SortOrder
     invoiceBankIban?: SortOrderInput | SortOrder
     invoiceBankSwiftCode?: SortOrderInput | SortOrder
@@ -32181,6 +32199,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolWithAggregatesFilter<"Setting"> | boolean
     invoiceBankAccountName?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     invoiceBankName?: StringNullableWithAggregatesFilter<"Setting"> | string | null
+    invoiceBankBranch?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     invoiceBankAccountNumber?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     invoiceBankIban?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     invoiceBankSwiftCode?: StringNullableWithAggregatesFilter<"Setting"> | string | null
@@ -34533,6 +34552,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: string | null
     invoiceBankName?: string | null
+    invoiceBankBranch?: string | null
     invoiceBankAccountNumber?: string | null
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
@@ -34619,6 +34639,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: string | null
     invoiceBankName?: string | null
+    invoiceBankBranch?: string | null
     invoiceBankAccountNumber?: string | null
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
@@ -34703,6 +34724,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -34789,6 +34811,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -34874,6 +34897,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: string | null
     invoiceBankName?: string | null
+    invoiceBankBranch?: string | null
     invoiceBankAccountNumber?: string | null
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
@@ -34958,6 +34982,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -35042,6 +35067,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37189,6 +37215,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: SortOrder
     invoiceBankAccountName?: SortOrder
     invoiceBankName?: SortOrder
+    invoiceBankBranch?: SortOrder
     invoiceBankAccountNumber?: SortOrder
     invoiceBankIban?: SortOrder
     invoiceBankSwiftCode?: SortOrder
@@ -37289,6 +37316,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: SortOrder
     invoiceBankAccountName?: SortOrder
     invoiceBankName?: SortOrder
+    invoiceBankBranch?: SortOrder
     invoiceBankAccountNumber?: SortOrder
     invoiceBankIban?: SortOrder
     invoiceBankSwiftCode?: SortOrder
@@ -37372,6 +37400,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: SortOrder
     invoiceBankAccountName?: SortOrder
     invoiceBankName?: SortOrder
+    invoiceBankBranch?: SortOrder
     invoiceBankAccountNumber?: SortOrder
     invoiceBankIban?: SortOrder
     invoiceBankSwiftCode?: SortOrder
@@ -44185,6 +44214,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: string | null
     invoiceBankName?: string | null
+    invoiceBankBranch?: string | null
     invoiceBankAccountNumber?: string | null
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
@@ -44269,6 +44299,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: string | null
     invoiceBankName?: string | null
+    invoiceBankBranch?: string | null
     invoiceBankAccountNumber?: string | null
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
@@ -44896,6 +44927,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44980,6 +45012,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46799,6 +46832,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: string | null
     invoiceBankName?: string | null
+    invoiceBankBranch?: string | null
     invoiceBankAccountNumber?: string | null
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
@@ -46884,6 +46918,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: string | null
     invoiceBankName?: string | null
+    invoiceBankBranch?: string | null
     invoiceBankAccountNumber?: string | null
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
@@ -47447,6 +47482,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFilter<"Setting"> | boolean
     invoiceBankAccountName?: StringNullableFilter<"Setting"> | string | null
     invoiceBankName?: StringNullableFilter<"Setting"> | string | null
+    invoiceBankBranch?: StringNullableFilter<"Setting"> | string | null
     invoiceBankAccountNumber?: StringNullableFilter<"Setting"> | string | null
     invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
     invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
@@ -49732,6 +49768,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: boolean
     invoiceBankAccountName?: string | null
     invoiceBankName?: string | null
+    invoiceBankBranch?: string | null
     invoiceBankAccountNumber?: string | null
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
@@ -50092,6 +50129,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -50177,6 +50215,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -50261,6 +50300,7 @@ export namespace Prisma {
     autoGenerateInvoiceNumber?: BoolFieldUpdateOperationsInput | boolean
     invoiceBankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankName?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceBankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null

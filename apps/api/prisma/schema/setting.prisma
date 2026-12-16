@@ -58,6 +58,7 @@ model Setting {
   autoGenerateInvoiceNumber Boolean @default(true) @map("auto_generate_invoice_number")
   invoiceBankAccountName    String? @map("invoice_bank_account_name")
   invoiceBankName           String? @map("invoice_bank_name")
+  invoiceBankBranch         String? @map("invoice_bank_branch")
   invoiceBankAccountNumber  String? @map("invoice_bank_account_number")
   invoiceBankIban           String? @map("invoice_bank_iban")
   invoiceBankSwiftCode      String? @map("invoice_bank_swift_code")

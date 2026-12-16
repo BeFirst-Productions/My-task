@@ -483,6 +483,7 @@ export function SettingsModule({
         autoGenerateInvoiceNumber: settings.autoGenerateInvoiceNumber,
         invoiceBankAccountName: settings.invoiceBankAccountName?.trim() || null,
         invoiceBankName: settings.invoiceBankName?.trim() || null,
+        invoiceBankBranch: settings.invoiceBankBranch?.trim() || null,
         invoiceBankAccountNumber: settings.invoiceBankAccountNumber?.trim() || null,
         invoiceBankIban: settings.invoiceBankIban?.trim() || null,
         invoiceBankSwiftCode: settings.invoiceBankSwiftCode?.trim() || null,
@@ -1502,7 +1503,7 @@ export function SettingsModule({
                     </div>
 
                     <div className="space-y-4">
-                      {/* Bank Remittance Details (Only Account Name, Bank, A/C Number, IBAN, SWIFT Code) */}
+                      {/* Bank Remittance Details (Account Name, Bank Name, Branch, Account Number, IBAN, SWIFT Code) */}
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
@@ -1529,7 +1530,7 @@ export function SettingsModule({
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {/* Account Name */}
+                          {/* 1. Account Name */}
                           <div className="space-y-1">
                             <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                               Account Name
@@ -1543,10 +1544,10 @@ export function SettingsModule({
                             />
                           </div>
 
-                          {/* Bank */}
+                          {/* 2. Bank Name */}
                           <div className="space-y-1">
                             <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
-                              Bank
+                              Bank Name
                             </label>
                             <input
                               type="text"
@@ -1557,10 +1558,24 @@ export function SettingsModule({
                             />
                           </div>
 
-                          {/* A/C Number */}
+                          {/* 3. Branch */}
                           <div className="space-y-1">
                             <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
-                              A/C Number
+                              Branch
+                            </label>
+                            <input
+                              type="text"
+                              value={settings.invoiceBankBranch || ""}
+                              onChange={(e) => updateField("invoiceBankBranch", e.target.value)}
+                              placeholder="e.g. Al Qusais Branch, Dubai"
+                              className="w-full px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+
+                          {/* 4. Account Number */}
+                          <div className="space-y-1">
+                            <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
+                              Account Number
                             </label>
                             <input
                               type="text"
@@ -1571,8 +1586,8 @@ export function SettingsModule({
                             />
                           </div>
 
-                          {/* IBAN */}
-                          <div className="space-y-1 lg:col-span-2">
+                          {/* 5. IBAN */}
+                          <div className="space-y-1">
                             <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                               IBAN
                             </label>
@@ -1587,7 +1602,7 @@ export function SettingsModule({
                             />
                           </div>
 
-                          {/* SWIFT Code */}
+                          {/* 6. SWIFT Code */}
                           <div className="space-y-1">
                             <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                               SWIFT Code
@@ -1614,6 +1629,7 @@ export function SettingsModule({
                 bankDetails={{
                   accountName: settings.invoiceBankAccountName,
                   bankName: settings.invoiceBankName,
+                  branch: settings.invoiceBankBranch,
                   accountNumber: settings.invoiceBankAccountNumber,
                   iban: settings.invoiceBankIban,
                   swiftCode: settings.invoiceBankSwiftCode,

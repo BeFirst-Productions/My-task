@@ -11,7 +11,6 @@ import {
   ListOrdered,
   List,
   AlignLeft,
-  Sparkles,
   Eye,
   EyeOff,
   Landmark,
@@ -24,6 +23,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 export interface BankRemittancePreview {
   accountName?: string | null;
   bankName?: string | null;
+  branch?: string | null;
   accountNumber?: string | null;
   iban?: string | null;
   swiftCode?: string | null;
@@ -34,29 +34,6 @@ interface InvoiceTermsEditorProps {
   onChange: (nextValue: string) => void;
   bankDetails?: BankRemittancePreview;
 }
-
-const PRESET_CLAUSES = [
-  {
-    label: "Payment Due",
-    text: "All invoices are payable upon receipt or within the agreed due date unless prior credit terms are approved.",
-  },
-  {
-    label: "Govt. Fees",
-    text: "Government, authority, and third-party typing/submission fees must be paid 100% in advance and are non-refundable once processed.",
-  },
-  {
-    label: "Transfer Ref.",
-    text: "Please quote the Invoice Number on all bank transfers and share remittance advice for immediate payment reconciliation.",
-  },
-  {
-    label: "Validity & Disputes",
-    text: "Any discrepancies or billing queries must be notified in writing within 7 days of invoice issuance.",
-  },
-  {
-    label: "VAT Compliance",
-    text: "Applicable Value Added Tax (VAT) is calculated in accordance with prevailing Federal Tax Authority regulations.",
-  },
-];
 
 /**
  * Splits stored multi-line terms text into non-empty trimmed lines while keeping order.
@@ -173,16 +150,10 @@ export function InvoiceTermsEditor({
     commitClauses(clauses.map(stripPrefix));
   };
 
-  const handleInsertPreset = (presetText: string) => {
-    const normalizedNew = stripPrefix(presetText).toLowerCase();
-    const exists = clauses.some((c) => stripPrefix(c).toLowerCase() === normalizedNew);
-    if (exists) return;
-    commitClauses([...clauses, presetText]);
-  };
-
   const hasAnyBankDetail = Boolean(
     bankDetails?.accountName?.trim() ||
       bankDetails?.bankName?.trim() ||
+      bankDetails?.branch?.trim() ||
       bankDetails?.accountNumber?.trim() ||
       bankDetails?.iban?.trim() ||
       bankDetails?.swiftCode?.trim()
@@ -263,35 +234,8 @@ export function InvoiceTermsEditor({
         </div>
       </div>
 
-      {/* Quick Presets & Auto-Format Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50/80 dark:bg-[#141722] border border-slate-200/80 dark:border-slate-800/80">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            Quick Add:
-          </span>
-          {PRESET_CLAUSES.map((preset) => {
-            const alreadyAdded = clauses.some(
-              (c) => stripPrefix(c).toLowerCase() === stripPrefix(preset.text).toLowerCase()
-            );
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                disabled={alreadyAdded}
-                onClick={() => handleInsertPreset(preset.text)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-semibold border transition-all ${
-                  alreadyAdded
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 cursor-default"
-                    : "bg-white dark:bg-[#1a1e2c] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-500 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer"
-                }`}
-              >
-                {alreadyAdded ? `✓ ${preset.label}` : `+ ${preset.label}`}
-              </button>
-            );
-          })}
-        </div>
-
+      {/* Auto-Format Toolbar */}
+      <div className="flex items-center justify-end gap-2 p-2.5 rounded-xl bg-slate-50/80 dark:bg-[#141722] border border-slate-200/80 dark:border-slate-800/80">
         {/* Formatting Controls */}
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <Tooltip content="Automatically number all arranged clauses (1., 2., 3.)">
@@ -506,17 +450,21 @@ export function InvoiceTermsEditor({
               </span>
             </div>
             {hasAnyBankDetail ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs lg:text-[13px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs lg:text-[13px]">
                 <div>
                   <span className="text-[10px] text-slate-500 font-semibold block uppercase">Account Name</span>
                   <span className="font-bold text-slate-900 break-words">{bankDetails?.accountName || "—"}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Bank</span>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Bank Name</span>
                   <span className="font-bold text-slate-900 break-words">{bankDetails?.bankName || "—"}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">A/C Number</span>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Branch</span>
+                  <span className="font-bold text-slate-900 break-words">{bankDetails?.branch || "—"}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Account Number</span>
                   <span className="font-mono font-bold text-slate-900 break-all">{bankDetails?.accountNumber || "—"}</span>
                 </div>
                 <div>
@@ -530,7 +478,7 @@ export function InvoiceTermsEditor({
               </div>
             ) : (
               <p className="text-xs text-slate-500 italic">
-                Fill in Account Name, Bank, A/C Number, IBAN, and SWIFT Code in Invoice Settings above to display them on invoices.
+                Fill in Account Name, Bank Name, Branch, Account Number, IBAN, and SWIFT Code in Invoice Settings above to display them on invoices.
               </p>
             )}
           </div>

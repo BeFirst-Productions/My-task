@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import {
   X,
-  Printer,
+  Download,
   Copy,
   Check,
   FileText,
@@ -11,8 +11,12 @@ import {
 import { ProformaInvoiceData, fetchProformaById } from "@/services/proforma.service";
 import {
   InvoiceDocumentTemplate,
-  InvoiceLineItem,
+  InvoiceDocumentTemplateProps,
 } from "@/components/invoices/InvoiceDocumentTemplate";
+import {
+  buildInvoiceTemplateProps,
+  downloadInvoicePdf,
+} from "@/lib/invoice-pdf";
 
 export interface ProformaInvoiceModalProps {
   isOpen: boolean;
@@ -33,13 +37,30 @@ export function ProformaInvoiceModal({
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   useEffect(() => {
+    if (!isOpen) {
+      setData(null);
+      setLoadError(null);
+      setIsLoading(false);
+      return;
+    }
+
     if (initialData) {
       setData(initialData);
       setLoadError(null);
       setIsLoading(false);
-    } else if (proformaId && isOpen) {
+
+      const targetId = proformaId || initialData.id;
+      if (!initialData.organisation?.setting && targetId) {
+        fetchProformaById(targetId)
+          .then((res) => {
+            if (res) setData(res);
+          })
+          .catch(() => {});
+      }
+    } else if (proformaId) {
       setIsLoading(true);
       setLoadError(null);
       fetchProformaById(proformaId)
@@ -54,10 +75,6 @@ export function ProformaInvoiceModal({
           setLoadError(err?.message || "Failed to load document.");
         })
         .finally(() => setIsLoading(false));
-    } else if (!isOpen) {
-      setData(null);
-      setLoadError(null);
-      setIsLoading(false);
     }
   }, [proformaId, initialData, isOpen]);
 
@@ -74,8 +91,22 @@ export function ProformaInvoiceModal({
 
   if (!isOpen) return null;
 
-  const handlePrint = () => {
-    window.print();
+  const docNumber = data?.proformaNumber || (documentType === "INVOICE" ? "IBH-17001/26" : "PI-IBH-17001/26");
+  const isInvoice = documentType === "INVOICE";
+  const templateProps: InvoiceDocumentTemplateProps | null = data
+    ? buildInvoiceTemplateProps(data, documentType)
+    : null;
+
+  const handleDownloadPdf = async () => {
+    if (!templateProps || isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      await downloadInvoicePdf(templateProps);
+    } catch (err) {
+      console.error("Failed to download invoice PDF:", err);
+    } finally {
+      setIsDownloadingPdf(false);
+    }
   };
 
   const copyToClipboard = (text: string, fieldName: string) => {
@@ -85,67 +116,6 @@ export function ProformaInvoiceModal({
       setTimeout(() => setCopiedField(null), 2000);
     }
   };
-
-  const docNumber = data?.proformaNumber || (documentType === "INVOICE" ? "IBH-17001/26" : "PI-IBH-17001/26");
-  const isInvoice = documentType === "INVOICE";
-
-  // Map service items to invoice line items
-  const lineItems: InvoiceLineItem[] =
-    data?.client?.services && data.client.services.length > 0
-      ? data.client.services.map((s, idx) => {
-          const unit = Number(
-            s.totalPrice || Number(s.basePrice || 0) + Number(s.commissionAmount || 0)
-          );
-          const itemVat =
-            s.serviceItem?.vat !== null && s.serviceItem?.vat !== undefined && Number(s.serviceItem.vat) > 0
-              ? Number(s.serviceItem.vat)
-              : null;
-          return {
-            sl: idx + 1,
-            description: (s.serviceItem?.name || "Corporate Service").toUpperCase(),
-            category: s.serviceItem?.category?.name,
-            qty: 1,
-            unitPrice: unit,
-            totalPrice: unit,
-            vatRate: itemVat,
-          };
-        })
-      : [
-          {
-            sl: 1,
-            description: (data?.client?.services?.[0]?.serviceItem?.name || "CORPORATE SERVICES & PROCESSING").toUpperCase(),
-            qty: 1,
-            unitPrice: Number(data?.grandTotal || 0),
-            totalPrice: Number(data?.grandTotal || 0),
-          },
-        ];
-
-  // Derive Service / Reference Header
-  const primaryServiceName =
-    data?.client?.services?.[0]?.serviceItem?.name || "CORPORATE SERVICES";
-  const serviceScope =
-    data?.notes || "Visa renewal and related document processing charges";
-
-  const subTotal = Number(data?.subTotal || 0) + Number(data?.totalCommission || 0);
-  const vatAmount = Math.max(0, Number(data?.vatAmount ?? 0));
-  const totalAmount =
-    data?.grandTotal !== undefined && data?.grandTotal !== null
-      ? Number(data.grandTotal)
-      : subTotal + vatAmount;
-
-  const servicesList = data?.client?.services || [];
-  const firstSvcVat = Number(servicesList[0]?.serviceItem?.vat || 0);
-  const isUniformVat =
-    vatAmount > 0 &&
-    servicesList.length > 0 &&
-    firstSvcVat > 0 &&
-    servicesList.every((s) => Number(s.serviceItem?.vat || 0) === firstSvcVat) &&
-    Math.abs((subTotal * firstSvcVat) / 100 - vatAmount) < 0.05;
-  const effectiveVatRate = vatAmount > 0 ? (isUniformVat ? firstSvcVat : undefined) : 0;
-  // Paid amount calculation: if status is CONVERTED_TO_WORK or PAID, paid amount is total
-  const isPaid = data?.status === "CONVERTED_TO_WORK";
-  const paidAmount = isPaid ? totalAmount : 0;
-  const balanceDue = Math.max(0, totalAmount - paidAmount);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md overflow-hidden print:p-0 print:bg-white print:overflow-visible animate-in fade-in duration-200">
@@ -187,14 +157,24 @@ export function ProformaInvoiceModal({
               )}
             </button>
 
-            {/* Print / Download Button */}
+            {/* Download PDF Button */}
             <button
               type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs shadow-sm shadow-amber-500/20 transition-all active:scale-95 cursor-pointer"
+              onClick={handleDownloadPdf}
+              disabled={!templateProps || isDownloadingPdf}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs shadow-sm shadow-amber-500/20 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
-              <Printer className="h-3.5 w-3.5" />
-              <span>Print / Download PDF</span>
+              {isDownloadingPdf ? (
+                <>
+                  <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
+                  <span>Downloading...</span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download PDF</span>
+                </>
+              )}
             </button>
 
             {/* Close Button */}
@@ -247,35 +227,14 @@ export function ProformaInvoiceModal({
                 Retry Loading
               </button>
             </div>
-          ) : !data ? (
+          ) : !data || !templateProps ? (
             <div className="py-32 text-center text-slate-400 text-xs">
               <FileText className="h-9 w-9 mx-auto mb-2 text-slate-400 opacity-60" />
               <p className="font-bold text-sm text-slate-600 dark:text-slate-300">No Document Selected</p>
               <p className="mt-1 text-slate-400">Select a valid document from the list.</p>
             </div>
           ) : (
-            <InvoiceDocumentTemplate
-              documentType={documentType}
-              invoiceNumber={docNumber}
-              issueDate={data.createdAt}
-              organisation={data.organisation}
-              client={data.client}
-              serviceReference={{
-                title: primaryServiceName.toUpperCase(),
-                description: serviceScope,
-              }}
-              items={lineItems}
-              currency={data.currency || "AED"}
-              vatRate={effectiveVatRate}
-              vatAmount={vatAmount}
-              subTotal={subTotal}
-              totalAmount={totalAmount}
-              paidAmount={paidAmount}
-              balanceDue={balanceDue}
-              notes={data.notes}
-              salesStaff={data.generatedBy}
-              showBankDetails={true}
-            />
+            <InvoiceDocumentTemplate {...templateProps} />
           )}
         </div>
       </div>
