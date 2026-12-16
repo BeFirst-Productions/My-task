@@ -26,7 +26,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import { getTenantLoginUrl, getRootDomain, shouldUseWildcardSubdomains } from "@/lib/tenant-routing";
+import { getTenantLoginUrl, getRootDomain, isSubdomainReachable, shouldUseWildcardSubdomains } from "@/lib/tenant-routing";
 import {
   getOrganisations,
   deleteOrganisation,
@@ -496,6 +496,20 @@ export function OrganisationListingView({
                                   href={targetHref}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  onClick={async (e) => {
+                                    if (typeof window === "undefined") return;
+                                    const host = window.location.hostname.toLowerCase();
+                                    if (shouldUseWildcardSubdomains(host) && !host.endsWith(".localhost") && host !== "localhost" && !host.endsWith(".lvh.me")) {
+                                      e.preventDefault();
+                                      const port = window.location.port ? `:${window.location.port}` : "";
+                                      const targetHost = `${org.subdomain.toLowerCase()}.${getRootDomain(host)}${port}`;
+                                      const ok = await isSubdomainReachable(window.location.protocol, targetHost);
+                                      const dest = ok
+                                        ? `${window.location.protocol}//${targetHost}/login`
+                                        : `/org/${org.subdomain.toLowerCase()}/login`;
+                                      window.open(dest, "_blank", "noopener,noreferrer");
+                                    }
+                                  }}
                                   className="inline-flex items-center gap-1 text-[11px] font-mono text-sky-400 hover:text-sky-300 hover:underline truncate mt-0.5"
                                   title={targetHref}
                                 >

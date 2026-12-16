@@ -106,6 +106,44 @@ export function shouldUseWildcardSubdomains(hostname: string): boolean {
 }
 
 /**
+ * Verifies in real time whether a production tenant subdomain resolves via DNS,
+ * terminates TLS, and routes to our live application before navigating cross-origin.
+ * Prevents dead-end DNS_PROBE_FINISHED_NXDOMAIN errors if wildcard DNS/SSL is not active yet.
+ */
+export async function isSubdomainReachable(
+  protocol: string,
+  targetHost: string,
+  timeoutMs: number = 1500
+): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  const cleanHost = targetHost.split(":")[0].toLowerCase();
+
+  // Local wildcard loopback (.localhost / .lvh.me) resolves natively
+  if (cleanHost === "localhost" || cleanHost.endsWith(".localhost") || cleanHost.endsWith(".lvh.me")) {
+    return true;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(`${protocol}//${targetHost}/api/health?t=${Date.now()}`, {
+      method: "GET",
+      mode: "cors",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!res.ok) return false;
+    const json = await res.json().catch(() => null);
+    return json?.status === "ok";
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Returns the browser URL for an organization's individual login portal.
  */
 export function getTenantLoginUrl(subdomain: string): string {

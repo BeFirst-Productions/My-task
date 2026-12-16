@@ -21,6 +21,7 @@ import {
   getRootDomain,
   getTenantLoginUrl,
   getUniversalLoginUrl,
+  isSubdomainReachable,
   shouldUseWildcardSubdomains,
 } from "@/lib/tenant-routing";
 
@@ -165,18 +166,22 @@ function LoginFormContent({ forcedSubdomain }: LoginPortalViewProps) {
             return;
           }
 
-          // Subcase 2: Wildcard subdomain routing is active (local .localhost/.lvh.me or explicitly enabled on DNS)
+          // Subcase 2: Wildcard subdomain routing is enabled — verify target subdomain resolves live before redirecting
           if (useWildcard) {
             const devBase = hostname.endsWith(".lvh.me") ? "lvh.me" : "localhost";
             const targetHost =
               hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".lvh.me")
                 ? `${tenantSlug}.${devBase}${port}`
                 : `${tenantSlug}.${getRootDomain(hostname)}${port}`;
-            window.location.href = `${protocol}//${targetHost}/dashboard${tokenParam}`;
-            return;
+
+            const canReachSubdomain = await isSubdomainReachable(protocol, targetHost);
+            if (canReachSubdomain) {
+              window.location.href = `${protocol}//${targetHost}/dashboard${tokenParam}`;
+              return;
+            }
           }
 
-          // Subcase 3: Same-origin path-based tenant workspace (VPS single-domain, bare IP, or *.vercel.app)
+          // Subcase 3: Safe same-origin path-based tenant workspace (VPS single-domain, bare IP, *.vercel.app, or unconfigured wildcard DNS)
           window.location.href = `/org/${tenantSlug}/dashboard`;
           return;
         }
@@ -281,6 +286,19 @@ function LoginFormContent({ forcedSubdomain }: LoginPortalViewProps) {
                     </span>
                     <a
                       href={isMounted ? getTenantLoginUrl(suggestedPortal.subdomain) : `/org/${suggestedPortal.subdomain}/login`}
+                      onClick={async (e) => {
+                        if (typeof window === "undefined") return;
+                        const host = window.location.hostname.toLowerCase();
+                        if (shouldUseWildcardSubdomains(host) && !host.endsWith(".localhost") && host !== "localhost" && !host.endsWith(".lvh.me")) {
+                          e.preventDefault();
+                          const port = window.location.port ? `:${window.location.port}` : "";
+                          const targetHost = `${suggestedPortal.subdomain.toLowerCase()}.${getRootDomain(host)}${port}`;
+                          const ok = await isSubdomainReachable(window.location.protocol, targetHost);
+                          window.location.href = ok
+                            ? `${window.location.protocol}//${targetHost}/login`
+                            : `/org/${suggestedPortal.subdomain.toLowerCase()}/login`;
+                        }
+                      }}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] hover:bg-amber-400 transition-colors shrink-0"
                     >
                       <span>Open {suggestedPortal.name} Portal</span>
