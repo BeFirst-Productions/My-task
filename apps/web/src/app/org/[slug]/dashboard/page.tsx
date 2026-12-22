@@ -111,16 +111,19 @@ function DynamicOrgDashboardContent() {
   const [orgData, setOrgData] = useState<OrgData | null>(null);
   const [showDailySeatModal, setShowDailySeatModal] = useState(false);
 
-  // Operational staff roles that require desk check-in
-  const isStaff = user?.role === "STAFF" || user?.role === "SALES_STAFF" || user?.role === "ACCOUNTANT";
-  const isStaffWithoutSeat = Boolean(isStaff && !user?.seatNumber);
+  // Operational staff desk check-in applies strictly to STAFF role only
+  const requiresSeatCheckIn = user?.role === "STAFF";
+  const canUseBreakWidget = user?.role === "STAFF" || user?.role === "SALES_STAFF";
+  const isStaffWithoutSeat = Boolean(requiresSeatCheckIn && !user?.seatNumber);
 
-  // Automatically prompt staff for daily desk seat check-in on shift entry
+  // Automatically prompt STAFF users for daily desk seat check-in on shift entry
   useEffect(() => {
-    if (!authLoading && user && isStaff && !user.seatNumber) {
+    if (!authLoading && user && requiresSeatCheckIn && !user.seatNumber) {
       setShowDailySeatModal(true);
+    } else if (user && !requiresSeatCheckIn && showDailySeatModal) {
+      setShowDailySeatModal(false);
     }
-  }, [authLoading, user, isStaff]);
+  }, [authLoading, user, requiresSeatCheckIn, showDailySeatModal]);
 
   // Restore sidebar collapsed preference from localStorage
   useEffect(() => {
@@ -763,8 +766,8 @@ function DynamicOrgDashboardContent() {
           )}
         </main>
 
-        {/* Floating Break & Shift Hub for Staff (Bottom-Right Corner) */}
-        {isStaff && !isStaffWithoutSeat && (
+        {/* Floating Break & Shift Hub for Staff & Sales Staff (Bottom-Right Corner) */}
+        {canUseBreakWidget && !isStaffWithoutSeat && (
           <StaffFloatingBreakWidget
             onStatusChange={() => {
               refreshUser();
@@ -772,8 +775,8 @@ function DynamicOrgDashboardContent() {
           />
         )}
 
-        {/* Daily Workstation Check-in Modal for Staff */}
-        {showDailySeatModal && (
+        {/* Daily Workstation Check-in Modal for STAFF role only */}
+        {requiresSeatCheckIn && showDailySeatModal && (
           <StaffDailySeatModal
             isOpen={showDailySeatModal}
             onClose={() => setShowDailySeatModal(false)}

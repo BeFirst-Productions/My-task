@@ -172,14 +172,15 @@ export async function authenticateUser(input: LoginInput): Promise<LoginResult> 
     dashboardRedirect = "/org/dashboard";
   }
 
-  // Save seat number if provided during login (e.g. for staff shift)
-  if (input.seatNumber && input.seatNumber.trim()) {
+  // Save seat number if provided during login (strictly for STAFF role only)
+  if (user.role === "STAFF" && input.seatNumber && input.seatNumber.trim()) {
     const trimmedSeat = input.seatNumber.trim().toUpperCase();
-    // Verify seat is not occupied by another active member
+    // Verify seat is not occupied by another active STAFF member
     const existingOccupant = await prisma.user.findFirst({
       where: {
         organisationId: user.organisationId,
         id: { not: user.id },
+        role: "STAFF",
         status: "ACTIVE",
         seatNumber: { equals: trimmedSeat, mode: "insensitive" },
       },
@@ -400,10 +401,11 @@ export async function getOrgSeats(userId: string) {
     throw new Error("User session not found");
   }
 
-  // Find all active team members in this organisation who currently hold a seat
+  // Find all active STAFF members in this organisation who currently hold a seat
   const activeStaff = await prisma.user.findMany({
     where: {
       organisationId: user.organisationId,
+      role: "STAFF",
       status: "ACTIVE",
       seatNumber: { not: null },
     },
@@ -451,19 +453,24 @@ export async function updateUserSeatNumber(userId: string, seatNumber: string | 
 
   const currentUser = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, organisationId: true, seatNumber: true, fullName: true, username: true },
+    select: { id: true, organisationId: true, role: true, seatNumber: true, fullName: true, username: true },
   });
 
   if (!currentUser) {
     throw new Error("User not found");
   }
 
-  // If assigning a seat, ensure it is NOT currently occupied by another active member in the organisation
+  if (trimmed && currentUser.role !== "STAFF") {
+    throw new Error("Workstation seat selection is only enabled for Staff role users.");
+  }
+
+  // If assigning a seat, ensure it is NOT currently occupied by another active STAFF member in the organisation
   if (trimmed) {
     const conflict = await prisma.user.findFirst({
       where: {
         organisationId: currentUser.organisationId,
         id: { not: userId },
+        role: "STAFF",
         status: "ACTIVE",
         seatNumber: { equals: trimmed, mode: "insensitive" },
       },

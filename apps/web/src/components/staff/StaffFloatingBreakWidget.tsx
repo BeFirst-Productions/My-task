@@ -177,7 +177,7 @@ export function StaffFloatingBreakWidget({ onStatusChange }: StaffFloatingBreakW
 
             {/* Work Break Section */}
             <div
-              className={`rounded-2xl border p-4 mb-3.5 transition-all ${
+              className={`rounded-2xl border p-4 ${user?.role === "STAFF" ? "mb-3.5 " : ""}transition-all ${
                 isOnBreak
                   ? "bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800 shadow-inner"
                   : "bg-slate-50 dark:bg-[#141928] border-slate-200/70 dark:border-white/5"
@@ -244,7 +244,8 @@ export function StaffFloatingBreakWidget({ onStatusChange }: StaffFloatingBreakW
               </button>
             </div>
 
-            {/* Workstation Seat Section (STRICT RELEASE-FIRST FLOW) */}
+            {/* Workstation Seat Section (STRICT RELEASE-FIRST FLOW, STAFF ONLY) */}
+            {user?.role === "STAFF" && (
             <div className="rounded-2xl border border-slate-200/70 dark:border-white/5 bg-slate-50 dark:bg-[#141928] p-3.5">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
@@ -312,6 +313,7 @@ export function StaffFloatingBreakWidget({ onStatusChange }: StaffFloatingBreakW
                 </div>
               )}
             </div>
+            )}
           </div>
         ) : (
           /* ── COLLAPSED / HOVER-STRETCHED FLOATING BAR (MATCHING REFERENCE EXACTLY) ── */
@@ -358,8 +360,8 @@ export function StaffFloatingBreakWidget({ onStatusChange }: StaffFloatingBreakW
         )}
       </div>
 
-      {/* Daily Seat Selection Modal (Enforcing 8 Seats & Strict Release-First) */}
-      {showSeatModal && (
+      {/* Daily Seat Selection Modal (Enforcing 8 Seats & Strict Release-First, STAFF ONLY) */}
+      {user?.role === "STAFF" && showSeatModal && (
         <StaffDailySeatModal
           isOpen={showSeatModal}
           onClose={() => setShowSeatModal(false)}
