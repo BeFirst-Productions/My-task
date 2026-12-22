@@ -72,10 +72,19 @@ export function OrgSidebar({
       set.add("services");
       set.add("staff");
     }
+    // Ensure SALES_STAFF never sees Tax Invoices, only Proforma Invoices
+    if (user?.role === "SALES_STAFF") {
+      if (set.has("invoices")) {
+        set.add("proforma");
+        set.delete("invoices");
+      }
+    }
     return set;
   }, [user]);
 
   const canAccess = (moduleId: string) => permittedSet.has(moduleId);
+  const canAccessInvoices = user?.role !== "SALES_STAFF" && canAccess("invoices");
+  const canAccessProforma = canAccess("proforma") || canAccessInvoices;
 
   const [clientMenuOpen, setClientMenuOpen] = useState(
     activeTab === "clients" || activeTab === "client-list" || activeTab === "client-create"
@@ -527,107 +536,160 @@ export function OrgSidebar({
             </div>
           )}
 
-          {/* Invoices */}
-          {canAccess("invoices") && (
+          {/* Invoices & Proforma Invoices (Role-scoped: Sales Staff gets Proforma Invoices ONLY) */}
+          {(canAccessInvoices || canAccessProforma) && (
             <div>
-              {!isCollapsed ? (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInvoiceMenuOpen(!invoiceMenuOpen);
-                      if (!invoiceMenuOpen) handleNavClick("invoices");
-                    }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
-                        ? "tenant-brand-active font-bold"
-                        : "text-slate-400 hover:text-white hover:bg-[#151722]"
-                      }`}
-                  >
-                    <div className="flex items-center gap-3 truncate">
-                      <Receipt
-                        className={`h-4 w-4 shrink-0 ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
+              {canAccessInvoices && canAccessProforma ? (
+                !isCollapsed ? (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInvoiceMenuOpen(!invoiceMenuOpen);
+                        if (!invoiceMenuOpen) handleNavClick("invoices");
+                      }}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
+                          ? "tenant-brand-active font-bold"
+                          : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                        }`}
+                    >
+                      <div className="flex items-center gap-3 truncate">
+                        <Receipt
+                          className={`h-4 w-4 shrink-0 ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
+                              ? "text-slate-950"
+                              : "text-slate-400"
+                            }`}
+                        />
+                        <span className="truncate">Invoices</span>
+                      </div>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 opacity-60 shrink-0 transition-transform duration-200 ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
                             ? "text-slate-950"
                             : "text-slate-400"
-                          }`}
+                          } ${invoiceMenuOpen ? "rotate-0" : "-rotate-90"}`}
                       />
-                      <span className="truncate">Invoices</span>
-                    </div>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 opacity-60 shrink-0 transition-transform duration-200 ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
-                          ? "text-slate-950"
-                          : "text-slate-400"
-                        } ${invoiceMenuOpen ? "rotate-0" : "-rotate-90"}`}
-                    />
-                  </button>
-                  <div
-                    className={`grid transition-all duration-200 ease-in-out ${invoiceMenuOpen ? "grid-rows-[1fr] opacity-100 mt-1" : "grid-rows-[0fr] opacity-0"
-                      }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="ml-7 space-y-1 text-xs border-l border-slate-800/80 pl-2 py-0.5">
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick("invoices")}
-                          className={`w-full text-left py-1.5 px-2.5 rounded-lg truncate transition-colors cursor-pointer ${activeTab === "invoices" || activeTab === "invoice-create"
-                              ? "tenant-brand-pill font-bold"
-                              : "text-slate-400 hover:text-white hover:bg-[#151722]"
-                            }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            {/* <FileText className="h-3 w-3 shrink-0" /> */}
-                            <span>Invoices</span>
-                          </div>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick("proforma")}
-                          className={`w-full text-left py-1.5 px-2.5 rounded-lg truncate transition-colors cursor-pointer ${activeTab === "proforma" || activeTab === "proforma-create"
-                              ? "tenant-brand-pill font-bold"
-                              : "text-slate-400 hover:text-white hover:bg-[#151722]"
-                            }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            {/* <Receipt className="h-3 w-3 shrink-0" /> */}
-                            <span>Proforma Invoices</span>
-                          </div>
-                        </button>
+                    </button>
+                    <div
+                      className={`grid transition-all duration-200 ease-in-out ${invoiceMenuOpen ? "grid-rows-[1fr] opacity-100 mt-1" : "grid-rows-[0fr] opacity-0"
+                        }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="ml-7 space-y-1 text-xs border-l border-slate-800/80 pl-2 py-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("invoices")}
+                            className={`w-full text-left py-1.5 px-2.5 rounded-lg truncate transition-colors cursor-pointer ${activeTab === "invoices" || activeTab === "invoice-create"
+                                ? "tenant-brand-pill font-bold"
+                                : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                              }`}
+                          >
+                            <div className="flex items-center gap-2">
+                              <span>Invoices</span>
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("proforma")}
+                            className={`w-full text-left py-1.5 px-2.5 rounded-lg truncate transition-colors cursor-pointer ${activeTab === "proforma" || activeTab === "proforma-create"
+                                ? "tenant-brand-pill font-bold"
+                                : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                              }`}
+                          >
+                            <div className="flex items-center gap-2">
+                              <span>Proforma Invoices</span>
+                            </div>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleNavClick("invoices")}
-                  onMouseEnter={(e) =>
-                    handleItemHover(
-                      {
-                        id: "invoices",
-                        name: "Invoices & Billing",
-                        icon: Receipt,
-                        defaultTab: "invoices",
-                        subItems: [
-                          { id: "invoices", label: "Tax Invoices" },
-                          { id: "proforma", label: "Proforma Invoices" },
-                        ],
-                      },
-                      e
-                    )
-                  }
-                  onMouseLeave={handleItemLeave}
-                  className={`relative flex items-center justify-center h-10 w-10 mx-auto rounded-xl transition-all cursor-pointer ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
-                      ? "tenant-brand-active font-bold"
-                      : "text-slate-400 hover:text-white hover:bg-[#151722]"
-                    }`}
-                  title="Invoices"
-                >
-                  <Receipt
-                    className={`h-4.5 w-4.5 ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
-                        ? "text-slate-950"
-                        : "text-slate-400"
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick("invoices")}
+                    onMouseEnter={(e) =>
+                      handleItemHover(
+                        {
+                          id: "invoices",
+                          name: "Invoices & Billing",
+                          icon: Receipt,
+                          defaultTab: "invoices",
+                          subItems: [
+                            { id: "invoices", label: "Tax Invoices" },
+                            { id: "proforma", label: "Proforma Invoices" },
+                          ],
+                        },
+                        e
+                      )
+                    }
+                    onMouseLeave={handleItemLeave}
+                    className={`relative flex items-center justify-center h-10 w-10 mx-auto rounded-xl transition-all cursor-pointer ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
+                        ? "tenant-brand-active font-bold"
+                        : "text-slate-400 hover:text-white hover:bg-[#151722]"
                       }`}
-                  />
-                </button>
+                    title="Invoices"
+                  >
+                    <Receipt
+                      className={`h-4.5 w-4.5 ${activeTab === "invoices" || activeTab === "proforma" || activeTab === "invoice-create" || activeTab === "proforma-create"
+                          ? "text-slate-950"
+                          : "text-slate-400"
+                        }`}
+                    />
+                  </button>
+                )
+              ) : (
+                // Proforma-only (Sales Staff) OR Invoice-only view: Direct single nav item with no forbidden sub-option
+                (() => {
+                  const targetTab = canAccessProforma ? "proforma" : "invoices";
+                  const label = canAccessProforma ? "Proforma Invoices" : "Invoices";
+                  const isActiveItem = canAccessProforma
+                    ? activeTab === "proforma" || activeTab === "proforma-create"
+                    : activeTab === "invoices" || activeTab === "invoice-create";
+
+                  return !isCollapsed ? (
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick(targetTab)}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${isActiveItem
+                          ? "tenant-brand-active font-bold"
+                          : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                        }`}
+                    >
+                      <div className="flex items-center gap-3 truncate">
+                        <Receipt
+                          className={`h-4 w-4 shrink-0 ${isActiveItem ? "text-slate-950" : "text-slate-400"}`}
+                        />
+                        <span className="truncate">{label}</span>
+                      </div>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick(targetTab)}
+                      onMouseEnter={(e) =>
+                        handleItemHover(
+                          {
+                            id: targetTab,
+                            name: label,
+                            icon: Receipt,
+                            defaultTab: targetTab,
+                          },
+                          e
+                        )
+                      }
+                      onMouseLeave={handleItemLeave}
+                      className={`relative flex items-center justify-center h-10 w-10 mx-auto rounded-xl transition-all cursor-pointer ${isActiveItem
+                          ? "tenant-brand-active font-bold"
+                          : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                        }`}
+                      title={label}
+                    >
+                      <Receipt
+                        className={`h-4.5 w-4.5 ${isActiveItem ? "text-slate-950" : "text-slate-400"}`}
+                      />
+                    </button>
+                  );
+                })()
               )}
             </div>
           )}

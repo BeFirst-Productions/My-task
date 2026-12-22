@@ -97,14 +97,26 @@ export const CRM_MODULES: CrmModule[] = [
   },
   {
     id: "invoices",
-    label: "Invoices & Proforma",
-    description: "Billing, proforma invoices, fee receipts, and financial records",
+    label: "Invoices",
+    description: "Tax invoices, billing statements, and final payment records",
     category: "Finance",
     availableActions: [
-      { action: "list", label: "View / List", description: "Browse invoices & statements" },
-      { action: "create", label: "Generate", description: "Create invoices and proforma quotes" },
+      { action: "list", label: "View / List", description: "Browse tax invoices & statements" },
+      { action: "create", label: "Generate", description: "Create tax invoices" },
       { action: "edit", label: "Edit", description: "Modify fee structures & notes" },
-      { action: "delete", label: "Void / Delete", description: "Void or delete invoices" },
+      { action: "delete", label: "Void / Delete", description: "Void or delete tax invoices" },
+    ],
+  },
+  {
+    id: "proforma",
+    label: "Proforma Invoices",
+    description: "Client proforma quotations, estimates, and pre-conversion billing",
+    category: "Finance",
+    availableActions: [
+      { action: "list", label: "View / List", description: "Browse proforma quotations" },
+      { action: "create", label: "Generate", description: "Create proforma quotations" },
+      { action: "edit", label: "Edit", description: "Modify quotation fee structures & notes" },
+      { action: "delete", label: "Void / Delete", description: "Void or delete proforma quotations" },
     ],
   },
   {
@@ -190,6 +202,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, Record<string, ModuleAction[
     documents: ["list", "create", "edit", "delete"],
     alerts: ["list", "dismiss"],
     invoices: ["list", "create", "edit", "delete"],
+    proforma: ["list", "create", "edit", "delete"],
     reports: ["list", "export"],
     users: ["list", "create", "edit", "delete"],
     settings: ["view", "edit"],
@@ -205,13 +218,14 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, Record<string, ModuleAction[
     documents: ["list", "create", "edit", "delete"],
     alerts: ["list", "dismiss"],
     invoices: ["list", "create", "edit", "delete"],
+    proforma: ["list", "create", "edit", "delete"],
     reports: ["list", "export"],
   },
   SALES_STAFF: {
     dashboard: ["view"],
     clients: ["list", "create", "edit"],
     tasks: ["list", "create", "edit"],
-    invoices: ["list", "create"],
+    proforma: ["list", "create"],
     documents: ["list", "create"],
     alerts: ["list", "dismiss"],
   },
@@ -220,6 +234,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<Role, Record<string, ModuleAction[
     clients: ["list", "edit"],
     work_orders: ["list"],
     invoices: ["list", "create", "edit"],
+    proforma: ["list", "create", "edit"],
     reports: ["list", "export"],
     alerts: ["list", "dismiss"],
   },
@@ -248,6 +263,7 @@ export const ROLE_PERMITTED_MODULES: Record<Role, CrmModuleId[]> = {
     "documents",
     "alerts",
     "invoices",
+    "proforma",
     "reports",
     "users",
     "settings",
@@ -262,13 +278,14 @@ export const ROLE_PERMITTED_MODULES: Record<Role, CrmModuleId[]> = {
     "documents",
     "alerts",
     "invoices",
+    "proforma",
     "reports",
   ],
   SALES_STAFF: [
     "dashboard",
     "clients",
     "tasks",
-    "invoices",
+    "proforma",
     "documents",
     "alerts",
   ],
@@ -277,6 +294,7 @@ export const ROLE_PERMITTED_MODULES: Record<Role, CrmModuleId[]> = {
     "clients",
     "work_orders",
     "invoices",
+    "proforma",
     "reports",
     "alerts",
   ],
@@ -342,10 +360,37 @@ export function getOrganisationModules(orgEnabledModules?: any): CrmModule[] {
 
   if (Array.isArray(orgEnabledModules)) {
     const idSet = new Set(orgEnabledModules.map(String));
+    // Backwards-compatibility: orgs provisioned before "proforma" was separated automatically support Proforma
+    if (idSet.has("invoices")) {
+      idSet.add("proforma");
+    }
     return CRM_MODULES.filter((m) => idSet.has(m.id));
   }
 
   return [...CRM_MODULES];
+}
+
+/**
+ * Normalizes/enforces role-specific permission rules (e.g., SALES_STAFF only accesses Proforma, never Tax Invoices).
+ */
+export function sanitizePermissionsForRole(
+  role: Role | string,
+  perms?: Record<string, ModuleAction[]> | null
+): Record<string, ModuleAction[]> {
+  if (!perms || typeof perms !== "object" || Array.isArray(perms)) return {};
+  const cleaned: Record<string, ModuleAction[]> = {};
+  for (const [k, v] of Object.entries(perms)) {
+    if (Array.isArray(v) && v.length > 0) {
+      cleaned[k] = [...v];
+    }
+  }
+  if (role === "SALES_STAFF") {
+    if (cleaned.invoices && !cleaned.proforma) {
+      cleaned.proforma = [...cleaned.invoices];
+    }
+    delete cleaned.invoices;
+  }
+  return cleaned;
 }
 
 /**
@@ -367,8 +412,9 @@ export function resolveUserPermissions(
     !Array.isArray(customPermissions) &&
     Object.keys(customPermissions).length > 0
   ) {
+    const sanitized = sanitizePermissionsForRole(role, customPermissions);
     const resolved: Record<string, ModuleAction[]> = {};
-    for (const [modId, actions] of Object.entries(customPermissions)) {
+    for (const [modId, actions] of Object.entries(sanitized)) {
       if (orgModuleIds.has(modId) && Array.isArray(actions) && actions.length > 0) {
         resolved[modId] = actions as ModuleAction[];
       }
@@ -377,8 +423,10 @@ export function resolveUserPermissions(
   }
 
   // Fallback to role default permissions scoped to organization's modules
-  const defaults =
-    ROLE_DEFAULT_PERMISSIONS[role as Role] || ROLE_DEFAULT_PERMISSIONS.STAFF;
+  const defaults = sanitizePermissionsForRole(
+    role,
+    ROLE_DEFAULT_PERMISSIONS[role as Role] || ROLE_DEFAULT_PERMISSIONS.STAFF
+  );
   const resolved: Record<string, ModuleAction[]> = {};
   for (const [modId, actions] of Object.entries(defaults)) {
     if (orgModuleIds.has(modId)) {

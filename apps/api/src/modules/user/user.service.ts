@@ -9,6 +9,7 @@ import type {
 } from "./user.schema.js";
 import {
   resolveUserPermissions,
+  sanitizePermissionsForRole,
   type ModuleAction,
 } from "./user.constants.js";
 
@@ -157,7 +158,9 @@ export async function createTenantUser(
       passwordHash,
       role: input.role as Role,
       status: (input.status as UserStatus) || "ACTIVE",
-      customPermissions: input.customPermissions ?? undefined,
+      customPermissions: input.customPermissions
+        ? sanitizePermissionsForRole(input.role, input.customPermissions as Record<string, ModuleAction[]>)
+        : undefined,
       department: input.department?.trim() || null,
       designation: input.designation?.trim() || null,
       createdById,
@@ -305,7 +308,20 @@ export async function updateTenantUser(
   if (input.designation !== undefined) updateData.designation = input.designation?.trim() || null;
   if (input.status !== undefined) updateData.status = input.status;
   if (input.role !== undefined) updateData.role = input.role;
-  if (input.customPermissions !== undefined) updateData.customPermissions = input.customPermissions;
+  if (input.customPermissions !== undefined) {
+    const effectiveRole = input.role || existingUser.role;
+    updateData.customPermissions = input.customPermissions
+      ? sanitizePermissionsForRole(
+          effectiveRole,
+          input.customPermissions as Record<string, ModuleAction[]>
+        )
+      : null;
+  } else if (input.role === "SALES_STAFF" && existingUser.customPermissions) {
+    updateData.customPermissions = sanitizePermissionsForRole(
+      "SALES_STAFF",
+      existingUser.customPermissions as Record<string, ModuleAction[]>
+    );
+  }
 
   if (input.password && input.password.trim().length >= 8) {
     updateData.passwordHash = await bcrypt.hash(input.password, 10);

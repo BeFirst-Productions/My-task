@@ -119,6 +119,14 @@ export function OrgDashboardView({
       set.add("services");
     }
 
+    // Ensure SALES_STAFF never gets Tax Invoices access, only Proforma Invoices
+    if (user?.role === "SALES_STAFF") {
+      if (set.has("invoices")) {
+        set.add("proforma");
+        set.delete("invoices");
+      }
+    }
+
     return set;
   }, [user, isSuperAdmin]);
 
@@ -559,6 +567,20 @@ export function OrgDashboardView({
         borderDark: "dark:border-amber-800/40",
         iconColor: "text-orange-500",
         tab: "client-create",
+      });
+    }
+
+    if (canAccess("proforma") || canAccess("invoices")) {
+      list.push({
+        id: "proforma-create",
+        label: "+ Proforma",
+        icon: Receipt,
+        bgLight: "bg-[#fefce8]",
+        bgDark: "dark:bg-amber-950/20",
+        borderLight: "border-amber-200/80",
+        borderDark: "dark:border-amber-800/40",
+        iconColor: "text-amber-500",
+        tab: "proforma-create",
       });
     }
 

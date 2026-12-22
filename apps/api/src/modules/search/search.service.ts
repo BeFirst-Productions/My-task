@@ -6,9 +6,9 @@ import { getDbForOrganisation } from "../document/document.service.js";
 const ROLE_DEFAULT_MODULES: Record<string, string[]> = {
   SUPER_ADMIN: ["clients", "work_orders", "tasks", "services", "documents", "invoices", "reports", "users", "settings", "tokens"],
   PLATFORM_OWNER: ["clients", "work_orders", "tasks", "services", "documents", "invoices", "reports", "users", "settings", "tokens"],
-  ADMIN: ["clients", "work_orders", "tasks", "services", "documents", "invoices", "reports"],
-  SALES_STAFF: ["clients", "tasks", "invoices", "documents"],
-  ACCOUNTANT: ["clients", "work_orders", "invoices", "reports"],
+  ADMIN: ["clients", "work_orders", "tasks", "services", "documents", "invoices", "proforma", "reports"],
+  SALES_STAFF: ["clients", "tasks", "proforma", "documents"],
+  ACCOUNTANT: ["clients", "work_orders", "invoices", "proforma", "reports"],
   STAFF: ["work_orders", "tasks", "documents"],
 };
 

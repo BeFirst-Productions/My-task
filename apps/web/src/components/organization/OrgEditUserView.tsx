@@ -39,6 +39,7 @@ import {
   ORGANISATION_AVAILABLE_ROLES,
   CRM_MODULES,
   ROLE_DEFAULT_PERMISSIONS,
+  sanitizePermissionsForRole,
   type UserItem,
   type OrgRole,
   type CrmModule,
@@ -125,11 +126,17 @@ export function OrgEditUserView({
 
   const [isCustomized, setIsCustomized] = useState(hasExistingCustom);
   const [customPermissions, setCustomPermissions] = useState<Record<string, ModuleAction[]>>(() => {
-    if (hasExistingCustom && user.customPermissions) {
-      return JSON.parse(JSON.stringify(user.customPermissions));
-    }
     const defaultRole = (user.role as OrgRole) || "STAFF";
-    return JSON.parse(JSON.stringify(ROLE_DEFAULT_PERMISSIONS[defaultRole] || ROLE_DEFAULT_PERMISSIONS.STAFF));
+    if (hasExistingCustom && user.customPermissions) {
+      return sanitizePermissionsForRole(
+        defaultRole,
+        JSON.parse(JSON.stringify(user.customPermissions))
+      );
+    }
+    return sanitizePermissionsForRole(
+      defaultRole,
+      JSON.parse(JSON.stringify(ROLE_DEFAULT_PERMISSIONS[defaultRole] || ROLE_DEFAULT_PERMISSIONS.STAFF))
+    );
   });
 
   // Category filter
@@ -170,7 +177,9 @@ export function OrgEditUserView({
     setSelectedRole(role);
     if (!isCustomized) {
       const defaults = rolePermissionsMap[role] || ROLE_DEFAULT_PERMISSIONS[role] || {};
-      setCustomPermissions(JSON.parse(JSON.stringify(defaults)));
+      setCustomPermissions(sanitizePermissionsForRole(role, JSON.parse(JSON.stringify(defaults))));
+    } else if (role === "SALES_STAFF") {
+      setCustomPermissions((prev) => sanitizePermissionsForRole("SALES_STAFF", prev));
     }
   };
 
@@ -223,14 +232,14 @@ export function OrgEditUserView({
     });
   };
 
-  // Grant all actions across all modules
+  // Grant all actions across all modules permitted for the selected role
   const handleGrantAll = () => {
     setIsCustomized(true);
     const all: Record<string, ModuleAction[]> = {};
-    for (const mod of availableModules) {
+    for (const mod of roleVisibleModules) {
       all[mod.id] = (mod.availableActions || []).map((a) => a.action);
     }
-    setCustomPermissions(all);
+    setCustomPermissions(sanitizePermissionsForRole(selectedRole, all));
   };
 
   // Clear all permissions
@@ -262,19 +271,26 @@ export function OrgEditUserView({
     return Object.values(activePermissions).reduce((acc, acts) => acc + (acts?.length || 0), 0);
   }, [activePermissions]);
 
+  const roleVisibleModules = useMemo(() => {
+    if (selectedRole === "SALES_STAFF") {
+      return availableModules.filter((m) => m.id !== "invoices");
+    }
+    return availableModules;
+  }, [availableModules, selectedRole]);
+
   // Categories filter
   const categories = useMemo(() => {
     const set = new Set<string>();
-    availableModules.forEach((m) => {
+    roleVisibleModules.forEach((m) => {
       if (m.category) set.add(m.category);
     });
     return ["ALL", ...Array.from(set)];
-  }, [availableModules]);
+  }, [roleVisibleModules]);
 
   const filteredModules = useMemo(() => {
-    if (selectedCategory === "ALL") return availableModules;
-    return availableModules.filter((m) => m.category === selectedCategory);
-  }, [availableModules, selectedCategory]);
+    if (selectedCategory === "ALL") return roleVisibleModules;
+    return roleVisibleModules.filter((m) => m.category === selectedCategory);
+  }, [roleVisibleModules, selectedCategory]);
 
   // Optional password checks
   const passwordChecks = useMemo(() => {

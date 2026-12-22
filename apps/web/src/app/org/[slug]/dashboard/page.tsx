@@ -497,32 +497,108 @@ function DynamicOrgDashboardContent() {
               />
             )
           ) : activeTab === "proforma-create" ? (
-            <ProformaCreateView
-              orgId={orgData?.id}
-              orgSubdomain={slug}
-              onBack={() => setActiveTab("proforma")}
-              onCreated={() => setActiveTab("proforma")}
-            />
+            user?.role === "SUPER_ADMIN" ||
+            user?.role === "PLATFORM_OWNER" ||
+            user?.role === "ADMIN" ||
+            user?.role === "ACCOUNTANT" ||
+            user?.role === "SALES_STAFF" ||
+            user?.permittedModules?.includes("proforma") ||
+            user?.permittedModules?.includes("invoices") ? (
+              <ProformaCreateView
+                orgId={orgData?.id}
+                orgSubdomain={slug}
+                onBack={() => setActiveTab("proforma")}
+                onCreated={() => setActiveTab("proforma")}
+              />
+            ) : (
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Restricted Access
+                </h3>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  You do not have permission to create Proforma Invoices.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("dashboard")}
+                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
+                >
+                  Return to Dashboard
+                </button>
+              </div>
+            )
           ) : activeTab === "proforma" ? (
-            <ProformaListView
-              orgId={orgData?.id}
-              orgSubdomain={slug}
-              onCreateProforma={() => setActiveTab("proforma-create")}
-            />
-          ) : activeTab === "invoice-create" ? (
-            <InvoiceCreateView
-              orgId={orgData?.id}
-              orgSubdomain={slug}
-              onBack={() => setActiveTab("invoices")}
-              onCreated={() => setActiveTab("invoices")}
-            />
-          ) : activeTab === "invoices" ? (
-            <InvoiceListView
-              orgId={orgData?.id}
-              orgSubdomain={slug}
-              userRole={user?.role}
-              onCreateInvoice={() => setActiveTab("invoice-create")}
-            />
+            user?.role === "SUPER_ADMIN" ||
+            user?.role === "PLATFORM_OWNER" ||
+            user?.role === "ADMIN" ||
+            user?.role === "ACCOUNTANT" ||
+            user?.role === "SALES_STAFF" ||
+            user?.permittedModules?.includes("proforma") ||
+            user?.permittedModules?.includes("invoices") ? (
+              <ProformaListView
+                orgId={orgData?.id}
+                orgSubdomain={slug}
+                onCreateProforma={() => setActiveTab("proforma-create")}
+              />
+            ) : (
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Restricted Access
+                </h3>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  You do not have permission to access Proforma Invoices.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("dashboard")}
+                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
+                >
+                  Return to Dashboard
+                </button>
+              </div>
+            )
+          ) : activeTab === "invoice-create" || activeTab === "invoices" ? (
+            user?.role === "SALES_STAFF" ||
+            !(
+              user?.role === "SUPER_ADMIN" ||
+              user?.role === "PLATFORM_OWNER" ||
+              user?.role === "ADMIN" ||
+              user?.permittedModules?.includes("invoices")
+            ) ? (
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Restricted Access
+                </h3>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  {user?.role === "SALES_STAFF"
+                    ? "Tax Invoices are restricted for Sales Staff. Only Proforma Invoices are permitted for your role."
+                    : "You do not have permission to access Tax Invoices."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveTab(user?.role === "SALES_STAFF" ? "proforma" : "dashboard")
+                  }
+                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
+                >
+                  {user?.role === "SALES_STAFF" ? "Open Proforma Invoices" : "Return to Dashboard"}
+                </button>
+              </div>
+            ) : activeTab === "invoice-create" ? (
+              <InvoiceCreateView
+                orgId={orgData?.id}
+                orgSubdomain={slug}
+                onBack={() => setActiveTab("invoices")}
+                onCreated={() => setActiveTab("invoices")}
+              />
+            ) : (
+              <InvoiceListView
+                orgId={orgData?.id}
+                orgSubdomain={slug}
+                userRole={user?.role}
+                onCreateInvoice={() => setActiveTab("invoice-create")}
+              />
+            )
           ) : activeTab === "doc-create" ? (
             <DocumentCreateView
               orgId={orgData?.id}

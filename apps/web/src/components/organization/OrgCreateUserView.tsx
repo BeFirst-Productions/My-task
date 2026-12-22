@@ -36,6 +36,7 @@ import {
   ORGANISATION_AVAILABLE_ROLES,
   CRM_MODULES,
   ROLE_DEFAULT_PERMISSIONS,
+  sanitizePermissionsForRole,
   type OrgRole,
   type CrmModule,
   type ModuleAction,
@@ -128,7 +129,9 @@ export function OrgCreateUserView({
     setSelectedRole(role);
     if (!isCustomized) {
       const defaults = rolePermissionsMap[role] || ROLE_DEFAULT_PERMISSIONS[role] || {};
-      setCustomPermissions(JSON.parse(JSON.stringify(defaults)));
+      setCustomPermissions(sanitizePermissionsForRole(role, JSON.parse(JSON.stringify(defaults))));
+    } else if (role === "SALES_STAFF") {
+      setCustomPermissions((prev) => sanitizePermissionsForRole("SALES_STAFF", prev));
     }
   };
 
@@ -181,14 +184,14 @@ export function OrgCreateUserView({
     });
   };
 
-  // Grant all actions across all modules
+  // Grant all actions across all modules permitted for the selected role
   const handleGrantAll = () => {
     setIsCustomized(true);
     const all: Record<string, ModuleAction[]> = {};
-    for (const mod of availableModules) {
+    for (const mod of roleVisibleModules) {
       all[mod.id] = (mod.availableActions || []).map((a) => a.action);
     }
-    setCustomPermissions(all);
+    setCustomPermissions(sanitizePermissionsForRole(selectedRole, all));
   };
 
   // Clear all permissions
@@ -220,23 +223,30 @@ export function OrgCreateUserView({
     return Object.values(activePermissions).reduce((acc, acts) => acc + (acts?.length || 0), 0);
   }, [activePermissions]);
 
+  const roleVisibleModules = useMemo(() => {
+    if (selectedRole === "SALES_STAFF") {
+      return availableModules.filter((m) => m.id !== "invoices");
+    }
+    return availableModules;
+  }, [availableModules, selectedRole]);
+
   const totalPossibleActions = useMemo(() => {
-    return availableModules.reduce((acc, m) => acc + (m.availableActions?.length || 0), 0);
-  }, [availableModules]);
+    return roleVisibleModules.reduce((acc, m) => acc + (m.availableActions?.length || 0), 0);
+  }, [roleVisibleModules]);
 
   // Distinct categories from available modules
   const categories = useMemo(() => {
     const set = new Set<string>();
-    availableModules.forEach((m) => {
+    roleVisibleModules.forEach((m) => {
       if (m.category) set.add(m.category);
     });
     return ["ALL", ...Array.from(set)];
-  }, [availableModules]);
+  }, [roleVisibleModules]);
 
   const filteredModules = useMemo(() => {
-    if (selectedCategory === "ALL") return availableModules;
-    return availableModules.filter((m) => m.category === selectedCategory);
-  }, [availableModules, selectedCategory]);
+    if (selectedCategory === "ALL") return roleVisibleModules;
+    return roleVisibleModules.filter((m) => m.category === selectedCategory);
+  }, [roleVisibleModules, selectedCategory]);
 
   // Live password requirement checks
   const passwordChecks = useMemo(() => {
