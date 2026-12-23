@@ -41,6 +41,7 @@ import { ConvertToWorkModal } from "./ConvertToWorkModal";
 import { WalletTopUpModal } from "./WalletTopUpModal";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { fetchCompanyStaff, StaffMember } from "@/services/task.service";
 import { assignWorkOrderServices } from "@/services/work-order.service";
 
@@ -110,15 +111,15 @@ export function ClientDetailDashboardView({
   // Deliverable & Remarks Modal State
   const [selectedDeliverableTask, setSelectedDeliverableTask] = useState<ClientServiceItemData | null>(null);
 
-  const loadData = async () => {
-    setIsLoading(true);
+  const loadData = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const data = await fetchClientDetails(clientId);
       if (data) setClient(data);
     } catch (err) {
       console.warn("Failed to load client details:", err);
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
@@ -143,22 +144,31 @@ export function ClientDetailDashboardView({
   };
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, [clientId]);
 
+  useLiveSync(["clients", "work_orders", "proformas", "documents"], () => {
+    void loadData(true);
+  });
+
   // Load operational staff list for assignment (Admin / Super Admin only)
-  useEffect(() => {
-    async function loadStaff() {
-      if (!isSuperAdmin && !isAdmin) return;
-      try {
-        const staff = await fetchCompanyStaff(client?.organisationId || "ibh", "STAFF");
-        setStaffList(staff);
-      } catch (err) {
-        console.warn("Failed to load staff list:", err);
-      }
+  const loadStaff = async () => {
+    if (!isSuperAdmin && !isAdmin) return;
+    try {
+      const staff = await fetchCompanyStaff(client?.organisationId || "ibh", "STAFF");
+      setStaffList(staff);
+    } catch (err) {
+      console.warn("Failed to load staff list:", err);
     }
-    loadStaff();
+  };
+
+  useEffect(() => {
+    void loadStaff();
   }, [client?.organisationId, isSuperAdmin, isAdmin]);
+
+  useLiveSync(["users", "staff_management"], () => {
+    void loadStaff();
+  });
 
   // Only users with role === 'STAFF' are assignable operational staff members
   const assignableStaffList = useMemo(() => {

@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { ShieldAlert } from "lucide-react";
 import { Sidebar } from "@/components/platform-owner/Sidebar";
 import { TopHeader } from "@/components/platform-owner/TopHeader";
@@ -24,15 +25,19 @@ function PlatformOwnerContent() {
   const [platformSettings, setPlatformSettings] = useState<SettingData | null>(null);
   const router = useRouter();
 
-  // Apply persisted platform settings on mount and react immediately on save
-  useEffect(() => {
-    setCurrentTenant(null);
+  const loadPlatformSettings = useCallback(() => {
     fetchPlatformSetting()
       .then((data) => {
         setPlatformSettings(data);
         applyTenantTheme(data);
       })
       .catch(() => {});
+  }, [applyTenantTheme]);
+
+  // Apply persisted platform settings on mount and react immediately on save
+  useEffect(() => {
+    setCurrentTenant(null);
+    loadPlatformSettings();
 
     const handlePlatformSettingsUpdated = (e: any) => {
       if (e?.detail) {
@@ -45,7 +50,9 @@ function PlatformOwnerContent() {
     return () => {
       window.removeEventListener("platform-settings-updated", handlePlatformSettingsUpdated);
     };
-  }, [applyTenantTheme, setCurrentTenant]);
+  }, [applyTenantTheme, setCurrentTenant, loadPlatformSettings]);
+
+  useLiveSync(["settings"], loadPlatformSettings);
 
   // Authentication & Platform Owner Guard
   useEffect(() => {

@@ -57,6 +57,7 @@ import {
 } from "@/services/search.service";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
   fetchSystemNotifications,
@@ -509,8 +510,8 @@ export function OrgTopHeader({
     fetchNotifications();
     loadSystemNotifications();
     const docInterval = setInterval(fetchNotifications, 60000);
-    // 3-second live polling interval for real-time notifications
-    const sysInterval = setInterval(loadSystemNotifications, 3000);
+    // Gentle safety poll (live updates arrive immediately via SSE / LiveSync)
+    const sysInterval = setInterval(loadSystemNotifications, 30000);
 
     const handleClearEvent = () => {
       fetchNotifications();
@@ -534,6 +535,14 @@ export function OrgTopHeader({
       window.removeEventListener("storage", handleStorage);
     };
   }, [orgSubdomain, orgId, user?.role, user?.id]);
+
+  useLiveSync(
+    ["notifications", "documents", "tasks", "work_orders", "tokens", "staff_management", "settings"],
+    () => {
+      void fetchNotifications();
+      void loadSystemNotifications();
+    }
+  );
 
   const handleExecuteHeaderClear = async () => {
     if (!headerClearConfirm) return;

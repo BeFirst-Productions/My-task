@@ -125,7 +125,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshUser = async () => {
     const freshUser = await fetchCurrentUser();
     if (freshUser) {
-      setUser(freshUser);
+      setUser((prev) => {
+        try {
+          if (prev && JSON.stringify(prev) === JSON.stringify(freshUser)) {
+            return prev;
+          }
+        } catch {
+          // Fall back to replacing user
+        }
+        return freshUser;
+      });
     }
   };
 

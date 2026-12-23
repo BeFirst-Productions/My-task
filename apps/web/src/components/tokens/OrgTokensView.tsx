@@ -26,6 +26,7 @@ import {
 } from "@/services/token.service";
 import { RaiseTokenModal } from "./RaiseTokenModal";
 import { TokenDetailModal } from "./TokenDetailModal";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface OrgTokensViewProps {
   orgSubdomain: string;
@@ -86,7 +87,7 @@ export function OrgTokensView({
 
   useEffect(() => {
     loadTokens();
-    const interval = setInterval(loadTokens, 3500);
+    const interval = setInterval(loadTokens, 25000);
 
     const handleRefresh = () => loadTokens();
     const handleStorage = (e: StorageEvent) => {
@@ -103,6 +104,10 @@ export function OrgTokensView({
       window.removeEventListener("storage", handleStorage);
     };
   }, [orgSubdomain, statusFilter, categoryFilter]);
+
+  useLiveSync(["tokens", "platform_tokens"], () => {
+    void loadTokens();
+  });
 
   const filteredTokens = tokens.filter((t) => {
     if (!searchQuery.trim()) return true;

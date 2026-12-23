@@ -41,6 +41,7 @@ import {
   ProformaInvoiceData,
 } from "@/services/proforma.service";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { ProformaInvoiceModal } from "./ProformaInvoiceModal";
 
 interface ProformaCreateViewProps {
@@ -140,52 +141,58 @@ export function ProformaCreateView({
   const [createdProforma, setCreatedProforma] = useState<ProformaInvoiceData | null>(null);
 
   // ── Load Catalog & Staff ─────────────────────────────────────────────────
-  useEffect(() => {
-    let mounted = true;
-    async function loadData() {
-      setIsLoadingCatalog(true);
+  const loadCatalogAndStaff = React.useCallback(
+    async (silent = false) => {
+      if (!silent) setIsLoadingCatalog(true);
       try {
         const [cat, staff] = await Promise.all([
           fetchServiceCatalog(orgId || orgSubdomain),
           fetchSalesStaff(orgId || orgSubdomain),
         ]);
-        if (mounted) {
-          setCatalog(cat);
-          setStaffList(staff);
-          if (cat.length > 0) setActiveCategoryId(cat[0].id);
-        }
+        setCatalog(cat);
+        setStaffList(staff);
+        if (!silent && cat.length > 0) setActiveCategoryId(cat[0].id);
       } catch (err) {
         console.warn("Failed to load catalog or sales staff:", err);
       } finally {
-        if (mounted) setIsLoadingCatalog(false);
+        if (!silent) setIsLoadingCatalog(false);
       }
-    }
-    loadData();
-    return () => {
-      mounted = false;
-    };
-  }, [orgId, orgSubdomain]);
+    },
+    [orgId, orgSubdomain]
+  );
+
+  useEffect(() => {
+    void loadCatalogAndStaff(false);
+  }, [loadCatalogAndStaff]);
+
+  useLiveSync(["services", "users"], () => {
+    void loadCatalogAndStaff(true);
+  });
 
   // ── Load Existing Clients ────────────────────────────────────────────────
-  useEffect(() => {
-    if (clientMode !== "existing") return;
-    let mounted = true;
-    async function load() {
-      setIsLoadingClients(true);
+  const loadExistingClients = React.useCallback(
+    async (silent = false) => {
+      if (clientMode !== "existing") return;
+      if (!silent) setIsLoadingClients(true);
       try {
         const data = await fetchClients(orgId || orgSubdomain, clientSearch);
-        if (mounted) setExistingClients(data);
+        setExistingClients(data);
       } catch (err) {
         console.warn("Failed to load clients:", err);
       } finally {
-        if (mounted) setIsLoadingClients(false);
+        if (!silent) setIsLoadingClients(false);
       }
-    }
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, [clientMode, orgId, orgSubdomain, clientSearch]);
+    },
+    [clientMode, orgId, orgSubdomain, clientSearch]
+  );
+
+  useEffect(() => {
+    void loadExistingClients(false);
+  }, [loadExistingClients]);
+
+  useLiveSync(["clients"], () => {
+    void loadExistingClients(true);
+  }, { enabled: clientMode === "existing" });
 
   // ── Populate lines if existing client is selected with existing services ─
   const handleSelectExistingClient = (client: ClientData) => {

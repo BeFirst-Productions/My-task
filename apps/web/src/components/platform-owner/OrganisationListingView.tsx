@@ -35,6 +35,7 @@ import {
 } from "@/services/organization.service";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { EditOrganisationView } from "./EditOrganisationView";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 const EMIRATES = [
   "Abu Dhabi",
@@ -120,8 +121,8 @@ export function OrganisationListingView({
   const [deletingOrg, setDeletingOrg] = useState<OrganisationListItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const fetchOrganisations = useCallback(async () => {
-    setLoading(true);
+  const fetchOrganisations = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const data = await getOrganisations({
         limit: 50,
@@ -134,13 +135,17 @@ export function OrganisationListingView({
     } catch (err) {
       console.error("Failed to fetch organisations:", err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [search, statusFilter]);
 
   useEffect(() => {
-    fetchOrganisations();
+    void fetchOrganisations(false);
   }, [fetchOrganisations]);
+
+  useLiveSync(["organisations", "platform_users", "platform_tokens"], () => {
+    void fetchOrganisations(true);
+  });
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -309,7 +314,7 @@ export function OrganisationListingView({
 
         <div className="flex items-center gap-3">
           <button
-            onClick={fetchOrganisations}
+            onClick={() => void fetchOrganisations(false)}
             disabled={loading}
             className="p-2 rounded-lg bg-[#151720] border border-[#232733] text-slate-400 hover:text-white hover:border-slate-600 transition-colors disabled:opacity-50"
             title="Refresh list"

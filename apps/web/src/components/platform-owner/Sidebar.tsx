@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { fetchEnquiryStats } from "@/services/enquiry.service";
 import { fetchSystemNotifications } from "@/services/token.service";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface SidebarProps {
   activeTab: string;
@@ -34,39 +35,42 @@ export function Sidebar({ activeTab, setActiveTab, platformLogo, platformName }:
   const [pendingEnquiriesCount, setPendingEnquiriesCount] = useState<number>(0);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
 
+  const loadSidebarStats = React.useCallback(async () => {
+    try {
+      const [enqRes, notifRes] = await Promise.all([
+        fetchEnquiryStats().catch(() => null),
+        fetchSystemNotifications("PLATFORM_OWNER").catch(() => null),
+      ]);
+      if (enqRes?.success && enqRes.data) {
+        setPendingEnquiriesCount(enqRes.data.pending || 0);
+      }
+      if (notifRes) {
+        setUnreadNotificationsCount(notifRes.unreadCount || 0);
+      }
+    } catch {}
+  }, []);
+
   useEffect(() => {
-    let mounted = true;
-    const loadStats = async () => {
-      try {
-        const [enqRes, notifRes] = await Promise.all([
-          fetchEnquiryStats().catch(() => null),
-          fetchSystemNotifications("PLATFORM_OWNER").catch(() => null),
-        ]);
-        if (mounted && enqRes?.success && enqRes.data) {
-          setPendingEnquiriesCount(enqRes.data.pending || 0);
-        }
-        if (mounted && notifRes) {
-          setUnreadNotificationsCount(notifRes.unreadCount || 0);
-        }
-      } catch {}
-    };
-    loadStats();
-    const interval = setInterval(loadStats, 10000);
-    const handleRefresh = () => loadStats();
+    void loadSidebarStats();
+    const interval = setInterval(loadSidebarStats, 30000);
+    const handleRefresh = () => void loadSidebarStats();
     const handleStorage = (e: StorageEvent) => {
       if (e.key === "bfdesk_token_ping") {
-        loadStats();
+        void loadSidebarStats();
       }
     };
     window.addEventListener("token-notification-refresh", handleRefresh);
     window.addEventListener("storage", handleStorage);
     return () => {
-      mounted = false;
       clearInterval(interval);
       window.removeEventListener("token-notification-refresh", handleRefresh);
       window.removeEventListener("storage", handleStorage);
     };
-  }, []);
+  }, [loadSidebarStats]);
+
+  useLiveSync(["enquiries", "platform_notifications", "platform_tokens", "organisations"], () => {
+    void loadSidebarStats();
+  });
 
   return (
     <aside className="w-64 bg-[#0d0e13] border-r border-[#1e2029] flex flex-col justify-between shrink-0 h-screen overflow-y-auto text-slate-300 select-none">

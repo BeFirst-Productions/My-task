@@ -26,6 +26,7 @@ import {
 import { fetchServiceCatalog, ServiceCategoryData, ServiceItemData } from "@/services/service-catalog.service";
 import { createClient, CreateClientPayload, fetchSalesStaff, SalesStaffMember } from "@/services/client.service";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface ClientCreateViewProps {
   orgId?: string;
@@ -79,8 +80,8 @@ export function ClientCreateView({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  const loadCatalogAndStaff = useCallback(async () => {
-    setIsLoadingCatalog(true);
+  const loadCatalogAndStaff = useCallback(async (silent = false) => {
+    if (!silent) setIsLoadingCatalog(true);
     try {
       const [cats, staffData] = await Promise.all([
         fetchServiceCatalog(orgId || orgSubdomain),
@@ -109,22 +110,28 @@ export function ClientCreateView({
 
       setStaffList(salesStaffOnly);
 
-      // Select logged-in user if they are SALES_STAFF, otherwise leave unassigned by default
-      if (user?.role === "SALES_STAFF" && user?.id) {
-        setSelectedSalesStaffId(user.id);
-      } else {
-        setSelectedSalesStaffId("");
+      if (!silent) {
+        // Select logged-in user if they are SALES_STAFF, otherwise leave unassigned by default
+        if (user?.role === "SALES_STAFF" && user?.id) {
+          setSelectedSalesStaffId(user.id);
+        } else {
+          setSelectedSalesStaffId("");
+        }
       }
     } catch (err) {
       console.warn("Failed to load catalog or sales staff:", err);
     } finally {
-      setIsLoadingCatalog(false);
+      if (!silent) setIsLoadingCatalog(false);
     }
   }, [orgId, orgSubdomain, user]);
 
   useEffect(() => {
-    loadCatalogAndStaff();
+    void loadCatalogAndStaff(false);
   }, [loadCatalogAndStaff]);
+
+  useLiveSync(["services", "users", "staff_management"], () => {
+    void loadCatalogAndStaff(true);
+  });
 
   // Handle phone changes with auto-sync to WhatsApp if "same as contact" is checked
   const handlePhoneChange = (val: string) => {
@@ -632,7 +639,7 @@ export function ClientCreateView({
                   {!isLoadingCatalog && catalog.length === 0 && (
                     <button
                       type="button"
-                      onClick={loadCatalogAndStaff}
+                      onClick={() => void loadCatalogAndStaff(false)}
                       className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                     >
                       Retry Loading Services

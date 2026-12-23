@@ -10,6 +10,7 @@ import { OrgUserManagementView } from "@/components/organization/OrgUserManageme
 import { OrgCreateUserView } from "@/components/organization/OrgCreateUserView";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { DocumentCreateView } from "@/components/organization/DocumentCreateView";
 import { DocumentListView } from "@/components/organization/DocumentListView";
 import { SettingsModule } from "@/components/settings/SettingsModule";
@@ -244,29 +245,29 @@ function DynamicOrgDashboardContent() {
     }
   }, [slug, setCurrentTenant]);
 
-  useEffect(() => {
-    async function loadOrg() {
-      try {
-        const res = await fetch(`/api/organisations/by-subdomain/${slug}`, {
-          cache: "no-store",
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.data) {
-            setOrgData(data.data);
-            if (data.data.setting) {
-              applyTenantTheme(data.data.setting, slug);
-            }
+  const loadOrgProfile = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/organisations/by-subdomain/${slug}`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.data) {
+          setOrgData(data.data);
+          if (data.data.setting) {
+            applyTenantTheme(data.data.setting, slug);
           }
         }
-      } catch (err) {
-        console.error("Failed to load organization profile:", err);
-      } finally {
-        setIsLoading(false);
       }
+    } catch (err) {
+      console.error("Failed to load organization profile:", err);
+    } finally {
+      setIsLoading(false);
     }
+  }, [slug, applyTenantTheme]);
 
-    loadOrg();
+  useEffect(() => {
+    void loadOrgProfile();
 
     // Immediately reflect any saved settings (name, logo, tagline, theme, etc.) without page refresh
     const handleOrgSettingsUpdated = (e: any) => {
@@ -291,7 +292,11 @@ function DynamicOrgDashboardContent() {
     return () => {
       window.removeEventListener("org-settings-updated", handleOrgSettingsUpdated);
     };
-  }, [slug, applyTenantTheme]);
+  }, [slug, applyTenantTheme, loadOrgProfile]);
+
+  useLiveSync(["settings", "tokens"], () => {
+    void loadOrgProfile();
+  });
 
   // Show secure verification screen while verifying session
   if (authLoading) {

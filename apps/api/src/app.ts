@@ -26,6 +26,8 @@ import { reportRoutes } from "./modules/report/report.routes.js";
 import { enquiryRoutes } from "./modules/enquiry/enquiry.routes.js";
 import { searchRoutes } from "./modules/search/search.routes.js";
 import { staffManagementRoutes } from "./modules/staff-management/staff-management.routes.js";
+import { realtimeRoutes } from "./modules/realtime/realtime.routes.js";
+import { registerRealtimeHook } from "./modules/realtime/realtime.hook.js";
 import { env } from "./config/index.js";
 
 export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
@@ -104,6 +106,10 @@ export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
   app.register(enquiryRoutes, { prefix: "/api/enquiries" });
   app.register(searchRoutes, { prefix: "/api/search" });
   app.register(staffManagementRoutes, { prefix: "/api/staff-management" });
+  app.register(realtimeRoutes, { prefix: "/api/realtime" });
+
+  // Broadcast live domain updates on successful mutations
+  registerRealtimeHook(app);
 
   return app;
 }

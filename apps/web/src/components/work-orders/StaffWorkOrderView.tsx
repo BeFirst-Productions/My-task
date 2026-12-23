@@ -29,6 +29,7 @@ import {
   WorkOrderItemData,
 } from "@/services/work-order.service";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { getAuthHeaders } from "@/services/auth.service";
 
 interface StaffWorkOrderViewProps {
@@ -237,7 +238,7 @@ export function StaffWorkOrderView({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const loadTasks = async (silent: boolean = false) => {
+  const loadTasks = async (silent: boolean = false, showLiveAlert: boolean = false) => {
     if (!user?.id) return;
     if (!silent) setIsLoading(true);
     try {
@@ -246,7 +247,16 @@ export function StaffWorkOrderView({
         userRole: "STAFF",
         currentUserId: user.id,
       });
-      setTasks(orders);
+      setTasks((prev) => {
+        if (showLiveAlert && orders.length > prev.length) {
+          const diff = orders.length - prev.length;
+          setActionFeedback({
+            type: "success",
+            message: `⚡ Live Alert: You have ${diff} newly assigned task(s) in your queue!`,
+          });
+        }
+        return orders;
+      });
     } catch (err) {
       console.warn("Failed to load staff tasks:", err);
     } finally {
@@ -255,32 +265,12 @@ export function StaffWorkOrderView({
   };
 
   useEffect(() => {
-    loadTasks();
-    // Live polling: check for newly assigned tasks every 4 seconds
-    const interval = setInterval(() => {
-      if (!user?.id) return;
-      fetchWorkOrders({
-        organisationId: orgId || orgSubdomain,
-        userRole: "STAFF",
-        currentUserId: user.id,
-      })
-        .then((orders) => {
-          setTasks((prev) => {
-            if (orders.length > prev.length) {
-              const diff = orders.length - prev.length;
-              setActionFeedback({
-                type: "success",
-                message: `⚡ Live Alert: You have ${diff} newly assigned task(s) in your queue!`,
-              });
-            }
-            return orders;
-          });
-        })
-        .catch(() => {});
-    }, 4000);
-
-    return () => clearInterval(interval);
+    void loadTasks(false, false);
   }, [orgId, orgSubdomain, user?.id]);
+
+  useLiveSync(["work_orders", "clients", "tasks"], () => {
+    void loadTasks(true, true);
+  });
 
   // Handle Start Work (ASSIGNED -> IN_PROGRESS)
   const handleStartWork = async (taskId: string) => {

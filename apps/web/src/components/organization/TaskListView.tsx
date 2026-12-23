@@ -36,6 +36,7 @@ import { TaskEditModal } from "./TaskEditModal";
 import { TaskCreateModal } from "./TaskCreateView";
 import { TaskDetailModal } from "./TaskDetailModal";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface TaskListViewProps {
   orgId?: string;
@@ -87,27 +88,29 @@ export function TaskListView({
     message: string;
   } | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    async function loadData() {
-      try {
-        const [loadedTasks, loadedStaff] = await Promise.all([
-          fetchTasks(orgId || orgSubdomain, isStaff ? user?.id : undefined),
-          fetchCompanyStaff(orgId || orgSubdomain),
-        ]);
-        if (mounted) {
-          setTasks(loadedTasks || []);
-          setStaffList(loadedStaff || []);
-        }
-      } catch (err) {
-        console.warn("Could not load company tasks and staff:", err);
-      }
+  const loadTaskData = React.useCallback(async () => {
+    try {
+      const [loadedTasks, loadedStaff] = await Promise.all([
+        fetchTasks(orgId || orgSubdomain, isStaff ? user?.id : undefined),
+        fetchCompanyStaff(orgId || orgSubdomain),
+      ]);
+      setTasks(loadedTasks || []);
+      setStaffList(loadedStaff || []);
+      setViewingTask((prev) =>
+        prev ? (loadedTasks || []).find((t) => t.id === prev.id) || prev : null
+      );
+    } catch (err) {
+      console.warn("Could not load company tasks and staff:", err);
     }
-    loadData();
-    return () => {
-      mounted = false;
-    };
   }, [orgId, orgSubdomain, isStaff, user?.id]);
+
+  useEffect(() => {
+    void loadTaskData();
+  }, [loadTaskData]);
+
+  useLiveSync(["tasks", "users", "staff_management", "work_orders"], () => {
+    void loadTaskData();
+  });
 
   // If user is a staff member, restrict view strictly to tasks assigned to them
   const visibleTasks = useMemo(() => {

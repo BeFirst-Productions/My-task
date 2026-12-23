@@ -33,6 +33,7 @@ import {
 } from "@/services/work-order.service";
 import { fetchCompanyStaff, StaffMember } from "@/services/task.service";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface AdminWorkOrderViewProps {
   orgId?: string;
@@ -68,8 +69,8 @@ export function AdminWorkOrderView({
     message: string;
   } | null>(null);
 
-  const loadData = async () => {
-    setIsLoading(true);
+  const loadData = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const [orders, staff] = await Promise.all([
         fetchWorkOrders({
@@ -82,20 +83,24 @@ export function AdminWorkOrderView({
     } catch (err) {
       console.warn("Failed to load work orders data:", err);
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
+    loadData(false);
     const handleStaffChange = () => {
-      loadData();
+      void loadData(true);
     };
     window.addEventListener("staff-availability-changed", handleStaffChange);
     return () => {
       window.removeEventListener("staff-availability-changed", handleStaffChange);
     };
   }, [orgId, orgSubdomain]);
+
+  useLiveSync(["work_orders", "clients", "staff_management", "users"], () => {
+    void loadData(true);
+  });
 
   function formatDate(dateStr?: string | null) {
     if (!dateStr) return null;

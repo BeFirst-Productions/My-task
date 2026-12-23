@@ -29,6 +29,7 @@ import {
   type SystemNotificationItem,
 } from "@/services/token.service";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 type CategoryFilter = "ALL" | "ENQUIRY" | "SUPPORT" | "DOMAIN";
 type ReadFilter = "ALL" | "UNREAD" | "READ";
@@ -110,7 +111,7 @@ export function PlatformNotificationsView({ onNavigateTab }: PlatformNotificatio
 
   useEffect(() => {
     loadNotifications(true);
-    const interval = setInterval(() => loadNotifications(false), 5000);
+    const interval = setInterval(() => loadNotifications(false), 30000);
 
     const handleRefresh = () => loadNotifications(false);
     const handleStorage = (e: StorageEvent) => {
@@ -128,6 +129,10 @@ export function PlatformNotificationsView({ onNavigateTab }: PlatformNotificatio
       window.removeEventListener("storage", handleStorage);
     };
   }, [loadNotifications]);
+
+  useLiveSync(["platform_notifications", "enquiries", "platform_tokens"], () => {
+    void loadNotifications(false);
+  });
 
   // Reset page when filters change
   useEffect(() => {

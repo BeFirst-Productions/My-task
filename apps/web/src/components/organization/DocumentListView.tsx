@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { getAuthHeaders } from "@/services/auth.service";
 import { DOCUMENT_TYPES } from "./DocumentCreateView";
 
@@ -131,8 +132,8 @@ export function DocumentListView({
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const fetchDocs = async () => {
-    setIsLoading(true);
+  const fetchDocs = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const queryOrg = orgId || orgSubdomain || "";
       const params = new URLSearchParams();
@@ -145,6 +146,7 @@ export function DocumentListView({
       const url = qs ? `/api/documents?${qs}` : "/api/documents";
       const res = await fetch(url, {
         headers: getAuthHeaders(),
+        cache: "no-store",
       });
       if (res.ok) {
         const data = await res.json();
@@ -158,20 +160,20 @@ export function DocumentListView({
       }
     } catch (err) {
       console.warn("Failed to fetch documents:", err);
-      setDocuments([]);
+      if (!silent) setDocuments([]);
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchDocs();
+    void fetchDocs(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgId, orgSubdomain, user?.id, user?.role]);
 
   useEffect(() => {
     const handleDocumentCreated = () => {
-      fetchDocs();
+      void fetchDocs(true);
     };
     if (typeof window !== "undefined") {
       window.addEventListener("org-document-created", handleDocumentCreated);
@@ -181,13 +183,20 @@ export function DocumentListView({
     }
   }, []);
 
+  useLiveSync(["documents", "clients"], () => {
+    void fetchDocs(true);
+  });
+
   const handleConfirmDelete = async () => {
     if (!deletingDoc) return;
     setIsDeleting(true);
     setDeleteError(null);
 
     try {
-      const res = await fetch(`/api/documents/${deletingDoc.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/documents/${deletingDoc.id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         setDocuments((prev) => prev.filter((d) => d.id !== deletingDoc.id));
         setDeletingDoc(null);

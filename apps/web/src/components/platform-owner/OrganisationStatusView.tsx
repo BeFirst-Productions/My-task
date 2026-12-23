@@ -31,6 +31,7 @@ import {
   type OrganisationListItem,
 } from "@/services/organization.service";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 export interface StatusCardItem {
   id: string;
@@ -119,8 +120,8 @@ export function OrganisationStatusView({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Fetch real organisations from database/API
-  const loadApiOrganisations = async () => {
-    setLoading(true);
+  const loadApiOrganisations = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const response = await getOrganisations({ limit: 100 });
       if (response.success && Array.isArray(response.data)) {
@@ -185,15 +186,19 @@ export function OrganisationStatusView({
       }
     } catch (err) {
       console.error("Failed to fetch organisations from database:", err);
-      setItems([]);
+      if (!silent) setItems([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadApiOrganisations();
+    void loadApiOrganisations(false);
   }, []);
+
+  useLiveSync(["organisations", "platform_users"], () => {
+    void loadApiOrganisations(true);
+  });
 
   // Filtered dataset
   const filteredItems = useMemo(() => {

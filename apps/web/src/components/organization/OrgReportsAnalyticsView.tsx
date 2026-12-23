@@ -44,6 +44,7 @@ import {
   fetchOrganisationAnalytics,
   AnalyticsSummaryData,
 } from "@/services/report.service";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface OrgReportsAnalyticsViewProps {
   orgId?: string;
@@ -194,8 +195,8 @@ export function OrgReportsAnalyticsView({
     return DEFAULT_WIDGETS;
   });
 
-  const loadAnalytics = async () => {
-    setIsLoading(true);
+  const loadAnalytics = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const res = await fetchOrganisationAnalytics(orgId || orgSubdomain, timeframe);
       if (res) {
@@ -204,13 +205,20 @@ export function OrgReportsAnalyticsView({
     } catch (err) {
       console.warn("Failed to load reports data:", err);
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadAnalytics();
+    void loadAnalytics(false);
   }, [orgId, orgSubdomain, timeframe]);
+
+  useLiveSync(
+    ["reports", "clients", "work_orders", "tasks", "documents", "proformas", "invoices"],
+    () => {
+      void loadAnalytics(true);
+    }
+  );
 
   // Widget helper check with Category Filter support
   const isWidgetVisible = (id: ReportWidgetId) => {
@@ -641,7 +649,7 @@ export function OrgReportsAnalyticsView({
           {/* Refresh Action */}
           <button
             type="button"
-            onClick={loadAnalytics}
+            onClick={() => void loadAnalytics(false)}
             disabled={isLoading}
             className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shrink-0"
             title="Refresh Live Data"

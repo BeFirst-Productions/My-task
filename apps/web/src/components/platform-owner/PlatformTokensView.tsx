@@ -28,6 +28,7 @@ import {
   updateTokenStatus,
 } from "@/services/token.service";
 import { TokenDetailModal } from "../tokens/TokenDetailModal";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface PlatformTokensViewProps {
   initialTokenId?: string | null;
@@ -81,7 +82,7 @@ export function PlatformTokensView({ initialTokenId }: PlatformTokensViewProps =
 
   useEffect(() => {
     loadTokens();
-    const interval = setInterval(loadTokens, 3500);
+    const interval = setInterval(loadTokens, 25000);
 
     const handleRefresh = () => loadTokens();
     const handleStorage = (e: StorageEvent) => {
@@ -98,6 +99,10 @@ export function PlatformTokensView({ initialTokenId }: PlatformTokensViewProps =
       window.removeEventListener("storage", handleStorage);
     };
   }, [statusFilter, categoryFilter]);
+
+  useLiveSync(["platform_tokens", "tokens"], () => {
+    void loadTokens();
+  });
 
   const filteredTokens = tokens.filter((t) => {
     if (!searchQuery.trim()) return true;

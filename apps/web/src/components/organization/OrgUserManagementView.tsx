@@ -59,6 +59,7 @@ import {
   type OrgRole,
 } from "@/services/user.service";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { OrgEditUserView } from "./OrgEditUserView";
@@ -161,8 +162,8 @@ export function OrgUserManagementView({
   }, []);
 
   // Load users from API
-  const loadUsers = useCallback(async () => {
-    setIsLoading(true);
+  const loadUsers = useCallback(async (silent = false) => {
+    if (!silent) setIsLoading(true);
     setError(null);
     try {
       const data = await getTenantUsers({
@@ -171,7 +172,7 @@ export function OrgUserManagementView({
       setUsers(data.users);
 
       // Check if URL specifies an editUserId on initial mount or reload
-      if (typeof window !== "undefined") {
+      if (!silent && typeof window !== "undefined") {
         try {
           const urlParams = new URLSearchParams(window.location.search);
           const editId = urlParams.get("editUserId");
@@ -185,15 +186,21 @@ export function OrgUserManagementView({
       }
     } catch (err) {
       console.error("Failed to load users:", err);
-      setError(err instanceof Error ? err.message : "Failed to load users");
+      if (!silent) {
+        setError(err instanceof Error ? err.message : "Failed to load users");
+      }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadUsers();
+    void loadUsers(false);
   }, [loadUsers]);
+
+  useLiveSync(["users", "staff_management"], () => {
+    void loadUsers(true);
+  });
 
   // Handle popstate for browser back/forward navigation within edit view
   useEffect(() => {
@@ -427,7 +434,7 @@ export function OrgUserManagementView({
           <Tooltip content="Reload organization user roster" position="bottom">
             <button
               type="button"
-              onClick={loadUsers}
+              onClick={() => void loadUsers(false)}
               disabled={isLoading}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-[#12141c] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-sm"
             >
@@ -588,7 +595,7 @@ export function OrgUserManagementView({
             <AlertCircle className="h-8 w-8 mx-auto" />
             <p className="text-xs font-semibold">{error}</p>
             <button
-              onClick={loadUsers}
+              onClick={() => void loadUsers(false)}
               className="text-xs text-amber-500 hover:underline"
             >
               Try Again

@@ -40,6 +40,7 @@ import {
 } from "@/services/client.service";
 import { fetchOrganisationSetting, SettingData } from "@/services/setting.service";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { InvoiceDocumentTemplate, InvoiceLineItem } from "./InvoiceDocumentTemplate";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { createProforma, ProformaInvoiceData } from "@/services/proforma.service";
@@ -165,10 +166,9 @@ export function InvoiceCreateView({
   } | null>(null);
 
   // ─── Load catalog & staff & org settings ──────────────────────────────────
-  useEffect(() => {
-    let mounted = true;
-    async function loadData() {
-      setIsLoadingCatalog(true);
+  const loadCatalogAndSettings = React.useCallback(
+    async (silent = false) => {
+      if (!silent) setIsLoadingCatalog(true);
       try {
         const targetSubdomain = orgSubdomain || user?.organisation?.subdomain || "ibh";
         const [cat, staff, setting] = await Promise.all([
@@ -176,44 +176,51 @@ export function InvoiceCreateView({
           fetchSalesStaff(orgId || targetSubdomain),
           fetchOrganisationSetting(orgId || targetSubdomain).catch(() => null),
         ]);
-        if (mounted) {
-          setCatalog(cat);
-          setStaffList(staff);
-          if (setting) setOrgSetting(setting);
-          if (cat.length > 0) setActiveCategoryId(cat[0].id);
-        }
+        setCatalog(cat);
+        setStaffList(staff);
+        if (setting) setOrgSetting(setting);
+        if (!silent && cat.length > 0) setActiveCategoryId(cat[0].id);
       } catch (err) {
         console.warn("Failed to load catalog or settings:", err);
       } finally {
-        if (mounted) setIsLoadingCatalog(false);
+        if (!silent) setIsLoadingCatalog(false);
       }
-    }
-    loadData();
-    return () => {
-      mounted = false;
-    };
-  }, [orgId, orgSubdomain, user]);
+    },
+    [orgId, orgSubdomain, user]
+  );
+
+  useEffect(() => {
+    void loadCatalogAndSettings(false);
+  }, [loadCatalogAndSettings]);
+
+  useLiveSync(["services", "users", "settings"], () => {
+    void loadCatalogAndSettings(true);
+  });
 
   // ─── Load existing clients ─────────────────────────────────────────────────
-  useEffect(() => {
-    if (clientMode !== "existing") return;
-    let mounted = true;
-    async function load() {
-      setIsLoadingClients(true);
+  const loadExistingClients = React.useCallback(
+    async (silent = false) => {
+      if (clientMode !== "existing") return;
+      if (!silent) setIsLoadingClients(true);
       try {
         const data = await fetchClients(orgId || orgSubdomain, clientSearch);
-        if (mounted) setExistingClients(data);
+        setExistingClients(data);
       } catch (err) {
         console.warn("Failed to load clients:", err);
       } finally {
-        if (mounted) setIsLoadingClients(false);
+        if (!silent) setIsLoadingClients(false);
       }
-    }
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, [clientMode, orgId, orgSubdomain, clientSearch]);
+    },
+    [clientMode, orgId, orgSubdomain, clientSearch]
+  );
+
+  useEffect(() => {
+    void loadExistingClients(false);
+  }, [loadExistingClients]);
+
+  useLiveSync(["clients"], () => {
+    void loadExistingClients(true);
+  }, { enabled: clientMode === "existing" });
 
   // Auto-fill Service Reference Title if empty when line items change
   useEffect(() => {

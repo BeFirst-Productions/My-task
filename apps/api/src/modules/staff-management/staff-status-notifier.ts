@@ -1,5 +1,6 @@
 import { prisma } from "../../database/index.js";
 import { resolveUserPermissions } from "../user/user.constants.js";
+import { emitOrgSync } from "../realtime/realtime.service.js";
 
 export type StaffDutyEvent = "ONLINE" | "OFFLINE" | "BREAK_START" | "BREAK_END" | "VACATION";
 
@@ -117,6 +118,8 @@ export async function notifyStaffStatusChange(params: {
         organisationId: staffUser.organisationId,
       })),
     });
+
+    await emitOrgSync(staffUser.organisationId, ["notifications", "staff_management"]);
   } catch (err) {
     console.warn("[StaffStatusNotifier] Failed to notify staff management users:", err);
   }

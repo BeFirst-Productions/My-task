@@ -37,6 +37,7 @@ import { ProformaInvoiceData } from "@/services/proforma.service";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 const CLIENTS_PER_PAGE = 10;
 
@@ -171,11 +172,17 @@ export function ClientListView({
   }, [activeDropdownId]);
 
   // Fetch sales staff for assignment dropdown
-  useEffect(() => {
+  const loadSalesStaff = useCallback(() => {
     fetchSalesStaff(orgId || orgSubdomain).then((staff) => {
       if (Array.isArray(staff)) setSalesStaffList(staff);
     });
   }, [orgId, orgSubdomain]);
+
+  useEffect(() => {
+    loadSalesStaff();
+  }, [loadSalesStaff]);
+
+  useLiveSync(["users", "staff_management"], loadSalesStaff);
 
   const handleGenerateProforma = async (clientId: string) => {
     setGeneratingClientId(clientId);
@@ -318,24 +325,28 @@ export function ClientListView({
     }
   };
 
-  useEffect(() => {
-    let mounted = true;
-    async function load() {
-      setIsLoading(true);
+  const loadClients = useCallback(
+    async (silent = false) => {
+      if (!silent) setIsLoading(true);
       try {
         const data = await fetchClients(orgId || orgSubdomain, searchQuery, statusFilter);
-        if (mounted) setClients(data);
+        setClients(data);
       } catch (err) {
         console.warn("Failed to load clients:", err);
       } finally {
-        if (mounted) setIsLoading(false);
+        if (!silent) setIsLoading(false);
       }
-    }
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, [orgId, orgSubdomain, searchQuery, statusFilter]);
+    },
+    [orgId, orgSubdomain, searchQuery, statusFilter]
+  );
+
+  useEffect(() => {
+    void loadClients(false);
+  }, [loadClients]);
+
+  useLiveSync(["clients", "proformas", "work_orders", "documents"], () => {
+    void loadClients(true);
+  });
 
   const filteredClients = useMemo(() => {
     return clients.filter((c) => {

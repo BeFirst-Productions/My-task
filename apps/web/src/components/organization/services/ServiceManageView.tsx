@@ -33,6 +33,7 @@ import {
 } from "@/services/service-catalog.service";
 import { CreateOrEditMainServiceModal } from "./CreateOrEditMainServiceModal";
 import { AddInnerServiceModal } from "./AddInnerServiceModal";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { EditInnerServiceModal } from "./EditInnerServiceModal";
 import { DeleteConfirmModal } from "./DeleteConfirmModal";
 
@@ -93,23 +94,29 @@ export function ServiceManageView({
     message: string;
   } | null>(null);
 
-  const loadData = async () => {
-    setIsLoading(true);
+  const loadData = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const data = await fetchMainServices(orgIdentifier);
       setServices(data || []);
-      setExpandedIds(new Set((data || []).map((s) => s.id)));
+      if (!silent) {
+        setExpandedIds(new Set((data || []).map((s) => s.id)));
+      }
     } catch (err) {
       console.error("Failed to load services:", err);
-      showFeedback("error", "Failed to load categories.");
+      if (!silent) showFeedback("error", "Failed to load categories.");
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
+    void loadData(false);
   }, [orgIdentifier]);
+
+  useLiveSync(["services"], () => {
+    void loadData(true);
+  });
 
   const showFeedback = (type: "success" | "error", message: string) => {
     setFeedback({ type, message });

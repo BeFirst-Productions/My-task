@@ -33,6 +33,7 @@ import {
 } from "@/services/staff-management.service";
 import { TaskCreateModal } from "@/components/organization/TaskCreateView";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 function formatSeconds(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / 3600);
@@ -215,11 +216,15 @@ export function StaffManagementView({
     return () => clearInterval(interval);
   }, []);
 
-  // 3. Fast Auto-Refresh Polling (Every 3.5 seconds) for instant live updates
+  // 3. Instant Live Sync + Gentle 15s Backup Sync
+  useLiveSync(["staff_management", "users", "work_orders", "tasks"], () => {
+    loadData(true);
+  });
+
   useEffect(() => {
     const poll = setInterval(() => {
       loadData(true);
-    }, 3500);
+    }, 15000);
     return () => clearInterval(poll);
   }, [orgId, orgSubdomain, selectedStatus, sortBy]);
 

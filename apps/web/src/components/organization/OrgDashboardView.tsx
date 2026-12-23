@@ -26,6 +26,7 @@ import {
   Sliders,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { getPermittedModulesForRole } from "@/services/user.service";
 import { fetchOrganisationAnalytics, AnalyticsSummaryData } from "@/services/report.service";
 import { fetchClients, ClientData } from "@/services/client.service";
@@ -204,6 +205,13 @@ export function OrgDashboardView({
   useEffect(() => {
     loadDashboardData(true);
   }, [orgId, orgSubdomain, timeframe, user?.role, user?.permittedModules]);
+
+  useLiveSync(
+    ["dashboard", "clients", "work_orders", "tasks", "documents", "notifications", "users", "settings", "proformas", "invoices"],
+    () => {
+      void loadDashboardData(false);
+    }
+  );
 
   // Filtered Notifications based on selected urgency tab
   const filteredNotifications = useMemo(() => {

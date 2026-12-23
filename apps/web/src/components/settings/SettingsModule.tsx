@@ -65,6 +65,7 @@ import { TokenDetailModal } from "@/components/tokens/TokenDetailModal";
 import { WhatsAppCloudApiHub } from "./WhatsAppCloudApiHub";
 import { useTheme, ThemeMode } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface SettingsModuleProps {
   scope: "PLATFORM" | "ORGANISATION";
@@ -279,6 +280,10 @@ export function SettingsModule({
     }
     loadData();
   }, [scope, orgSubdomain, applyTenantTheme]);
+
+  useLiveSync(["tokens", "platform_tokens"], () => {
+    void refreshDomainStatus();
+  });
 
   // Update setting field helper with immediate reactive theme application
   const updateField = <K extends keyof SettingData>(key: K, value: SettingData[K]) => {

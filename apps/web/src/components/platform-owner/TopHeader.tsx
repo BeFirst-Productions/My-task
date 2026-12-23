@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, Bell, ChevronDown, Menu, LogOut, User, Shield, Check, MessageSquare, Globe, Inbox, Sun, Moon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { fetchPlatformSetting, playNotificationSoundPreview } from "@/services/setting.service";
 import {
   fetchSystemNotifications,
@@ -121,8 +122,8 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNaviga
 
   useEffect(() => {
     loadNotifications();
-    // Fast polling: 3 seconds for real-time live alerts
-    const interval = setInterval(loadNotifications, 3000);
+    // Gentle backup poll; primary updates push instantaneously via LiveSync SSE
+    const interval = setInterval(loadNotifications, 30000);
 
     const handleRefresh = () => {
       loadNotifications();
@@ -142,6 +143,10 @@ export function TopHeader({ breadcrumb, onMenuToggle, theme: propTheme, onNaviga
       window.removeEventListener("storage", handleStorage);
     };
   }, []);
+
+  useLiveSync(["platform_notifications", "enquiries", "platform_tokens", "organisations"], () => {
+    void loadNotifications();
+  });
 
   const handleOpenNotification = async (n: SystemNotificationItem) => {
     if (!n.isRead) {

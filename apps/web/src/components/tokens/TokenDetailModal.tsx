@@ -27,6 +27,7 @@ import {
   sendTokenMessage,
 } from "@/services/token.service";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface TokenDetailModalProps {
   isOpen: boolean;
@@ -82,8 +83,6 @@ export function TokenDetailModal({
   useEffect(() => {
     if (isOpen && tokenId) {
       loadDetails(true);
-      // Fast polling: 2.5 seconds while chat modal is actively open
-      const interval = setInterval(() => loadDetails(false), 2500);
 
       const handleRefresh = () => loadDetails(false);
       const handleStorage = (e: StorageEvent) => {
@@ -96,12 +95,19 @@ export function TokenDetailModal({
       window.addEventListener("storage", handleStorage);
 
       return () => {
-        clearInterval(interval);
         window.removeEventListener("token-notification-refresh", handleRefresh);
         window.removeEventListener("storage", handleStorage);
       };
     }
   }, [isOpen, tokenId]);
+
+  useLiveSync(
+    ["tokens", "platform_tokens"],
+    () => {
+      void loadDetails(false);
+    },
+    { enabled: isOpen && Boolean(tokenId) }
+  );
 
   useEffect(() => {
     if (token?.messages && token.messages.length > 0) {

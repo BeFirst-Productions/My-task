@@ -19,6 +19,7 @@ import {
 import { ProformaInvoiceData, fetchProformas, fetchProformaById } from "@/services/proforma.service";
 import { ProformaInvoiceModal } from "./ProformaInvoiceModal";
 import { buildInvoiceTemplateProps, downloadInvoicePdf } from "@/lib/invoice-pdf";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface ProformaListViewProps {
   onCreateProforma?: () => void;
@@ -134,22 +135,28 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   // ── Load data ──────────────────────────────────────────────────────────────
-  useEffect(() => {
-    let mounted = true;
-    async function load() {
-      setIsLoading(true);
+  const loadProformas = React.useCallback(
+    async (silent = false) => {
+      if (!silent) setIsLoading(true);
       try {
         const data = await fetchProformas(orgId || orgSubdomain);
-        if (mounted) setInvoices(data);
+        setInvoices(data);
       } catch (err) {
         console.warn("Failed to load proforma invoices:", err);
       } finally {
-        if (mounted) setIsLoading(false);
+        if (!silent) setIsLoading(false);
       }
-    }
-    load();
-    return () => { mounted = false; };
-  }, [orgId, orgSubdomain]);
+    },
+    [orgId, orgSubdomain]
+  );
+
+  useEffect(() => {
+    void loadProformas(false);
+  }, [loadProformas]);
+
+  useLiveSync(["proformas", "clients", "work_orders", "invoices"], () => {
+    void loadProformas(true);
+  });
 
   // ── Stats ──────────────────────────────────────────────────────────────────
   const stats = useMemo(() => {

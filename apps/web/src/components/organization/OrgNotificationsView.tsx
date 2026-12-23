@@ -52,6 +52,7 @@ import {
   deleteSystemNotification,
   SystemNotificationItem,
 } from "@/services/token.service";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 export interface DocumentExpiryNotification {
   id: string;
@@ -266,10 +267,12 @@ export function OrgNotificationsView({
 
   // Load Client Dispatches
   const loadClientNotifications = useCallback(
-    async (showRefresh = false) => {
+    async (showRefresh = false, silent = false) => {
       try {
-        if (showRefresh) setIsRefreshing(true);
-        else setIsLoading(true);
+        if (!silent) {
+          if (showRefresh) setIsRefreshing(true);
+          else setIsLoading(true);
+        }
 
         const data = await fetchNotificationsFromApi({
           search: searchQuery,
@@ -318,6 +321,12 @@ export function OrgNotificationsView({
   useEffect(() => {
     refreshAll(false);
   }, [refreshAll]);
+
+  useLiveSync(["notifications", "documents", "tasks", "work_orders", "tokens", "staff_management"], () => {
+    void loadDocNotifications();
+    void loadSysNotifications();
+    void loadClientNotifications(false, true);
+  });
 
   // Filtered Docs
   const filteredDocs = useMemo(() => {

@@ -22,6 +22,7 @@ import {
   fetchCompanyStaff,
 } from "@/services/task.service";
 import { fetchMainServices, MainService } from "@/services/service-catalog.service";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 export interface TaskCreateModalProps {
   isOpen?: boolean;
@@ -114,54 +115,60 @@ export function TaskCreateModal({
   }, []);
 
   // Fetch sales staff members belonging to this specific company from the users table
-  useEffect(() => {
-    if (!isOpen) return;
-    if (initialStaffList && initialStaffList.length > 0) {
-      setStaffList(initialStaffList);
-      return;
-    }
-    let mounted = true;
-    async function loadStaff() {
-      setIsLoadingStaff(true);
+  const loadStaffList = React.useCallback(
+    async (silent = false) => {
+      if (!isOpen) return;
+      if (initialStaffList && initialStaffList.length > 0 && !silent) {
+        setStaffList(initialStaffList);
+        return;
+      }
+      if (!silent) setIsLoadingStaff(true);
       try {
         const staff = await fetchCompanyStaff(orgId || orgSubdomain, "SALES_STAFF");
-        if (mounted) {
-          setStaffList(staff || []);
-        }
+        setStaffList(staff || []);
       } catch (err) {
         console.warn("Could not load company staff:", err);
       } finally {
-        if (mounted) setIsLoadingStaff(false);
+        if (!silent) setIsLoadingStaff(false);
       }
-    }
-    loadStaff();
-    return () => {
-      mounted = false;
-    };
-  }, [orgId, orgSubdomain, initialStaffList, isOpen]);
+    },
+    [orgId, orgSubdomain, initialStaffList, isOpen]
+  );
+
+  useEffect(() => {
+    void loadStaffList(false);
+  }, [loadStaffList]);
+
+  useLiveSync(["users", "staff_management"], () => {
+    void loadStaffList(true);
+  }, { enabled: isOpen });
 
   // Fetch services stored in the Service Management module
-  useEffect(() => {
-    if (!isOpen) return;
-    let mounted = true;
-    async function loadServices() {
-      setIsLoadingServices(true);
+  const loadServicesList = React.useCallback(
+    async (silent = false) => {
+      if (!isOpen) return;
+      if (!silent) setIsLoadingServices(true);
       try {
         const svcs = await fetchMainServices(orgId || orgSubdomain);
-        if (mounted && Array.isArray(svcs)) {
+        if (Array.isArray(svcs)) {
           setServicesList(svcs);
         }
       } catch (err) {
         console.warn("Could not load services from service management:", err);
       } finally {
-        if (mounted) setIsLoadingServices(false);
+        if (!silent) setIsLoadingServices(false);
       }
-    }
-    loadServices();
-    return () => {
-      mounted = false;
-    };
-  }, [orgId, orgSubdomain, isOpen]);
+    },
+    [orgId, orgSubdomain, isOpen]
+  );
+
+  useEffect(() => {
+    void loadServicesList(false);
+  }, [loadServicesList]);
+
+  useLiveSync(["services"], () => {
+    void loadServicesList(true);
+  }, { enabled: isOpen });
 
   // List only the Main Categories from Service Management module
   const mainCategories = useMemo(() => {

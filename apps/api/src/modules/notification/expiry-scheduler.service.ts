@@ -1,6 +1,7 @@
 import { prisma } from "../../database/index.js";
 import { resolveOrganisationId } from "../document/document.service.js";
 import { sendWhatsAppTemplateMessage, normalizeWhatsAppNumber } from "./whatsapp.service.js";
+import { emitOrgSync } from "../realtime/realtime.service.js";
 
 function formatDocType(rawType?: string | null, name?: string | null): string {
   if (!rawType) return "Document";
@@ -187,6 +188,12 @@ export async function runDailyDocumentExpiryCheck(targetOrgId?: string) {
     await dispatchPendingWhatsAppOutbox(org.id).catch((err) => {
       console.warn(`[dispatchPendingWhatsAppOutbox] Org ${org.id} error:`, err);
     });
+  }
+
+  if (totalAlertsGenerated > 0) {
+    for (const org of organisations) {
+      await emitOrgSync(org.id, ["notifications", "documents", "dashboard"]);
+    }
   }
 
   return {

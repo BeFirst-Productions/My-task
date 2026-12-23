@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 import { getAuthHeaders } from "@/services/auth.service";
 import {
   ArrowLeft,
@@ -127,23 +128,31 @@ export function DocumentCreateView({
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   // Load clients from API
-  useEffect(() => {
-    async function loadClients() {
-      try {
-        const query = orgId || orgSubdomain ? `?organisationId=${orgId || orgSubdomain}` : "";
-        const res = await fetch(`/api/documents/clients${query}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.data) && data.data.length > 0) {
-            setAvailableClients(data.data);
-          }
+  const loadClients = useCallback(async () => {
+    try {
+      const query = orgId || orgSubdomain ? `?organisationId=${orgId || orgSubdomain}` : "";
+      const res = await fetch(`/api/documents/clients${query}`, {
+        headers: getAuthHeaders(),
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          setAvailableClients(data.data);
         }
-      } catch (err) {
-        console.warn("Could not fetch clients list:", err);
       }
+    } catch (err) {
+      console.warn("Could not fetch clients list:", err);
     }
-    loadClients();
   }, [orgId, orgSubdomain]);
+
+  useEffect(() => {
+    void loadClients();
+  }, [loadClients]);
+
+  useLiveSync(["clients", "documents"], () => {
+    void loadClients();
+  });
 
   // Handle client selection from datalist / picker
   const handleSelectClient = (name: string) => {

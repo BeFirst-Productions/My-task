@@ -26,6 +26,7 @@ import {
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface InvoiceListViewProps {
   orgId?: string;
@@ -218,24 +219,28 @@ export function InvoiceListView({
     }
   };
 
-  useEffect(() => {
-    let mounted = true;
-    async function load() {
-      setIsLoading(true);
+  const loadInvoices = React.useCallback(
+    async (silent = false) => {
+      if (!silent) setIsLoading(true);
       try {
         const data = await fetchProformas(orgId || orgSubdomain);
-        if (mounted) setInvoices(data);
+        setInvoices(data);
       } catch (err) {
         console.warn("Failed to load invoices:", err);
       } finally {
-        if (mounted) setIsLoading(false);
+        if (!silent) setIsLoading(false);
       }
-    }
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, [orgId, orgSubdomain]);
+    },
+    [orgId, orgSubdomain]
+  );
+
+  useEffect(() => {
+    void loadInvoices(false);
+  }, [loadInvoices]);
+
+  useLiveSync(["invoices", "proformas", "clients"], () => {
+    void loadInvoices(true);
+  });
 
   // ── Derived stats ──────────────────────────────────────────────────────────
   const stats = useMemo(() => {

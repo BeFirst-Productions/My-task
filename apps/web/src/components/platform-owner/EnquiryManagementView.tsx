@@ -40,6 +40,7 @@ import {
   type EnquiryStatus,
 } from "@/services/enquiry.service";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 const EMIRATES = [
   "Dubai",
@@ -134,9 +135,9 @@ export function EnquiryManagementView({ initialEnquiryId }: EnquiryManagementVie
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Load Enquiries & Stats
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const [listRes, statsRes] = await Promise.all([
         fetchEnquiries({
           search: searchTerm || undefined,
@@ -160,14 +161,18 @@ export function EnquiryManagementView({ initialEnquiryId }: EnquiryManagementVie
     } catch (err) {
       console.error("Failed to load enquiries:", err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
       setRefreshing(false);
     }
   }, [searchTerm, statusFilter, locationFilter, currentPage]);
 
   useEffect(() => {
-    loadData();
+    void loadData(false);
   }, [loadData]);
+
+  useLiveSync(["enquiries", "platform_notifications"], () => {
+    void loadData(true);
+  });
 
   const openEnquiryById = useCallback(async (enquiryId: string) => {
     if (!enquiryId) return;

@@ -28,6 +28,7 @@ import {
   type UserItem,
 } from "@/services/user.service";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface UserManagementViewProps {
   initialFilterRole?: "SUPER_ADMIN" | "ALL" | "PLATFORM_OWNER";
@@ -62,8 +63,8 @@ export function UserManagementView({
   // Action status loading
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  const loadUsers = useCallback(async () => {
-    setIsLoading(true);
+  const loadUsers = useCallback(async (silent = false) => {
+    if (!silent) setIsLoading(true);
     setError(null);
     try {
       const data = await getPlatformUsers({
@@ -72,15 +73,21 @@ export function UserManagementView({
       setUsers(data.users);
     } catch (err) {
       console.error("Failed to load platform users:", err);
-      setError(err instanceof Error ? err.message : "Failed to load platform users");
+      if (!silent) {
+        setError(err instanceof Error ? err.message : "Failed to load platform users");
+      }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadUsers();
+    void loadUsers(false);
   }, [loadUsers]);
+
+  useLiveSync(["platform_users", "organisations"], () => {
+    void loadUsers(true);
+  });
 
   // Unique organizations list for filter
   const organizations = useMemo(() => {
@@ -209,7 +216,7 @@ export function UserManagementView({
 
         <button
           type="button"
-          onClick={loadUsers}
+          onClick={() => void loadUsers(false)}
           disabled={isLoading}
           className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-[#151720] border border-[#232733] hover:border-slate-600 transition-all shadow-sm"
         >
