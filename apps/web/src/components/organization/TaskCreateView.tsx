@@ -45,7 +45,8 @@ export function TaskCreateModal({
   orgSubdomain,
   orgName = "Invest First Business Services",
 }: TaskCreateModalProps) {
-  const handleClose = onClose || onBackToList || (() => {});
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingCreatedTaskRef = useRef<TaskItem | null>(null);
 
   // Staff list fetched from users table created by Super Admin for this particular company
   const [staffList, setStaffList] = useState<StaffMember[]>(initialStaffList || []);
@@ -80,6 +81,55 @@ export function TaskCreateModal({
     type: "success" | "error";
     message: string;
   } | null>(null);
+
+  /** Resets all modal form fields, validation errors, and submission state. */
+  const resetForm = React.useCallback(() => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    pendingCreatedTaskRef.current = null;
+    setClientName("");
+    setEmail("");
+    setSelectedServices([]);
+    setIsServicesOpen(false);
+    setServicesSearch("");
+    setCountryCode("+971");
+    setPhoneNumber("");
+    setSelectedStaffId("");
+    setStaffName("");
+    setTaskDetails("");
+    setPriority("Medium");
+    setErrors({});
+    setTouched({});
+    setFeedback(null);
+    setIsSubmitting(false);
+  }, []);
+
+  const handleClose = React.useCallback(() => {
+    const pendingTask = pendingCreatedTaskRef.current;
+    resetForm();
+    if (pendingTask) {
+      onTaskCreated(pendingTask);
+    }
+    const closeFn = onClose || onBackToList;
+    if (closeFn) {
+      closeFn();
+    }
+  }, [resetForm, onTaskCreated, onClose, onBackToList]);
+
+  // Reset form state whenever the modal opens and clear any pending timers on close/unmount
+  useEffect(() => {
+    if (isOpen) {
+      resetForm();
+    }
+    return () => {
+      if (closeTimeoutRef.current) {
+        clearTimeout(closeTimeoutRef.current);
+        closeTimeoutRef.current = null;
+      }
+    };
+  }, [isOpen, resetForm]);
 
   // Handle Escape key
   useEffect(() => {
@@ -409,16 +459,26 @@ export function TaskCreateModal({
       if (!newTask.clientId) {
         newTask.clientId = `CLI-${Math.floor(1000 + Math.random() * 9000)}`;
       }
+    } finally {
+      setIsSubmitting(false);
     }
 
+    pendingCreatedTaskRef.current = newTask;
     setFeedback({
       type: "success",
       message: `Task created and assigned to ${staff.name} successfully! (Client ID: ${newTask.clientId || "CLI-1001"})`,
     });
 
-    setTimeout(() => {
-      onTaskCreated(newTask);
-      handleClose();
+    closeTimeoutRef.current = setTimeout(() => {
+      const createdTask = pendingCreatedTaskRef.current;
+      resetForm();
+      if (createdTask) {
+        onTaskCreated(createdTask);
+      }
+      const closeFn = onClose || onBackToList;
+      if (closeFn) {
+        closeFn();
+      }
     }, 600);
   };
 
@@ -874,7 +934,7 @@ export function TaskCreateModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || feedback?.type === "success"}
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-[#b85817] hover:bg-[#a14b12] shadow-md shadow-orange-950/20 active:scale-98 transition-all disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (

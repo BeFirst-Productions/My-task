@@ -64,6 +64,7 @@ export function TaskListView({
     user.role !== "PLATFORM_OWNER" &&
     user.role !== "ADMIN"
   );
+  const isSalesStaff = user?.role === "SALES_STAFF";
 
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
@@ -72,7 +73,6 @@ export function TaskListView({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [assigneeFilter, setAssigneeFilter] = useState("ALL");
-  const [priorityFilter, setPriorityFilter] = useState("ALL");
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -160,8 +160,6 @@ export function TaskListView({
       const matchesStatus = statusFilter === "ALL" || task.status === statusFilter;
       const matchesAssignee =
         assigneeFilter === "ALL" || task.assignedTo.name === assigneeFilter;
-      const matchesPriority =
-        priorityFilter === "ALL" || task.priority === priorityFilter;
       const matchesDept =
         departmentFilter === "ALL" || task.department === departmentFilter;
 
@@ -169,7 +167,6 @@ export function TaskListView({
         matchesSearch &&
         matchesStatus &&
         matchesAssignee &&
-        matchesPriority &&
         matchesDept
       );
     });
@@ -178,7 +175,6 @@ export function TaskListView({
     searchQuery,
     statusFilter,
     assigneeFilter,
-    priorityFilter,
     departmentFilter,
   ]);
 
@@ -241,7 +237,6 @@ export function TaskListView({
     setSearchQuery("");
     setStatusFilter("ALL");
     setAssigneeFilter("ALL");
-    setPriorityFilter("ALL");
     setDepartmentFilter("ALL");
     setCurrentPage(1);
   };
@@ -266,6 +261,7 @@ export function TaskListView({
   };
 
   const handleEditTask = (task: TaskItem) => {
+    if (isSalesStaff) return;
     if (task.status === "Completed") {
       setActionFeedback({
         type: "error",
@@ -294,6 +290,7 @@ export function TaskListView({
   };
 
   const handleRequestDelete = (task: TaskItem) => {
+    if (isSalesStaff) return;
     setDeletingTask(task);
     setDeleteError(null);
     setActiveMenuId(null);
@@ -542,24 +539,6 @@ export function TaskListView({
             </div>
           )}
 
-          {/* Priority Dropdown */}
-          <div className="relative">
-            <select
-              value={priorityFilter}
-              onChange={(e) => {
-                setPriorityFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-3 pr-8 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-amber-500 cursor-pointer shadow-2xs"
-            >
-              <option value="ALL">All Priority</option>
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
-            </select>
-            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
-          </div>
-
           {/* Departments Dropdown */}
           <div className="relative">
             <select
@@ -605,7 +584,6 @@ export function TaskListView({
                 <th className="py-3 px-4 min-w-[170px]">Client</th>
                 <th className="py-3 px-4 min-w-[170px]">Assigned To</th>
                 <th className="py-3 px-4 min-w-[140px]">Department</th>
-                <th className="py-3 px-3.5 min-w-[100px] text-center">Priority</th>
                 <th className="py-3 px-3.5 min-w-[110px] text-center">Status</th>
                 <th className="py-3 px-4 min-w-[120px]">Due Date</th>
                 <th className="py-3 px-4 min-w-[120px] text-right">Actions</th>
@@ -614,7 +592,7 @@ export function TaskListView({
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {paginatedTasks.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-14 text-center text-slate-400">
+                  <td colSpan={8} className="py-14 text-center text-slate-400">
                     <p className="font-bold text-slate-700 dark:text-slate-300 text-sm">
                       {isStaff ? "No tasks assigned to you" : "No tasks found"}
                     </p>
@@ -662,9 +640,9 @@ export function TaskListView({
                                 ? "bg-emerald-500"
                                 : task.status === "Overdue"
                                 ? "bg-rose-500"
-                                : task.priority === "High"
-                                ? "bg-blue-600"
-                                : "bg-sky-500"
+                                : task.status === "In Progress"
+                                ? "bg-sky-500"
+                                : "bg-amber-500"
                             }`}
                           />
                           {task.services && task.services.length > 1 ? (
@@ -719,21 +697,6 @@ export function TaskListView({
                         {task.department}
                       </td>
 
-                      {/* Priority Badge */}
-                      <td className="py-3.5 px-3.5 text-center">
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                            task.priority === "High"
-                              ? "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/50"
-                              : task.priority === "Medium"
-                              ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/50"
-                              : "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-400 dark:border-sky-900/50"
-                          }`}
-                        >
-                          {task.priority}
-                        </span>
-                      </td>
-
                       {/* Status Badge */}
                       <td className="py-3.5 px-3.5 text-center">
                         <span
@@ -773,8 +736,8 @@ export function TaskListView({
                             <Eye className="h-3.5 w-3.5" />
                           </button>
 
-                          {/* Quick Edit Action Button (Only for non-completed tasks) */}
-                          {task.status !== "Completed" && (
+                          {/* Quick Edit Action Button (Only for non-completed tasks and non-sales staff) */}
+                          {!isSalesStaff && task.status !== "Completed" && (
                             <button
                               type="button"
                               onClick={() => handleEditTask(task)}
@@ -785,8 +748,8 @@ export function TaskListView({
                             </button>
                           )}
 
-                          {/* Quick Delete Action Button (Hidden when task is Completed) */}
-                          {task.status !== "Completed" && (
+                          {/* Quick Delete Action Button (Hidden when task is Completed or for sales staff) */}
+                          {!isSalesStaff && task.status !== "Completed" && (
                             <button
                               type="button"
                               onClick={() => handleRequestDelete(task)}
@@ -842,14 +805,6 @@ export function TaskListView({
                                   >
                                     <Clock className="h-3.5 w-3.5" />
                                     <span>Set In Progress</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleStatusChange(task.id, "Pending")}
-                                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer"
-                                  >
-                                    <Clock className="h-3.5 w-3.5" />
-                                    <span>Set Pending</span>
                                   </button>
                                 </div>
                               )}
@@ -947,7 +902,7 @@ export function TaskListView({
       </div>
 
       {/* Delete Task Confirmation Modal */}
-      {deletingTask && (
+      {!isSalesStaff && deletingTask && (
         <ConfirmationModal
           isOpen={!!deletingTask}
           onClose={() => {
@@ -982,10 +937,6 @@ export function TaskListView({
                     ? "danger"
                     : "warning",
               },
-              {
-                text: deletingTask.priority,
-                variant: deletingTask.priority === "High" ? "danger" : "default",
-              },
             ],
           }}
           consequences={[
@@ -1006,22 +957,28 @@ export function TaskListView({
         isOpen={!!viewingTask}
         task={viewingTask}
         onClose={() => setViewingTask(null)}
-        onEdit={(task) => {
-          setViewingTask(null);
-          handleEditTask(task);
-        }}
+        onEdit={
+          !isSalesStaff
+            ? (task) => {
+                setViewingTask(null);
+                handleEditTask(task);
+              }
+            : undefined
+        }
       />
 
       {/* Edit Task Modal */}
-      <TaskEditModal
-        isOpen={!!editingTask}
-        task={editingTask}
-        staffList={staffList}
-        orgId={orgId}
-        orgSubdomain={orgSubdomain}
-        onClose={() => setEditingTask(null)}
-        onSave={handleSaveEditedTask}
-      />
+      {!isSalesStaff && (
+        <TaskEditModal
+          isOpen={!!editingTask}
+          task={editingTask}
+          staffList={staffList}
+          orgId={orgId}
+          orgSubdomain={orgSubdomain}
+          onClose={() => setEditingTask(null)}
+          onSave={handleSaveEditedTask}
+        />
+      )}
 
       {/* Create Task Modal */}
       <TaskCreateModal

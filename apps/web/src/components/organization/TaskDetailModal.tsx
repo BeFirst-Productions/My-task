@@ -108,19 +108,6 @@ export function TaskDetailModal({
                     {task.status}
                   </span>
                 )}
-                {task.priority && (
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      task.priority === "High"
-                        ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400"
-                        : task.priority === "Medium"
-                        ? "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400"
-                        : "bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-400"
-                    }`}
-                  >
-                    {task.priority} Priority
-                  </span>
-                )}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Overview of client request, assigned sales staff, and service schedule.
