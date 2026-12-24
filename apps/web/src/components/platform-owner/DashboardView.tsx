@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import {
   Building2,
   Users,
@@ -430,7 +431,7 @@ export function DashboardView({
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          <ResponsiveTableWrapper variant="dark">
             <table className="w-full text-left text-xs text-slate-300">
               <thead className="bg-[#161822] text-[10px] uppercase font-bold tracking-wider text-slate-400 border-b border-[#1f232e]">
                 <tr>
@@ -459,7 +460,7 @@ export function DashboardView({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTableWrapper>
         </div>
 
         {/* Quick Actions Cards */}

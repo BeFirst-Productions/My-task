@@ -59,6 +59,7 @@ import {
   type OrgRole,
 } from "@/services/user.service";
 import { useAuth } from "@/context/AuthContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
@@ -645,7 +646,7 @@ export function OrgUserManagementView({
               )}
             </div>
 
-            <div className="overflow-x-auto">
+            <ResponsiveTableWrapper>
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-[#161822]/75 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
@@ -945,7 +946,7 @@ export function OrgUserManagementView({
                 })}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTableWrapper>
 
           {/* Pagination Controls Bar */}
           {filteredUsers.length > 0 && (

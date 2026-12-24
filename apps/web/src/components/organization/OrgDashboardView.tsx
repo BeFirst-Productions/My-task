@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { getPermittedModulesForRole } from "@/services/user.service";
 import { fetchOrganisationAnalytics, AnalyticsSummaryData } from "@/services/report.service";
 import { fetchClients, ClientData } from "@/services/client.service";
@@ -1405,8 +1406,7 @@ export function OrgDashboardView({
                 </button>
               </div>
 
-              <div className="overflow-x-auto">
-                {recentClients.length === 0 ? (
+              {recentClients.length === 0 ? (
                   <div className="py-10 text-center">
                     <Building2 className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-700 mb-2" />
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-300">No Clients Found</p>
@@ -1420,6 +1420,7 @@ export function OrgDashboardView({
                     </button>
                   </div>
                 ) : (
+                  <ResponsiveTableWrapper>
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-[11px] font-semibold">
@@ -1486,8 +1487,8 @@ export function OrgDashboardView({
                       })}
                     </tbody>
                   </table>
+                  </ResponsiveTableWrapper>
                 )}
-              </div>
             </div>
           )}
 
@@ -1515,8 +1516,7 @@ export function OrgDashboardView({
                 </button>
               </div>
 
-              <div className="overflow-x-auto">
-                {recentWorkOrders.length === 0 ? (
+              {recentWorkOrders.length === 0 ? (
                   <div className="py-10 text-center">
                     <Briefcase className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-700 mb-2" />
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-300">No Work Orders</p>
@@ -1527,6 +1527,7 @@ export function OrgDashboardView({
                     </p>
                   </div>
                 ) : (
+                  <ResponsiveTableWrapper>
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-[11px] font-semibold">
@@ -1610,8 +1611,8 @@ export function OrgDashboardView({
                       })}
                     </tbody>
                   </table>
+                  </ResponsiveTableWrapper>
                 )}
-              </div>
             </div>
           )}
         </div>

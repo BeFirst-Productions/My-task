@@ -29,6 +29,7 @@ import {
 } from "@/services/user.service";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 
 interface UserManagementViewProps {
   initialFilterRole?: "SUPER_ADMIN" | "ALL" | "PLATFORM_OWNER";
@@ -380,7 +381,7 @@ export function UserManagementView({
               )}
             </div>
 
-            <div className="overflow-x-auto">
+            <ResponsiveTableWrapper variant="dark">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[#232733] bg-[#12141c] text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
@@ -533,7 +534,7 @@ export function UserManagementView({
                 })}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTableWrapper>
 
           {/* Pagination Controls Bar */}
           {filteredUsers.length > 0 && (

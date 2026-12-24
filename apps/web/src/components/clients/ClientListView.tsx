@@ -36,6 +36,7 @@ import {
 import { ProformaInvoiceData } from "@/services/proforma.service";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { ResponsiveTableWrapper, type TableScrollMetrics } from "@/components/ui/ResponsiveTableWrapper";
 import { useAuth } from "@/context/AuthContext";
 import { useLiveSync } from "@/context/LiveSyncContext";
 
@@ -104,6 +105,19 @@ export function ClientListView({
 
   // 3-dots action dropdown state
   const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
+  const [dropdownCoords, setDropdownCoords] = useState<{
+    top: number;
+    left: number;
+    openUp: boolean;
+  } | null>(null);
+
+  // Sticky left/right column shadow indicators driven by ResponsiveTableWrapper
+  const [scrollMetrics, setScrollMetrics] = useState<TableScrollMetrics>({
+    hasOverflow: false,
+    canScrollLeft: false,
+    canScrollRight: false,
+    scrollWidth: 0,
+  });
 
   // Feedback banner state
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -159,16 +173,20 @@ export function ClientListView({
     };
 
     if (activeDropdownId) {
+      const closeOnViewportChange = () => setActiveDropdownId(null);
       document.addEventListener("mousedown", handleClickOutside);
       document.addEventListener("touchstart", handleClickOutside);
       window.addEventListener("keydown", handleKeyDown);
+      window.addEventListener("resize", closeOnViewportChange);
+      window.addEventListener("scroll", closeOnViewportChange, true);
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+        document.removeEventListener("touchstart", handleClickOutside);
+        window.removeEventListener("keydown", handleKeyDown);
+        window.removeEventListener("resize", closeOnViewportChange);
+        window.removeEventListener("scroll", closeOnViewportChange, true);
+      };
     }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-      window.removeEventListener("keydown", handleKeyDown);
-    };
   }, [activeDropdownId]);
 
   // Fetch sales staff for assignment dropdown
@@ -492,39 +510,55 @@ export function ClientListView({
         </div>
       </div>
 
-      {/* 3. Clients Table (dedicated vertical height for 10 rows per page) */}
+      {/* 3. Clients Table with Top-Synced Scrollbar, Sticky Columns & Drag/Arrow Controls */}
       <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto min-h-[650px]">
+        <ResponsiveTableWrapper onScrollMetricsChange={setScrollMetrics}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161924] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                <th className="py-3 px-3.5 w-10 text-center">#</th>
-                <th className="py-3 px-4 min-w-[180px]">Company</th>
-                <th className="py-3 px-4 min-w-[110px] text-center">Client ID</th>
-                <th className="py-3 px-4 min-w-[160px]">Contact Person</th>
-                <th className="py-3 px-4 min-w-[130px]">Sales Staff</th>
-                <th className="py-3 px-4 min-w-[90px] text-center">Services</th>
-                <th className="py-3 px-4 min-w-[130px] text-right">Wallet Balance</th>
-                <th className="py-3 px-4 min-w-[120px] text-center">Status</th>
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#161924] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                <th className="py-3 px-3 w-10 text-center whitespace-nowrap">#</th>
+                <th
+                  className={`py-3 px-3.5 min-w-[170px] whitespace-nowrap md:sticky md:left-0 md:z-20 bg-slate-50 dark:bg-[#161924] transition-shadow ${
+                    scrollMetrics.canScrollLeft
+                      ? "md:shadow-[4px_0_10px_-4px_rgba(15,23,42,0.18)] dark:md:shadow-[4px_0_12px_-4px_rgba(0,0,0,0.6)]"
+                      : ""
+                  }`}
+                >
+                  Company
+                </th>
+                <th className="py-3 px-3 min-w-[100px] text-center whitespace-nowrap">Client ID</th>
+                <th className="py-3 px-3 min-w-[145px] whitespace-nowrap">Contact Person</th>
+                <th className="py-3 px-3 min-w-[115px] whitespace-nowrap">Sales Staff</th>
+                <th className="py-3 px-3 min-w-[85px] text-center whitespace-nowrap">Services</th>
+                <th className="py-3 px-3 min-w-[120px] text-right whitespace-nowrap">Wallet Balance</th>
+                <th className="py-3 px-3 min-w-[115px] text-center whitespace-nowrap">Status</th>
                 {canManageProforma && (
-                  <th className="py-3 px-4 min-w-[170px] text-center">Proforma Invoice</th>
+                  <th className="py-3 px-3 min-w-[155px] text-center whitespace-nowrap">Proforma Invoice</th>
                 )}
                 {canAccessDashboard && (
-                  <th className={`py-3 px-4 ${isAccountant ? "min-w-[120px]" : "min-w-[80px]"} text-center`}>Action</th>
+                  <th
+                    className={`py-3 px-3 ${isAccountant ? "min-w-[125px]" : "min-w-[78px]"} text-center whitespace-nowrap md:sticky md:right-0 md:z-20 bg-slate-50 dark:bg-[#161924] transition-shadow ${
+                      scrollMetrics.canScrollRight
+                        ? "md:shadow-[-4px_0_10px_-4px_rgba(15,23,42,0.18)] dark:md:shadow-[-4px_0_12px_-4px_rgba(0,0,0,0.6)]"
+                        : ""
+                    }`}
+                  >
+                    Action
+                  </th>
                 )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {isLoading ? (
                 <tr>
-                  <td colSpan={totalColumns} className="h-[600px] align-middle text-center text-slate-400">
+                  <td colSpan={totalColumns} className="h-[420px] align-middle text-center text-slate-400">
                     <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
                     <p className="mt-2 text-xs">Loading clients directory...</p>
                   </td>
                 </tr>
               ) : filteredClients.length === 0 ? (
                 <tr>
-                  <td colSpan={totalColumns} className="h-[600px] align-middle text-center text-slate-400">
+                  <td colSpan={totalColumns} className="h-[420px] align-middle text-center text-slate-400">
                     <Building2 className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
                     <p className="font-bold text-slate-700 dark:text-slate-300 text-sm">No clients found</p>
                     <p className="text-xs text-slate-400 mt-1">Start by onboarding a client with service package.</p>
@@ -548,45 +582,42 @@ export function ClientListView({
                   return (
                     <tr
                       key={client.id}
-                      onClick={() => {
-                        if (canAccessDashboard) {
-                          onSelectClient(client);
-                        }
-                      }}
-                      className={`transition-colors ${
-                        canAccessDashboard
-                          ? "hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer group"
-                          : "hover:bg-slate-50/40 dark:hover:bg-slate-800/20"
-                      }`}
+                      className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40 group"
                     >
                       {/* # */}
-                      <td className="py-3.5 px-3.5 text-center text-slate-400 font-mono text-[11px]">
+                      <td className="py-3.5 px-3 text-center text-slate-400 font-mono text-[11px] whitespace-nowrap">
                         {(currentPage - 1) * CLIENTS_PER_PAGE + idx + 1}
                       </td>
 
-                      {/* Company */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2.5">
+                      {/* Company (Sticky Left on md+) */}
+                      <td
+                        className={`py-3.5 px-3.5 md:sticky md:left-0 md:z-10 bg-white dark:bg-[#12141c] group-hover:bg-slate-50 dark:group-hover:bg-[#181b26] transition-colors ${
+                          scrollMetrics.canScrollLeft
+                            ? "md:shadow-[4px_0_10px_-4px_rgba(15,23,42,0.14)] dark:md:shadow-[4px_0_12px_-4px_rgba(0,0,0,0.55)]"
+                            : ""
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 max-w-[200px]">
                           <div className="h-8 w-8 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center font-black text-xs shrink-0">
                             {client.companyName ? client.companyName[0].toUpperCase() : "C"}
                           </div>
-                          <span className="font-bold text-slate-900 dark:text-white truncate block">
+                          <span className="font-bold text-slate-900 dark:text-white truncate block" title={client.companyName || undefined}>
                             {client.companyName}
                           </span>
                         </div>
                       </td>
 
                       {/* Client ID */}
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
                         <span className="font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-lg inline-block">
                           {client.clientNumber || "CLI-AUTO"}
                         </span>
                       </td>
 
                       {/* Contact Person */}
-                      <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">
+                      <td className="py-3.5 px-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         <div className="font-semibold">{client.contactPerson}</div>
-                        <div className="text-[11px] text-slate-400 flex items-center gap-1.5 flex-wrap">
+                        <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
                           <span>{client.phoneNumber}</span>
                           {client.whatsappNumber && (
                             <span className="text-emerald-600 dark:text-emerald-400 font-medium text-[10px]">
@@ -597,7 +628,7 @@ export function ClientListView({
                       </td>
 
                       {/* Sales Staff */}
-                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">
+                      <td className="py-3.5 px-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                         {client.salesStaff ? (
                           <span className="font-medium text-slate-800 dark:text-slate-200">
                             {client.salesStaff.fullName || client.salesStaff.username}
@@ -608,14 +639,14 @@ export function ClientListView({
                       </td>
 
                       {/* Services Count */}
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
                         <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                           {client.services?.length || 0} Task(s)
                         </span>
                       </td>
 
                       {/* Wallet Balance */}
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-right whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1 font-mono font-bold px-2 py-0.5 rounded-lg text-xs ${
                             walletBalance > 0
@@ -629,7 +660,7 @@ export function ClientListView({
                       </td>
 
                       {/* Status */}
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
                         <span
                           className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusInfo.classes}`}
                         >
@@ -640,7 +671,7 @@ export function ClientListView({
                       {/* Column: Proforma Invoice (Role-aware: Super Admin, Admin, Sales Staff, Accountant) */}
                       {canManageProforma && (
                         <td
-                          className="py-3.5 px-4 text-center whitespace-nowrap"
+                          className="py-3.5 px-3 text-center whitespace-nowrap"
                           onClick={(e) => e.stopPropagation()} // Prevent row click
                         >
                           {latestProforma ? (
@@ -680,10 +711,16 @@ export function ClientListView({
                         </td>
                       )}
 
-                      {/* Column: Action (For Accountant: Direct Dashboard button; For Super Admin/Admin: 3-dots Menu) */}
+                      {/* Column: Action (Sticky Right on md+ so Dashboard / Menu stays reachable) */}
                       {canAccessDashboard && (
                         <td
-                          className="py-3.5 px-4 text-center whitespace-nowrap"
+                          className={`py-3.5 px-3 text-center whitespace-nowrap md:sticky md:right-0 ${
+                            activeDropdownId === client.id ? "md:z-40" : "md:z-10"
+                          } bg-white dark:bg-[#12141c] group-hover:bg-slate-50 dark:group-hover:bg-[#181b26] transition-colors ${
+                            scrollMetrics.canScrollRight
+                              ? "md:shadow-[-4px_0_10px_-4px_rgba(15,23,42,0.14)] dark:md:shadow-[-4px_0_12px_-4px_rgba(0,0,0,0.55)]"
+                              : ""
+                          }`}
                           onClick={(e) => e.stopPropagation()} // Prevent row click
                         >
                           {isAccountant ? (
@@ -705,7 +742,20 @@ export function ClientListView({
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setActiveDropdownId((prev) => (prev === client.id ? null : client.id));
+                                if (activeDropdownId === client.id) {
+                                  setActiveDropdownId(null);
+                                  setDropdownCoords(null);
+                                } else {
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  const openUp = window.innerHeight - rect.bottom < 165;
+                                  const left = Math.max(8, Math.min(rect.right - 176, window.innerWidth - 184));
+                                  setDropdownCoords({
+                                    top: openUp ? rect.top - 6 : rect.bottom + 6,
+                                    left,
+                                    openUp,
+                                  });
+                                  setActiveDropdownId(client.id);
+                                }
                               }}
                               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                                 activeDropdownId === client.id
@@ -718,7 +768,7 @@ export function ClientListView({
                               <MoreVertical className="h-4 w-4" />
                             </button>
 
-                            {activeDropdownId === client.id && (
+                            {activeDropdownId === client.id && dropdownCoords && (
                               <>
                                 {/* Fixed transparent backdrop to capture clicks anywhere outside */}
                                 <div
@@ -731,11 +781,13 @@ export function ClientListView({
 
                                 <div
                                   onClick={(e) => e.stopPropagation()}
-                                  className={`absolute right-0 ${
-                                    paginatedClients.length >= 8 && idx >= paginatedClients.length - 2
-                                      ? "bottom-full mb-1"
-                                      : "top-full mt-1"
-                                  } w-44 rounded-xl bg-white dark:bg-[#161822] border border-slate-200 dark:border-slate-800 shadow-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 text-left`}
+                                  style={{
+                                    position: "fixed",
+                                    top: `${dropdownCoords.top}px`,
+                                    left: `${dropdownCoords.left}px`,
+                                    transform: dropdownCoords.openUp ? "translateY(-100%)" : undefined,
+                                  }}
+                                  className="w-44 rounded-xl bg-white dark:bg-[#161822] border border-slate-200 dark:border-slate-800 shadow-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 text-left"
                                 >
                                   {/* 1. Dashboard - Always accessible */}
                                   <button
@@ -832,7 +884,7 @@ export function ClientListView({
               )}
             </tbody>
           </table>
-        </div>
+        </ResponsiveTableWrapper>
 
         {/* Pagination Bar (10 items per page) */}
         {!isLoading && filteredClients.length > 0 && (

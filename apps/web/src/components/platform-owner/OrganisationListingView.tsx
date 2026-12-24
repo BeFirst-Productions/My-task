@@ -36,6 +36,7 @@ import {
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { EditOrganisationView } from "./EditOrganisationView";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 
 const EMIRATES = [
   "Abu Dhabi",
@@ -412,7 +413,7 @@ export function OrganisationListingView({
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        <ResponsiveTableWrapper variant="dark">
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-[#161822] text-[10px] uppercase font-bold tracking-wider text-slate-400 border-b border-[#1f232e]">
               <tr>
@@ -719,7 +720,7 @@ export function OrganisationListingView({
               )}
             </tbody>
           </table>
-        </div>
+        </ResponsiveTableWrapper>
 
         {/* Pagination Controls Bar */}
         {organisations.length > 0 && (

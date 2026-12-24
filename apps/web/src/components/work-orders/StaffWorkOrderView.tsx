@@ -29,6 +29,7 @@ import {
   WorkOrderItemData,
 } from "@/services/work-order.service";
 import { useAuth } from "@/context/AuthContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { getAuthHeaders } from "@/services/auth.service";
 
@@ -786,7 +787,7 @@ export function StaffWorkOrderView({
             ) : (
               /* ACTIVE TASKS: TABLE VIEW */
               <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
-                <div className="overflow-x-auto">
+                <ResponsiveTableWrapper>
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161924] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -870,7 +871,7 @@ export function StaffWorkOrderView({
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ResponsiveTableWrapper>
               </div>
             )}
           </div>
@@ -889,7 +890,7 @@ export function StaffWorkOrderView({
             ) : displayLayout === "table" ? (
               /* COMPLETED TASKS: TABLE VIEW */
               <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
-                <div className="overflow-x-auto">
+                <ResponsiveTableWrapper>
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161924] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -934,7 +935,7 @@ export function StaffWorkOrderView({
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ResponsiveTableWrapper>
               </div>
             ) : (
               /* COMPLETED TASKS: GRID VIEW */

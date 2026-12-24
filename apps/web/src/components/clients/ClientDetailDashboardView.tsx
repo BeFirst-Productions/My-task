@@ -41,6 +41,7 @@ import { ConvertToWorkModal } from "./ConvertToWorkModal";
 import { WalletTopUpModal } from "./WalletTopUpModal";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { useAuth } from "@/context/AuthContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { fetchCompanyStaff, StaffMember } from "@/services/task.service";
 import { assignWorkOrderServices } from "@/services/work-order.service";
@@ -195,6 +196,8 @@ export function ClientDetailDashboardView({
     const services = client?.services || [];
     const walletBalance = Number(client?.wallet?.balance || 0);
     const proformaTotal = Number(client?.proformaInvoices?.[0]?.grandTotal || 0);
+    const totalBaseFee = services.reduce((acc, s) => acc + Number(s.basePrice || 0), 0);
+    const totalCommissions = services.reduce((acc, s) => acc + Number(s.commissionAmount || 0), 0);
     const servicesSubtotal = services.reduce((acc, s) => acc + Number(s.totalPrice || 0), 0);
     const totalPackageValue =
       proformaTotal > 0 ? proformaTotal : Number((servicesSubtotal * 1.05).toFixed(2));
@@ -206,6 +209,15 @@ export function ClientDetailDashboardView({
     const totalCredited = transactions
       .filter((t) => t.type === "CREDIT_ADVANCE" || t.type === "CREDIT_TOPUP")
       .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+
+    // Pending / Due balance (Total Package Value - Total Payment Credited)
+    const pendingDue = Math.max(0, Number((totalPackageValue - totalCredited).toFixed(2)));
+    const paymentProgressPct =
+      totalPackageValue > 0 ? Math.min(100, Math.round((totalCredited / totalPackageValue) * 100)) : 0;
+    const deliveryProgressPct =
+      services.length > 0 ? Math.min(100, Math.round((completedCount / services.length) * 100)) : 0;
+    const baseFeeSharePct =
+      totalPackageValue > 0 ? Math.min(100, Math.round((totalBaseFee / totalPackageValue) * 100)) : 0;
 
     // Conversion date: first credit advance transaction, or client creation date
     const advanceTx = transactions.slice().reverse().find((t) => t.type === "CREDIT_ADVANCE");
@@ -224,6 +236,12 @@ export function ClientDetailDashboardView({
     return {
       walletBalance,
       totalPackageValue,
+      totalBaseFee,
+      totalCommissions,
+      pendingDue,
+      paymentProgressPct,
+      deliveryProgressPct,
+      baseFeeSharePct,
       serviceCount: services.length,
       completedCount,
       inProgressCount,
@@ -535,90 +553,201 @@ export function ClientDetailDashboardView({
         </div>
       </div>
 
-      {/* 2. Top 4 KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {/* Card 1: Client Financial Wallet Balance */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-              Client Financial Wallet
-            </span>
-            <div className="h-8 w-8 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-              <Wallet className="h-4 w-4" />
+      {/* 2. Symmetrical 4 + 3 Responsive Financial & Delivery KPI Grid */}
+      <div className="space-y-4 mb-6">
+        {/* Row 1 (4 Financial Summary Cards): Total Package Value | Total Payment Credited | Financial Wallet | Pending / Due */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* 1. Total Package Value */}
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                Total Package Value
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-sky-500/10 text-sky-500 border border-sky-500/15 flex items-center justify-center shrink-0">
+                <Layers className="h-4 w-4" />
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">
+                AED {stats.totalPackageValue.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5">
+                {stats.serviceCount} service task(s) selected
+              </p>
             </div>
           </div>
-          <div>
-            <div className="text-2xl font-black font-mono text-slate-900 dark:text-white">
-              AED {stats.walletBalance.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-              <span className={`inline-block h-2 w-2 rounded-full ${stats.walletBalance > 0 ? "bg-emerald-500" : "bg-amber-500"}`} />
-              <span>{stats.walletBalance > 0 ? "Funds available for work orders" : "Deposit required for assignment"}</span>
-            </p>
-          </div>
-        </div>
 
-        {/* Card 2: Package Value */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-              Total Package Value
-            </span>
-            <div className="h-8 w-8 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
-              <Layers className="h-4 w-4" />
+          {/* 2. Total Payment Credited */}
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                Total Payment Credited
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/15 flex items-center justify-center shrink-0">
+                <ArrowDownRight className="h-4 w-4" />
+              </div>
             </div>
-          </div>
-          <div>
-            <div className="text-2xl font-black font-mono text-slate-900 dark:text-white">
-              AED {stats.totalPackageValue.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-1">
-              {stats.serviceCount} service task(s) selected
-            </p>
-          </div>
-        </div>
-
-        {/* Card 3: Total Credited Payments */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-              Total Payments Credited
-            </span>
-            <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-              <ArrowDownRight className="h-4 w-4" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
-              AED {stats.totalCredited.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-1">Advance & top-up receipts</p>
-          </div>
-        </div>
-
-        {/* Card 4: Work Order Status */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-              Work Delivery Status
-            </span>
-            <div className="h-8 w-8 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
-              <CheckCircle2 className="h-4 w-4" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-black text-slate-900 dark:text-white">
-              {stats.completedCount} / {stats.serviceCount}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-1">
-              {stats.isAllCompleted && stats.completedDate ? (
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium inline-flex items-center gap-1">
-                  <CheckCircle2 className="h-3 w-3" /> Completed on {formatDate(stats.completedDate)}
+            <div>
+              <div className="text-xl sm:text-2xl font-black font-mono tabular-nums text-emerald-600 dark:text-emerald-400 tracking-tight">
+                AED {stats.totalCredited.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <div className="h-1.5 flex-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                    style={{ width: `${stats.paymentProgressPct}%` }}
+                  />
+                </div>
+                <span className="text-[10px] font-bold font-mono text-emerald-600 dark:text-emerald-400 shrink-0">
+                  {stats.paymentProgressPct}% paid
                 </span>
-              ) : (
-                `${stats.inProgressCount} task(s) currently active`
-              )}
-            </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Financial Wallet */}
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                Financial Wallet
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/15 flex items-center justify-center shrink-0">
+                <Wallet className="h-4 w-4" />
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">
+                AED {stats.walletBalance.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1.5">
+                <span
+                  className={`inline-block h-2 w-2 rounded-full shrink-0 ${
+                    stats.walletBalance > 0 ? "bg-emerald-500" : "bg-amber-500"
+                  }`}
+                />
+                <span className="truncate">
+                  {stats.walletBalance > 0
+                    ? "Funds available for work orders"
+                    : "Deposit required for assignment"}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {/* 4. Pending / Due */}
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                Pending / Due
+              </span>
+              <div
+                className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 border ${
+                  stats.pendingDue > 0
+                    ? "bg-rose-500/10 text-rose-500 border-rose-500/15"
+                    : "bg-emerald-500/10 text-emerald-500 border-emerald-500/15"
+                }`}
+              >
+                {stats.pendingDue > 0 ? (
+                  <Clock className="h-4 w-4" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4" />
+                )}
+              </div>
+            </div>
+            <div>
+              <div
+                className={`text-xl sm:text-2xl font-black font-mono tabular-nums tracking-tight ${
+                  stats.pendingDue > 0
+                    ? "text-rose-600 dark:text-rose-400"
+                    : "text-emerald-600 dark:text-emerald-400"
+                }`}
+              >
+                AED {stats.pendingDue.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5">
+                {stats.pendingDue > 0
+                  ? "Total package minus credited amount"
+                  : "Fully settled • No balance due"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Row 2 (3 Equal Operational & Cost Breakdown Cards): Work Delivery Status | Total Base Fee | Total Commissions */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* 5. Work Delivery Status */}
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                Work Delivery Status
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-purple-500/10 text-purple-500 border border-purple-500/15 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+            </div>
+            <div>
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">
+                  {stats.completedCount} / {stats.serviceCount}
+                </div>
+                <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400">
+                  {stats.isAllCompleted && stats.completedDate
+                    ? `Completed ${formatDate(stats.completedDate)}`
+                    : `${stats.inProgressCount} active task(s)`}
+                </span>
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <div className="h-1.5 flex-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-purple-500 transition-all duration-300"
+                    style={{ width: `${stats.deliveryProgressPct}%` }}
+                  />
+                </div>
+                <span className="text-[10px] font-bold font-mono text-slate-500 dark:text-slate-400 shrink-0">
+                  {stats.deliveryProgressPct}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 6. Total Base Fee */}
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                Total Base Fee
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0">
+                <DollarSign className="h-4 w-4" />
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">
+                AED {stats.totalBaseFee.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5">
+                Government &amp; base charges ({stats.baseFeeSharePct}% of package)
+              </p>
+            </div>
+          </div>
+
+          {/* 7. Total Commissions */}
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#12141c] border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                Total Commissions
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/15 flex items-center justify-center shrink-0">
+                <Sparkles className="h-4 w-4" />
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-black font-mono tabular-nums text-amber-600 dark:text-amber-400 tracking-tight">
+                + AED {stats.totalCommissions.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5">
+                Agency commission across {stats.serviceCount} service(s)
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -787,7 +916,7 @@ export function ClientDetailDashboardView({
 
           {/* Itemized Services Table */}
           <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            <ResponsiveTableWrapper>
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#161924] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -1167,7 +1296,7 @@ export function ClientDetailDashboardView({
                   </tfoot>
                 )}
               </table>
-            </div>
+            </ResponsiveTableWrapper>
           </div>
         </div>
       )}
@@ -1204,7 +1333,8 @@ export function ClientDetailDashboardView({
             )}
           </div>
 
-          <table className="w-full text-left border-collapse text-xs">
+          <ResponsiveTableWrapper>
+            <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161924] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                 <th className="py-3 px-4 w-12 text-center">#</th>
@@ -1274,6 +1404,7 @@ export function ClientDetailDashboardView({
               )}
             </tbody>
           </table>
+          </ResponsiveTableWrapper>
         </div>
       )}
 

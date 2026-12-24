@@ -44,6 +44,7 @@ import {
   ProformaInvoiceData,
 } from "@/services/proforma.service";
 import { useAuth } from "@/context/AuthContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { ProformaInvoiceModal } from "./ProformaInvoiceModal";
 
@@ -790,7 +791,7 @@ export function ProformaCreateView({
                   </h2>
                 </div>
 
-                <div className="overflow-x-auto">
+                <ResponsiveTableWrapper>
                   <table className="w-full text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -885,7 +886,7 @@ export function ProformaCreateView({
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ResponsiveTableWrapper>
               </div>
             )}
           </div>
