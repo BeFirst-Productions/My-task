@@ -24,6 +24,8 @@ import {
   Sparkles,
   Clock,
   Printer,
+  History,
+  Wallet,
 } from "lucide-react";
 import {
   fetchServiceCatalog,
@@ -32,6 +34,7 @@ import {
 } from "@/services/service-catalog.service";
 import {
   fetchClients,
+  fetchClientDetails,
   fetchSalesStaff,
   ClientData,
   SalesStaffMember,
@@ -105,6 +108,9 @@ export function ProformaCreateView({
   const [existingClients, setExistingClients] = useState<ClientData[]>([]);
   const [clientSearch, setClientSearch] = useState("");
   const [selectedExistingClientId, setSelectedExistingClientId] = useState("");
+  const [selectedClientDetails, setSelectedClientDetails] = useState<ClientData | null>(null);
+  const [isLoadingClientHistory, setIsLoadingClientHistory] = useState(false);
+  const [historyTab, setHistoryTab] = useState<"services" | "invoices" | "wallet">("services");
   const [isLoadingClients, setIsLoadingClients] = useState(false);
 
   // ── New client fields ────────────────────────────────────────────────────
@@ -121,9 +127,9 @@ export function ProformaCreateView({
   // ── Proforma details ─────────────────────────────────────────────────────
   const [status, setStatus] = useState<"ISSUED" | "DRAFT">("ISSUED");
   const [currency, setCurrency] = useState("AED");
-  const [validityDays, setValidityDays] = useState("30");
+  const [validityDays, setValidityDays] = useState("15");
   const [notes, setNotes] = useState(
-    "This proforma quotation is valid for 30 days from issuance. Official service activation begins upon confirmation and initial deposit."
+    "This proforma quotation is valid for 15 days from issuance. Official service activation begins upon confirmation and initial deposit."
   );
 
   // ── Catalog & Line items ─────────────────────────────────────────────────
@@ -194,31 +200,68 @@ export function ProformaCreateView({
     void loadExistingClients(true);
   }, { enabled: clientMode === "existing" });
 
-  // ── Populate lines if existing client is selected with existing services ─
+  // ── Switch between Existing Client and New Client without carrying over selections ─
+  const handleClientModeChange = (nextMode: ClientMode) => {
+    if (nextMode === clientMode) return;
+    setClientMode(nextMode);
+    setLineItems([]);
+    setFeedback(null);
+    setSalesStaffId("");
+    if (nextMode === "new") {
+      setSelectedExistingClientId("");
+      setSelectedClientDetails(null);
+    } else {
+      setCompanyName("");
+      setClientName("");
+      setEmail("");
+      setPhone("");
+      setWhatsappNumber("");
+      setAddress("");
+      setTrnNumber("");
+    }
+  };
+
+  // ── Select existing client (client profile data only; do not preload old services) ─
   const handleSelectExistingClient = (client: ClientData) => {
+    if (selectedExistingClientId && selectedExistingClientId !== client.id) {
+      setLineItems([]);
+    }
     setSelectedExistingClientId(client.id);
+    setSelectedClientDetails(client);
     if (client.salesStaffId) {
       setSalesStaffId(client.salesStaffId);
     }
-    // If client already has intake services and user has no custom line items yet, suggest preloading
-    if (client.services && client.services.length > 0 && lineItems.length === 0) {
-      const initialLines: LineItem[] = client.services.map((srv) => ({
-        serviceItemId: srv.serviceItemId,
-        name: srv.serviceItem?.name || "Service Item",
-        categoryName: srv.serviceItem?.category?.name || "Services",
-        basePrice: Number(srv.basePrice) || 0,
-        commissionAmount: Number(srv.commissionAmount) || 0,
-        qty: 1,
-        vat:
-          srv.serviceItem?.vat !== null &&
-          srv.serviceItem?.vat !== undefined &&
-          Number(srv.serviceItem.vat) > 0
-            ? Number(srv.serviceItem.vat)
-            : null,
-      }));
-      setLineItems(initialLines);
-    }
   };
+
+  // Fetch full client history (past services, proforma invoices, wallet transactions) for sidebar
+  useEffect(() => {
+    if (clientMode !== "existing" || !selectedExistingClientId) {
+      setSelectedClientDetails(null);
+      setIsLoadingClientHistory(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoadingClientHistory(true);
+    fetchClientDetails(selectedExistingClientId)
+      .then((details) => {
+        if (!cancelled && details) {
+          setSelectedClientDetails(details);
+        }
+      })
+      .catch((err) => {
+        console.warn("Failed to load client history:", err);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoadingClientHistory(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [clientMode, selectedExistingClientId]);
 
   // ── Calculations ─────────────────────────────────────────────────────────
   const { subTotal, commission, vatAmount, grandTotal, hasAnyVat, effectiveVatRate } = useMemo(() => {
@@ -362,7 +405,10 @@ export function ProformaCreateView({
         currency,
         vatRate: effectiveVatRate ?? 0,
         status,
-        notes: `${notes.trim()}${validityDays ? ` (Quotation Validity: ${validityDays} Days)` : ""}`,
+        notes:
+          notes.trim() && /valid for \d+ days/i.test(notes)
+            ? notes.trim()
+            : `${notes.trim()}${validityDays ? ` (Quotation Validity: ${validityDays} Days)` : ""}`,
         generatedById: user?.id,
       });
 
@@ -391,7 +437,7 @@ export function ProformaCreateView({
   };
 
   return (
-    <div className="w-full max-w-[1100px] mx-auto pb-20 font-sans select-none animate-fade-in">
+    <div className="w-full max-w-[1160px] mx-auto pb-20 font-sans select-none animate-fade-in">
       {/* ── Top Header ── */}
       <div className="mb-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -419,7 +465,7 @@ export function ProformaCreateView({
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-5">
           {/* ── Left Column: Client & Scope ── */}
           <div className="space-y-5">
             {/* 1. Client Information Box */}
@@ -440,7 +486,7 @@ export function ProformaCreateView({
                     <button
                       key={m}
                       type="button"
-                      onClick={() => setClientMode(m)}
+                      onClick={() => handleClientModeChange(m)}
                       className={`px-3.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                         clientMode === m
                           ? "bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-2xs font-bold"
@@ -844,8 +890,239 @@ export function ProformaCreateView({
             )}
           </div>
 
-          {/* ── Right Column: Settings & Quotation Summary ── */}
+          {/* ── Right Column: Client History, Settings & Quotation Summary ── */}
           <div className="space-y-5">
+            {/* Client History Panel (Only shown when Existing Client is selected) */}
+            {clientMode === "existing" && selectedExistingClientId && (
+              <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs">
+                <div className="flex items-center justify-between gap-2 mb-3.5">
+                  <div className="flex items-center gap-2">
+                    <div className="h-7 w-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                      <History className="h-3.5 w-3.5 text-amber-500" />
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                        Client History
+                      </h2>
+                      <p className="text-[11px] text-slate-400">
+                        Previous activity (read-only)
+                      </p>
+                    </div>
+                  </div>
+                  {selectedClientDetails?.clientNumber && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                      {selectedClientDetails.clientNumber}
+                    </span>
+                  )}
+                </div>
+
+                {selectedClientDetails && (
+                  <div className="mb-3.5 p-3 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          {selectedClientDetails.companyName || selectedClientDetails.contactPerson}
+                        </p>
+                        {selectedClientDetails.contactPerson && (
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {selectedClientDetails.contactPerson}
+                            {selectedClientDetails.phoneNumber ? ` • ${selectedClientDetails.phoneNumber}` : ""}
+                          </p>
+                        )}
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
+                        {selectedClientDetails.status?.replace(/_/g, " ") || "ACTIVE"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/70 dark:border-slate-800 text-[11px]">
+                      <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                        <Wallet className="h-3 w-3 text-emerald-500" />
+                        Wallet Balance
+                      </span>
+                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        {selectedClientDetails.wallet?.currency || currency}{" "}
+                        {Number(selectedClientDetails.wallet?.balance || 0).toLocaleString("en-US", {
+                          minimumFractionDigits: 2,
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* History Sub-tabs */}
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60 mb-3">
+                  {[
+                    {
+                      key: "services" as const,
+                      label: `Services (${selectedClientDetails?.services?.length || 0})`,
+                    },
+                    {
+                      key: "invoices" as const,
+                      label: `Quotes (${selectedClientDetails?.proformaInvoices?.length || 0})`,
+                    },
+                    {
+                      key: "wallet" as const,
+                      label: `Payments (${selectedClientDetails?.wallet?.transactions?.length || 0})`,
+                    },
+                  ].map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setHistoryTab(tab.key)}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer truncate ${
+                        historyTab === tab.key
+                          ? "bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-2xs font-bold"
+                          : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* History Tab Content */}
+                {isLoadingClientHistory ? (
+                  <div className="py-6 text-center text-xs text-slate-400">
+                    <div className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
+                    <span className="ml-2">Loading history...</span>
+                  </div>
+                ) : historyTab === "services" ? (
+                  <div className="max-h-56 overflow-y-auto space-y-2 pr-0.5">
+                    {!selectedClientDetails?.services || selectedClientDetails.services.length === 0 ? (
+                      <p className="text-xs text-slate-400 text-center py-5">
+                        No previous services recorded for this client.
+                      </p>
+                    ) : (
+                      selectedClientDetails.services.map((srv) => (
+                        <div
+                          key={srv.id}
+                          className="p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-xs flex items-start justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                              {srv.serviceItem?.name || "Service Item"}
+                            </p>
+                            <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                              {srv.serviceItem?.category?.name || "Services"}
+                              {srv.createdAt
+                                ? ` • ${new Date(srv.createdAt).toLocaleDateString("en-US", {
+                                    month: "short",
+                                    day: "2-digit",
+                                    year: "numeric",
+                                  })}`
+                                : ""}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="font-mono font-bold text-slate-800 dark:text-slate-200 block">
+                              {currency}{" "}
+                              {Number(srv.totalPrice || srv.basePrice || 0).toLocaleString()}
+                            </span>
+                            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                              {srv.status.replace(/_/g, " ")}
+                            </span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                ) : historyTab === "invoices" ? (
+                  <div className="max-h-56 overflow-y-auto space-y-2 pr-0.5">
+                    {!selectedClientDetails?.proformaInvoices ||
+                    selectedClientDetails.proformaInvoices.length === 0 ? (
+                      <p className="text-xs text-slate-400 text-center py-5">
+                        No past proforma quotes found for this client.
+                      </p>
+                    ) : (
+                      selectedClientDetails.proformaInvoices.map((inv) => (
+                        <div
+                          key={inv.id}
+                          className="p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-xs flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                              {inv.proformaNumber}
+                            </p>
+                            <p className="text-[10px] text-slate-400 mt-0.5">
+                              {new Date(inv.createdAt).toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "2-digit",
+                                year: "numeric",
+                              })}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="font-mono font-bold text-amber-600 dark:text-amber-400 block">
+                              {currency}{" "}
+                              {Number(inv.grandTotal || 0).toLocaleString("en-US", {
+                                minimumFractionDigits: 2,
+                              })}
+                            </span>
+                            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                              {inv.status.replace(/_/g, " ")}
+                            </span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                ) : (
+                  <div className="max-h-56 overflow-y-auto space-y-2 pr-0.5">
+                    {!selectedClientDetails?.wallet?.transactions ||
+                    selectedClientDetails.wallet.transactions.length === 0 ? (
+                      <p className="text-xs text-slate-400 text-center py-5">
+                        No wallet transactions recorded yet.
+                      </p>
+                    ) : (
+                      selectedClientDetails.wallet.transactions.map((tx) => {
+                        const isCredit =
+                          tx.type === "CREDIT_ADVANCE" ||
+                          tx.type === "CREDIT_TOPUP" ||
+                          tx.type === "REFUND";
+                        return (
+                          <div
+                            key={tx.id}
+                            className="p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-xs flex items-start justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                                {tx.type.replace(/_/g, " ")}
+                              </p>
+                              <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                                {tx.description}
+                              </p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <span
+                                className={`font-mono font-bold block ${
+                                  isCredit
+                                    ? "text-emerald-600 dark:text-emerald-400"
+                                    : "text-rose-600 dark:text-rose-400"
+                                }`}
+                              >
+                                {isCredit ? "+" : "-"}
+                                {currency}{" "}
+                                {Number(tx.amount || 0).toLocaleString("en-US", {
+                                  minimumFractionDigits: 2,
+                                })}
+                              </span>
+                              <span className="text-[10px] text-slate-400">
+                                {new Date(tx.createdAt).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "2-digit",
+                                })}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Proforma Settings */}
             <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs">
               <div className="flex items-center gap-2 mb-4">
@@ -893,7 +1170,13 @@ export function ProformaCreateView({
                   <div className="relative">
                     <select
                       value={validityDays}
-                      onChange={(e) => setValidityDays(e.target.value)}
+                      onChange={(e) => {
+                        const nextDays = e.target.value;
+                        setValidityDays(nextDays);
+                        setNotes((prev) =>
+                          prev.replace(/valid for \d+ days/i, `valid for ${nextDays} days`)
+                        );
+                      }}
                       className={selectCls}
                     >
                       <option value="15">15 Days</option>

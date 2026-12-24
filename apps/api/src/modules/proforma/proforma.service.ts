@@ -239,7 +239,9 @@ export async function createProforma(data: CreateProformaInput) {
       grandTotal: finalGrandTotal,
       currency: data.currency || "AED",
       status: (data.status as any) || "ISSUED",
-      notes: data.notes || "Official Proforma Invoice quotation for client service intake",
+      notes:
+        data.notes ||
+        "This proforma quotation is valid for 15 days from issuance. Official service activation begins upon confirmation and initial deposit.",
       generatedById: data.generatedById || targetSalesStaffId || null,
     },
   });

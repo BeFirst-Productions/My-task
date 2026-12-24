@@ -108,9 +108,28 @@ export function buildInvoiceTemplateProps(
           },
         ];
 
+  const firstMainCategory = data.client?.services?.find(
+    (s) => s.serviceItem?.category?.name
+  )?.serviceItem?.category?.name;
   const primaryServiceName =
-    data.client?.services?.[0]?.serviceItem?.name || "CORPORATE SERVICES";
-  const serviceScope = data.notes || "Visa renewal and related document processing charges";
+    firstMainCategory ||
+    data.client?.services?.[0]?.serviceItem?.name ||
+    "CORPORATE SERVICES";
+  const defaultProformaDescription =
+    "This proforma quotation is valid for 15 days from issuance. Official service activation begins upon confirmation and initial deposit.";
+  const rawNotes = data.notes?.trim() || "";
+  const normalizedNotes =
+    documentType === "PROFORMA" && rawNotes
+      ? rawNotes
+          .replace(/valid for 30 days from issuance/gi, "valid for 15 days from issuance")
+          .replace(/\s*\(Quotation Validity:\s*(?:15|30)\s*Days\)/gi, "")
+          .trim()
+      : rawNotes;
+  const serviceScope =
+    normalizedNotes ||
+    (documentType === "PROFORMA"
+      ? defaultProformaDescription
+      : "Corporate services and related document processing charges");
 
   const subTotal = Number(data.subTotal || 0) + Number(data.totalCommission || 0);
   const vatAmount = Math.max(0, Number(data.vatAmount ?? 0));
@@ -151,7 +170,7 @@ export function buildInvoiceTemplateProps(
     totalAmount,
     paidAmount,
     balanceDue,
-    notes: data.notes,
+    notes: serviceScope,
     salesStaff: data.generatedBy,
     showBankDetails: true,
   };
@@ -214,7 +233,8 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   const formattedDateStr = formatDate(issueDate || new Date());
   const primaryServiceTitle =
-    serviceReference?.title || (items.length > 0 ? items[0].description : "CORPORATE SERVICES");
+    serviceReference?.title ||
+    (items.length > 0 ? items[0].category || items[0].description : "CORPORATE SERVICES");
   const serviceScopeDesc =
     serviceReference?.description || notes || "Corporate services and related document processing charges";
   const clientDisplayName =

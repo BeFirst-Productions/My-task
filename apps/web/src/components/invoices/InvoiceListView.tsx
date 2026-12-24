@@ -570,6 +570,7 @@ export function InvoiceListView({
                 paginatedInvoices.map((inv, idx) => {
                   const globalIdx = (currentPage - 1) * pageSize + idx + 1;
                   const status = deriveStatus(inv);
+                  const isPaid = status === "Paid";
                   const clientName = inv.client?.contactPerson || "—";
                   const company = inv.client?.companyName || "";
                   const clientId = inv.client?.clientNumber || "—";
@@ -604,8 +605,17 @@ export function InvoiceListView({
                   return (
                     <tr
                       key={inv.id}
-                      className="hover:bg-slate-50/60 dark:hover:bg-[#161824]/70 transition-colors cursor-pointer"
-                      onClick={() => setSelectedProformaId(inv.id)}
+                      className={`transition-colors ${
+                        isPaid
+                          ? "hover:bg-slate-50/60 dark:hover:bg-[#161824]/70 cursor-pointer"
+                          : "hover:bg-slate-50/40 dark:hover:bg-[#161824]/40 cursor-default"
+                      }`}
+                      onClick={() => {
+                        if (isPaid) {
+                          setSelectedProformaId(inv.id);
+                        }
+                      }}
+                      title={!isPaid ? "Invoice can only be opened once marked as Paid" : undefined}
                     >
                       {/* # */}
                       <td className="py-3 px-4 text-center text-slate-400 font-mono text-[11px]">
@@ -723,19 +733,21 @@ export function InvoiceListView({
                                       : "top-full mt-1"
                                   } w-44 rounded-xl bg-white dark:bg-[#161822] border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 text-left`}
                                 >
-                                  {/* Preview Option */}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      setSelectedProformaId(inv.id);
-                                    }}
-                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                                    title="Preview invoice quotation"
-                                  >
-                                    <Eye className="h-3.5 w-3.5 text-slate-500 shrink-0" />
-                                    <span>Preview Invoice</span>
-                                  </button>
+                                  {/* Preview Option (Only for Paid invoices) */}
+                                  {isPaid && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setActiveMenuId(null);
+                                        setSelectedProformaId(inv.id);
+                                      }}
+                                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                      title="Preview invoice"
+                                    >
+                                      <Eye className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                                      <span>Preview Invoice</span>
+                                    </button>
+                                  )}
 
                                   {/* Delete Option */}
                                   <button
@@ -758,9 +770,22 @@ export function InvoiceListView({
                         ) : (
                           <button
                             type="button"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
-                            onClick={() => setSelectedProformaId(inv.id)}
-                            title="Preview Invoice"
+                            disabled={!isPaid}
+                            className={`p-1.5 rounded-lg transition-colors ${
+                              isPaid
+                                ? "text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 cursor-pointer"
+                                : "text-slate-300 dark:text-slate-700 opacity-50 cursor-not-allowed"
+                            }`}
+                            onClick={() => {
+                              if (isPaid) {
+                                setSelectedProformaId(inv.id);
+                              }
+                            }}
+                            title={
+                              isPaid
+                                ? "Preview Invoice"
+                                : "Invoice can only be opened once marked as Paid"
+                            }
                             aria-label="Preview Invoice"
                           >
                             <Eye className="h-4 w-4" />
@@ -906,15 +931,16 @@ export function InvoiceListView({
         />
       )}
 
-      {/* ── Modal ── */}
-      {selectedProformaId && (
-        <ProformaInvoiceModal
-          isOpen={Boolean(selectedProformaId)}
-          proformaId={selectedProformaId}
-          documentType="INVOICE"
-          onClose={() => setSelectedProformaId(null)}
-        />
-      )}
+      {/* ── Modal (Paid invoices only) ── */}
+      {selectedProformaId &&
+        invoices.some((i) => i.id === selectedProformaId && deriveStatus(i) === "Paid") && (
+          <ProformaInvoiceModal
+            isOpen={Boolean(selectedProformaId)}
+            proformaId={selectedProformaId}
+            documentType="INVOICE"
+            onClose={() => setSelectedProformaId(null)}
+          />
+        )}
     </div>
   );
 }

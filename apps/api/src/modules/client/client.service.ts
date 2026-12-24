@@ -328,7 +328,8 @@ export async function generateProformaForClient(
       grandTotal,
       currency: "AED",
       status: "ISSUED",
-      notes: "Official Proforma Invoice generated from client service package",
+      notes:
+        "This proforma quotation is valid for 15 days from issuance. Official service activation begins upon confirmation and initial deposit.",
       generatedById: generatedById || client.salesStaffId || null,
     },
   });
@@ -719,15 +720,15 @@ export async function updateClient(clientId: string, data: UpdateClientDTO) {
     ...updated,
     wallet: updated.wallet
       ? {
-          ...updated.wallet,
-          balance: Number(updated.wallet.balance),
-          transactions: updated.wallet.transactions?.map((t: any) => ({
-            ...t,
-            amount: Number(t.amount),
-            balanceBefore: Number(t.balanceBefore),
-            balanceAfter: Number(t.balanceAfter),
-          })),
-        }
+        ...updated.wallet,
+        balance: Number(updated.wallet.balance),
+        transactions: updated.wallet.transactions?.map((t: any) => ({
+          ...t,
+          amount: Number(t.amount),
+          balanceBefore: Number(t.balanceBefore),
+          balanceAfter: Number(t.balanceAfter),
+        })),
+      }
       : null,
     services: updated.services?.map((s: any) => ({
       ...s,

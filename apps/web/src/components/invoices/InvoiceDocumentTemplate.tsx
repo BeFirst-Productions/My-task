@@ -151,7 +151,7 @@ export function InvoiceDocumentTemplate({
   // Derive Service / Reference content
   const primaryServiceTitle =
     serviceReference?.title ||
-    (items.length > 0 ? items[0].description : "CORPORATE SERVICES");
+    (items.length > 0 ? items[0].category || items[0].description : "CORPORATE SERVICES");
 
   const serviceScopeDesc =
     serviceReference?.description ||
