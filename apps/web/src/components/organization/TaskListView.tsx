@@ -36,6 +36,7 @@ import { TaskEditModal } from "./TaskEditModal";
 import { TaskCreateModal } from "./TaskCreateView";
 import { TaskDetailModal } from "./TaskDetailModal";
 import { useAuth } from "@/context/AuthContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface TaskListViewProps {
@@ -574,8 +575,8 @@ export function TaskListView({
       {/* ========================================================= */}
       {/* 4. TASKS TABLE (Matches Screenshot Columns & Styling)     */}
       {/* ========================================================= */}
-      <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
-        <div className="overflow-x-auto min-h-[340px] pb-32">
+      <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
+        <ResponsiveTableWrapper scrollClassName="pb-32">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161924] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -818,7 +819,7 @@ export function TaskListView({
               )}
             </tbody>
           </table>
-        </div>
+        </ResponsiveTableWrapper>
 
         {/* ========================================================= */}
         {/* 5. PAGINATION BAR (Matches Screenshot Exactly)           */}

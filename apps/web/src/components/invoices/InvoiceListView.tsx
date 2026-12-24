@@ -26,6 +26,7 @@ import {
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 
 interface InvoiceListViewProps {
@@ -531,7 +532,7 @@ export function InvoiceListView({
 
       {/* ── Table ── */}
       <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto min-h-[300px]">
+        <ResponsiveTableWrapper>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161822] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -773,7 +774,7 @@ export function InvoiceListView({
               )}
             </tbody>
           </table>
-        </div>
+        </ResponsiveTableWrapper>
 
         {/* ── Pagination ── */}
         {!isLoading && filtered.length > 0 && (

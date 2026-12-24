@@ -53,6 +53,7 @@ import {
   SystemNotificationItem,
 } from "@/services/token.service";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 
 export interface DocumentExpiryNotification {
   id: string;
@@ -1411,7 +1412,7 @@ export function OrgNotificationsView({
         {/* Table View */}
         <div className={`transition-all duration-300 ${detailsPanelOpen ? "w-full lg:w-[68%] xl:w-[70%]" : "w-full"}`}>
           <div className="rounded-2xl border border-slate-200/90 dark:border-[#1e2330] bg-white dark:bg-[#11131a] shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            <ResponsiveTableWrapper>
               {activeCategory === "DOCS" ? (
                 /* --- DOCS TABLE --- */
                 <table className="w-full text-left text-xs border-collapse">
@@ -2075,7 +2076,7 @@ export function OrgNotificationsView({
                   </tbody>
                 </table>
               )}
-            </div>
+            </ResponsiveTableWrapper>
 
             {/* Pagination Controls for Client Dispatches */}
             {activeCategory === "CLIENT_DISPATCHES" && (

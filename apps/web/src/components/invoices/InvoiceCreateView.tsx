@@ -40,6 +40,7 @@ import {
 } from "@/services/client.service";
 import { fetchOrganisationSetting, SettingData } from "@/services/setting.service";
 import { useAuth } from "@/context/AuthContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { InvoiceDocumentTemplate, InvoiceLineItem } from "./InvoiceDocumentTemplate";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
@@ -871,7 +872,7 @@ export function InvoiceCreateView({
                   </h2>
                 </div>
 
-                <div className="overflow-x-auto">
+                <ResponsiveTableWrapper>
                   <table className="w-full text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[10px] uppercase tracking-wider">
@@ -970,7 +971,7 @@ export function InvoiceCreateView({
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ResponsiveTableWrapper>
               </div>
             )}
           </div>

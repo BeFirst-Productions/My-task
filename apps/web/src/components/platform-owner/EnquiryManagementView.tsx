@@ -41,6 +41,7 @@ import {
 } from "@/services/enquiry.service";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 
 const EMIRATES = [
   "Dubai",
@@ -526,7 +527,7 @@ export function EnquiryManagementView({ initialEnquiryId }: EnquiryManagementVie
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <ResponsiveTableWrapper variant="dark">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#1e2029] bg-[#161822]/80 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
@@ -702,7 +703,7 @@ export function EnquiryManagementView({ initialEnquiryId }: EnquiryManagementVie
                 })}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTableWrapper>
         )}
 
         {/* ── Pagination ── */}

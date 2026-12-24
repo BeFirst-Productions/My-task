@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { getAuthHeaders } from "@/services/auth.service";
 import { DOCUMENT_TYPES } from "./DocumentCreateView";
@@ -990,7 +991,7 @@ export function DocumentListView({
 
                   {/* Expanded Company Documents Table */}
                   {isExpanded && (
-                    <div className="overflow-x-auto">
+                    <ResponsiveTableWrapper>
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider text-[10px] bg-slate-50/30 dark:bg-slate-900/20">
@@ -1134,7 +1135,7 @@ export function DocumentListView({
                           })}
                         </tbody>
                       </table>
-                    </div>
+                    </ResponsiveTableWrapper>
                   )}
                 </div>
               );
@@ -1143,7 +1144,7 @@ export function DocumentListView({
         </div>
       ) : viewMode === "flat" ? (
         <div className="bg-white dark:bg-[#12141c] rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden">
-          <div className="overflow-x-auto">
+          <ResponsiveTableWrapper>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50 dark:bg-slate-900/40">
@@ -1306,7 +1307,7 @@ export function DocumentListView({
                 )}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTableWrapper>
         </div>
       ) : null}
 

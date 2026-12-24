@@ -33,6 +33,7 @@ import {
 } from "@/services/service-catalog.service";
 import { CreateOrEditMainServiceModal } from "./CreateOrEditMainServiceModal";
 import { AddInnerServiceModal } from "./AddInnerServiceModal";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { EditInnerServiceModal } from "./EditInnerServiceModal";
 import { DeleteConfirmModal } from "./DeleteConfirmModal";
@@ -906,7 +907,8 @@ export function ServiceManageView({
                         </button>
                       </div>
                     ) : (
-                      <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <ResponsiveTableWrapper>
                         <table className="w-full text-left text-xs">
                           <thead className="bg-slate-50 dark:bg-[#141620] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-bold border-b border-slate-200 dark:border-slate-800 tracking-wider">
                             <tr>
@@ -1003,6 +1005,7 @@ export function ServiceManageView({
                             ))}
                           </tbody>
                         </table>
+                        </ResponsiveTableWrapper>
                       </div>
                     )}
 

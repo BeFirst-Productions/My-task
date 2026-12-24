@@ -45,6 +45,7 @@ import {
   AnalyticsSummaryData,
 } from "@/services/report.service";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 
 interface OrgReportsAnalyticsViewProps {
   orgId?: string;
@@ -1491,7 +1492,7 @@ export function OrgReportsAnalyticsView({
                   Work order allocation, task delivery volume, and specialist completion rates
                 </p>
 
-                <div className="overflow-x-auto">
+                <ResponsiveTableWrapper>
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
@@ -1553,7 +1554,7 @@ export function OrgReportsAnalyticsView({
                       )}
                     </tbody>
                   </table>
-                </div>
+                </ResponsiveTableWrapper>
               </div>
 
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
@@ -1729,7 +1730,7 @@ export function OrgReportsAnalyticsView({
                   Highest grossing accounts ranked by service order value and deposits
                 </p>
 
-                <div className="overflow-x-auto">
+                <ResponsiveTableWrapper>
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
@@ -1809,7 +1810,7 @@ export function OrgReportsAnalyticsView({
                       )}
                     </tbody>
                   </table>
-                </div>
+                </ResponsiveTableWrapper>
               </div>
 
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
@@ -1841,7 +1842,7 @@ export function OrgReportsAnalyticsView({
             Cryptographically timestamped operational actions, client deposits, and staff service completions
           </p>
 
-          <div className="overflow-x-auto">
+          <ResponsiveTableWrapper>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
@@ -1895,7 +1896,7 @@ export function OrgReportsAnalyticsView({
                 )}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTableWrapper>
         </div>
       )}
 

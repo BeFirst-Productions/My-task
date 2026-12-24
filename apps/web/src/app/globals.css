@@ -103,6 +103,43 @@ body {
   background: #d97706;
 }
 
+/* Enhanced user-friendly horizontal table scrollbar */
+.crm-table-scroll {
+  scrollbar-width: auto;
+  scrollbar-color: rgba(148, 163, 184, 0.55) rgba(226, 232, 240, 0.45);
+  -webkit-overflow-scrolling: touch;
+}
+html.dark .crm-table-scroll {
+  scrollbar-color: rgba(148, 163, 184, 0.4) rgba(15, 23, 42, 0.65);
+}
+.crm-table-scroll::-webkit-scrollbar {
+  height: 10px;
+  width: 8px;
+}
+.crm-table-scroll::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.55);
+  border-radius: 9999px;
+}
+html.dark .crm-table-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.75);
+}
+.crm-table-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.65);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+html.dark .crm-table-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.crm-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #f59e0b;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
 /* Glassmorphism helpers */
 .glass-panel {
   background: rgba(18, 20, 26, 0.85);
