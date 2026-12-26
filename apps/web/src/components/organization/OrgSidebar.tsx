@@ -21,7 +21,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { getPermittedModulesForRole } from "@/services/user.service";
+import { usePermissions } from "@/lib/permissions";
 
 interface OrgSidebarProps {
   activeTab: string;
@@ -55,36 +55,17 @@ export function OrgSidebar({
   onCloseMobile,
 }: OrgSidebarProps) {
   const { user } = useAuth();
+  const { hasModule, canDo } = usePermissions(user);
 
-  const permittedSet = useMemo(() => {
-    const set =
-      user?.permittedModules && user.permittedModules.length > 0
-        ? new Set(user.permittedModules)
-        : new Set(getPermittedModulesForRole(user?.role));
-
-    // Ensure SUPER_ADMIN and PLATFORM_OWNER always have unrestricted access to all core modules
-    if (user?.role === "SUPER_ADMIN" || user?.role === "PLATFORM_OWNER") {
-      set.add("services");
-      set.add("tokens");
-      set.add("staff");
-    }
-    if (user?.role === "ADMIN") {
-      set.add("services");
-      set.add("staff");
-    }
-    // Ensure SALES_STAFF never sees Tax Invoices, only Proforma Invoices
-    if (user?.role === "SALES_STAFF") {
-      if (set.has("invoices")) {
-        set.add("proforma");
-        set.delete("invoices");
-      }
-    }
-    return set;
-  }, [user]);
-
-  const canAccess = (moduleId: string) => permittedSet.has(moduleId);
+  const canAccess = (moduleId: string) => hasModule(moduleId);
+  const canCreateClient = canDo("clients", "create");
+  const canListClients = canDo("clients", "list");
+  const canCreateDoc = canDo("documents", "create");
+  const canListDocs = canDo("documents", "list");
+  const canCreateUser = canDo("users", "create");
+  const canListUsers = canDo("users", "list");
   const canAccessInvoices = user?.role !== "SALES_STAFF" && canAccess("invoices");
-  const canAccessProforma = canAccess("proforma") || canAccessInvoices;
+  const canAccessProforma = canAccess("proforma");
 
   const [clientMenuOpen, setClientMenuOpen] = useState(
     activeTab === "clients" || activeTab === "client-list" || activeTab === "client-create"
@@ -320,7 +301,7 @@ export function OrgSidebar({
                     type="button"
                     onClick={() => {
                       setClientMenuOpen(!clientMenuOpen);
-                      handleNavClick("client-list");
+                      handleNavClick(canListClients ? "client-list" : "client-create");
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === "clients" || activeTab === "client-list" || activeTab === "client-create"
                         ? "tenant-brand-active font-bold"
@@ -349,26 +330,30 @@ export function OrgSidebar({
                   >
                     <div className="overflow-hidden">
                       <div className="ml-7 space-y-1 text-xs border-l border-slate-800/80 pl-2 py-0.5">
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick("client-create")}
-                          className={`w-full text-left py-1.5 px-2.5 rounded-lg truncate transition-colors cursor-pointer ${activeTab === "client-create"
-                              ? "tenant-brand-pill font-bold"
-                              : "text-slate-400 hover:text-white hover:bg-[#151722]"
-                            }`}
-                        >
-                          Onboard Client
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick("client-list")}
-                          className={`w-full text-left py-1.5 px-2.5 rounded-lg truncate transition-colors cursor-pointer ${activeTab === "client-list" || activeTab === "clients"
-                              ? "tenant-brand-pill font-bold"
-                              : "text-slate-400 hover:text-white hover:bg-[#151722]"
-                            }`}
-                        >
-                          Client Directory
-                        </button>
+                        {canCreateClient && (
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("client-create")}
+                            className={`w-full text-left py-1.5 px-2.5 rounded-lg truncate transition-colors cursor-pointer ${activeTab === "client-create"
+                                ? "tenant-brand-pill font-bold"
+                                : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                              }`}
+                          >
+                            Onboard Client
+                          </button>
+                        )}
+                        {canListClients && (
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("client-list")}
+                            className={`w-full text-left py-1.5 px-2.5 rounded-lg truncate transition-colors cursor-pointer ${activeTab === "client-list" || activeTab === "clients"
+                                ? "tenant-brand-pill font-bold"
+                                : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                              }`}
+                          >
+                            Client Directory
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -376,17 +361,17 @@ export function OrgSidebar({
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleNavClick("client-list")}
+                  onClick={() => handleNavClick(canListClients ? "client-list" : "client-create")}
                   onMouseEnter={(e) =>
                     handleItemHover(
                       {
                         id: "clients",
                         name: "Client Management",
                         icon: Building2,
-                        defaultTab: "client-list",
+                        defaultTab: canListClients ? "client-list" : "client-create",
                         subItems: [
-                          { id: "client-create", label: "+ Onboard Client" },
-                          { id: "client-list", label: "Client Directory" },
+                          ...(canCreateClient ? [{ id: "client-create", label: "+ Onboard Client" }] : []),
+                          ...(canListClients ? [{ id: "client-list", label: "Client Directory" }] : []),
                         ],
                       },
                       e
@@ -477,8 +462,8 @@ export function OrgSidebar({
             </div>
           )}
 
-          {/* Staff Management (Strictly Super Admin & Admin) */}
-          {(canAccess("staff") || user?.role === "SUPER_ADMIN" || user?.role === "ADMIN" || user?.role === "PLATFORM_OWNER") && (
+          {/* Staff Management */}
+          {canAccess("staff") && (
             <div>
               {!isCollapsed ? (
                 <button
@@ -755,7 +740,7 @@ export function OrgSidebar({
               {!isCollapsed ? (
                 <button
                   type="button"
-                  onClick={() => handleNavClick("task-list")}
+                  onClick={() => handleNavClick(canDo("tasks", "list") ? "task-list" : "task-create")}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === "task-list" || activeTab === "task-create" || activeTab === "tasks"
                       ? "tenant-brand-active font-bold"
                       : "text-slate-400 hover:text-white hover:bg-[#151722]"
@@ -774,14 +759,14 @@ export function OrgSidebar({
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleNavClick("task-list")}
+                  onClick={() => handleNavClick(canDo("tasks", "list") ? "task-list" : "task-create")}
                   onMouseEnter={(e) =>
                     handleItemHover(
                       {
                         id: "tasks",
                         name: "Intake & Tasks",
                         icon: CheckSquare,
-                        defaultTab: "task-list",
+                        defaultTab: canDo("tasks", "list") ? "task-list" : "task-create",
                       },
                       e
                     )
@@ -813,7 +798,7 @@ export function OrgSidebar({
                     type="button"
                     onClick={() => {
                       setDocMenuOpen(!docMenuOpen);
-                      handleNavClick("doc-list");
+                      handleNavClick(canListDocs ? "doc-list" : "doc-create");
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === "doc-create" || activeTab === "doc-list"
                         ? "tenant-brand-active font-bold"
@@ -842,26 +827,30 @@ export function OrgSidebar({
                   >
                     <div className="overflow-hidden">
                       <div className="ml-7 space-y-1 text-xs border-l border-slate-800/80 pl-2 py-0.5">
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick("doc-create")}
-                          className={`w-full text-left py-1 px-2 rounded truncate transition-colors cursor-pointer ${activeTab === "doc-create"
-                              ? "tenant-brand-pill font-bold"
-                              : "text-slate-400 hover:text-white"
-                            }`}
-                        >
-                          Document Create
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick("doc-list")}
-                          className={`w-full text-left py-1 px-2 rounded truncate transition-colors cursor-pointer ${activeTab === "doc-list"
-                              ? "tenant-brand-pill font-bold"
-                              : "text-slate-400 hover:text-white"
-                            }`}
-                        >
-                          Document Directory
-                        </button>
+                        {canCreateDoc && (
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("doc-create")}
+                            className={`w-full text-left py-1 px-2 rounded truncate transition-colors cursor-pointer ${activeTab === "doc-create"
+                                ? "tenant-brand-pill font-bold"
+                                : "text-slate-400 hover:text-white"
+                              }`}
+                          >
+                            Document Create
+                          </button>
+                        )}
+                        {canListDocs && (
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("doc-list")}
+                            className={`w-full text-left py-1 px-2 rounded truncate transition-colors cursor-pointer ${activeTab === "doc-list"
+                                ? "tenant-brand-pill font-bold"
+                                : "text-slate-400 hover:text-white"
+                              }`}
+                          >
+                            Document Directory
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -869,17 +858,17 @@ export function OrgSidebar({
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleNavClick("doc-list")}
+                  onClick={() => handleNavClick(canListDocs ? "doc-list" : "doc-create")}
                   onMouseEnter={(e) =>
                     handleItemHover(
                       {
                         id: "documents",
                         name: "Document Management",
                         icon: FolderOpen,
-                        defaultTab: "doc-list",
+                        defaultTab: canListDocs ? "doc-list" : "doc-create",
                         subItems: [
-                          { id: "doc-create", label: "Document Create" },
-                          { id: "doc-list", label: "List Document" },
+                          ...(canCreateDoc ? [{ id: "doc-create", label: "Document Create" }] : []),
+                          ...(canListDocs ? [{ id: "doc-list", label: "List Document" }] : []),
                         ],
                       },
                       e
@@ -912,7 +901,7 @@ export function OrgSidebar({
                     type="button"
                     onClick={() => {
                       setUserMenuOpen(!userMenuOpen);
-                      handleNavClick("user-list");
+                      handleNavClick(canListUsers ? "user-list" : "user-create");
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === "user-create" || activeTab === "user-list" || activeTab === "user-management"
                         ? "tenant-brand-active font-bold"
@@ -941,26 +930,30 @@ export function OrgSidebar({
                   >
                     <div className="overflow-hidden">
                       <div className="ml-7 space-y-1 text-xs border-l border-slate-800/80 pl-2 py-0.5">
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick("user-create")}
-                          className={`w-full text-left py-1 px-2 rounded truncate transition-colors cursor-pointer ${activeTab === "user-create"
-                              ? "tenant-brand-pill font-bold"
-                              : "text-slate-400 hover:text-white"
-                            }`}
-                        >
-                          Onboard User
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick("user-list")}
-                          className={`w-full text-left py-1 px-2 rounded truncate transition-colors cursor-pointer ${activeTab === "user-list"
-                              ? "tenant-brand-pill font-bold"
-                              : "text-slate-400 hover:text-white"
-                            }`}
-                        >
-                          Users Directory
-                        </button>
+                        {canCreateUser && (
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("user-create")}
+                            className={`w-full text-left py-1 px-2 rounded truncate transition-colors cursor-pointer ${activeTab === "user-create"
+                                ? "tenant-brand-pill font-bold"
+                                : "text-slate-400 hover:text-white"
+                              }`}
+                          >
+                            Onboard User
+                          </button>
+                        )}
+                        {canListUsers && (
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("user-list")}
+                            className={`w-full text-left py-1 px-2 rounded truncate transition-colors cursor-pointer ${activeTab === "user-list"
+                                ? "tenant-brand-pill font-bold"
+                                : "text-slate-400 hover:text-white"
+                              }`}
+                          >
+                            Users Directory
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -968,17 +961,17 @@ export function OrgSidebar({
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleNavClick("user-list")}
+                  onClick={() => handleNavClick(canListUsers ? "user-list" : "user-create")}
                   onMouseEnter={(e) =>
                     handleItemHover(
                       {
                         id: "users",
                         name: "User Management",
                         icon: Users2,
-                        defaultTab: "user-list",
+                        defaultTab: canListUsers ? "user-list" : "user-create",
                         subItems: [
-                          { id: "user-create", label: "+ Create User" },
-                          { id: "user-list", label: "Users List" },
+                          ...(canCreateUser ? [{ id: "user-create", label: "+ Create User" }] : []),
+                          ...(canListUsers ? [{ id: "user-list", label: "Users List" }] : []),
                         ],
                       },
                       e
@@ -1003,54 +996,56 @@ export function OrgSidebar({
           )}
 
           {/* Notifications */}
-          <div>
-            {!isCollapsed ? (
-              <button
-                type="button"
-                onClick={() => handleNavClick("notifications")}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === "notifications"
-                    ? "tenant-brand-active font-bold"
-                    : "text-slate-400 hover:text-white hover:bg-[#151722]"
-                  }`}
-              >
-                <div className="flex items-center gap-3 truncate">
-                  <Bell
-                    className={`h-4 w-4 shrink-0 ${activeTab === "notifications" ? "text-slate-950" : "text-slate-400"
-                      }`}
-                  />
-                  <span className="truncate">Notifications</span>
-                </div>
-                {activeTab !== "notifications" && (
-                  <span className="h-2 w-2 rounded-full bg-amber-500 shadow-sm shadow-amber-500/80 shrink-0" />
-                )}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => handleNavClick("notifications")}
-                onMouseEnter={(e) =>
-                  handleItemHover(
-                    {
-                      id: "notifications",
-                      name: "Notifications",
-                      icon: Bell,
-                      defaultTab: "notifications",
-                    },
-                    e
-                  )
-                }
-                onMouseLeave={handleItemLeave}
-                className={`relative flex items-center justify-center h-10 w-10 mx-auto rounded-xl transition-all cursor-pointer ${activeTab === "notifications"
-                    ? "tenant-brand-active font-bold"
-                    : "text-slate-400 hover:text-white hover:bg-[#151722]"
-                  }`}
-                title="Notifications"
-              >
-                <Bell className={`h-4.5 w-4.5 ${activeTab === "notifications" ? "text-slate-950" : "text-slate-400"}`} />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-500 shadow-sm" />
-              </button>
-            )}
-          </div>
+          {canAccess("alerts") && (
+            <div>
+              {!isCollapsed ? (
+                <button
+                  type="button"
+                  onClick={() => handleNavClick("notifications")}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === "notifications"
+                      ? "tenant-brand-active font-bold"
+                      : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                    }`}
+                >
+                  <div className="flex items-center gap-3 truncate">
+                    <Bell
+                      className={`h-4 w-4 shrink-0 ${activeTab === "notifications" ? "text-slate-950" : "text-slate-400"
+                        }`}
+                    />
+                    <span className="truncate">Notifications</span>
+                  </div>
+                  {activeTab !== "notifications" && (
+                    <span className="h-2 w-2 rounded-full bg-amber-500 shadow-sm shadow-amber-500/80 shrink-0" />
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleNavClick("notifications")}
+                  onMouseEnter={(e) =>
+                    handleItemHover(
+                      {
+                        id: "notifications",
+                        name: "Notifications",
+                        icon: Bell,
+                        defaultTab: "notifications",
+                      },
+                      e
+                    )
+                  }
+                  onMouseLeave={handleItemLeave}
+                  className={`relative flex items-center justify-center h-10 w-10 mx-auto rounded-xl transition-all cursor-pointer ${activeTab === "notifications"
+                      ? "tenant-brand-active font-bold"
+                      : "text-slate-400 hover:text-white hover:bg-[#151722]"
+                    }`}
+                  title="Notifications"
+                >
+                  <Bell className={`h-4.5 w-4.5 ${activeTab === "notifications" ? "text-slate-950" : "text-slate-400"}`} />
+                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-500 shadow-sm" />
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Reports & Analytics */}
           {canAccess("reports") && (

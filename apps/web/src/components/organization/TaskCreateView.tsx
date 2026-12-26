@@ -22,6 +22,7 @@ import {
   fetchCompanyStaff,
 } from "@/services/task.service";
 import { fetchMainServices, MainService } from "@/services/service-catalog.service";
+import { getAuthHeaders } from "@/services/auth.service";
 import { useLiveSync } from "@/context/LiveSyncContext";
 
 export interface TaskCreateModalProps {
@@ -445,7 +446,7 @@ export function TaskCreateModal({
     try {
       const res = await fetch("/api/tasks", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify(newTask),
       });
       const json = await res.json().catch(() => ({}));

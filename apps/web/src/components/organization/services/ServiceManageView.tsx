@@ -35,6 +35,7 @@ import { CreateOrEditMainServiceModal } from "./CreateOrEditMainServiceModal";
 import { AddInnerServiceModal } from "./AddInnerServiceModal";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { usePermissions } from "@/lib/permissions";
 import { EditInnerServiceModal } from "./EditInnerServiceModal";
 import { DeleteConfirmModal } from "./DeleteConfirmModal";
 
@@ -50,6 +51,10 @@ export function ServiceManageView({
   orgName = "Invest First Business Services",
 }: ServiceManageViewProps) {
   const orgIdentifier = orgId || orgSubdomain || "default";
+  const { canDo } = usePermissions();
+  const canCreateService = canDo("services", "create");
+  const canEditService = canDo("services", "edit");
+  const canDeleteService = canDo("services", "delete");
 
   const [services, setServices] = useState<MainService[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -532,7 +537,7 @@ export function ServiceManageView({
         </div>
 
         <div className="flex items-center flex-wrap gap-2.5 shrink-0">
-          {services.length > 0 && (
+          {canDeleteService && services.length > 0 && (
             <button
               type="button"
               onClick={handleClearAll}
@@ -556,17 +561,19 @@ export function ServiceManageView({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              setEditingMainService(null);
-              setIsMainModalOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#b85817] hover:bg-[#a14b12] text-white font-bold text-xs transition-all shadow-md shadow-orange-950/20 active:scale-98"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Create Category</span>
-          </button>
+          {canCreateService && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingMainService(null);
+                setIsMainModalOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#b85817] hover:bg-[#a14b12] text-white font-bold text-xs transition-all shadow-md shadow-orange-950/20 active:scale-98"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Create Category</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -741,17 +748,19 @@ export function ServiceManageView({
                 Clear Filters
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setEditingMainService(null);
-                setIsMainModalOpen(true);
-              }}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#b85817] hover:bg-[#a14b12] text-white text-xs font-bold transition-all shadow-md shadow-orange-950/20"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Create Category</span>
-            </button>
+            {canCreateService && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingMainService(null);
+                  setIsMainModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#b85817] hover:bg-[#a14b12] text-white text-xs font-bold transition-all shadow-md shadow-orange-950/20"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Create Category</span>
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -797,14 +806,16 @@ export function ServiceManageView({
                         <span
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleToggleCategoryStatus(main);
+                            if (canEditService) handleToggleCategoryStatus(main);
                           }}
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-all ${
+                            canEditService ? "cursor-pointer" : "cursor-default"
+                          } ${
                             main.status === "ACTIVE"
                               ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
                               : "bg-slate-500/15 text-slate-400 hover:bg-slate-500/25"
                           }`}
-                          title="Click to toggle status"
+                          title={canEditService ? "Click to toggle status" : undefined}
                         >
                           {main.status === "ACTIVE" ? "● Active" : "○ Inactive"}
                         </span>
@@ -847,38 +858,44 @@ export function ServiceManageView({
 
                     <div className="h-7 w-[1px] bg-slate-200 dark:bg-slate-800 hidden sm:block" />
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTargetMainForInner(main);
-                        setIsAddInnerModalOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold transition-all shadow-xs active:scale-98"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Add Subcategory</span>
-                    </button>
+                    {canCreateService && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTargetMainForInner(main);
+                          setIsAddInnerModalOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold transition-all shadow-xs active:scale-98"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add Subcategory</span>
+                      </button>
+                    )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingMainService(main);
-                        setIsMainModalOpen(true);
-                      }}
-                      className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
-                      title="Edit Category"
-                    >
-                      <Edit2 className="h-4 w-4" />
-                    </button>
+                    {canEditService && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingMainService(main);
+                          setIsMainModalOpen(true);
+                        }}
+                        className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+                        title="Edit Category"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                    )}
 
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteCategory(main)}
-                      className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                      title="Delete Category"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    {canDeleteService && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCategory(main)}
+                        className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                        title="Delete Category"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -962,8 +979,11 @@ export function ServiceManageView({
                                 <td className="py-3 px-4 text-center">
                                   <button
                                     type="button"
-                                    onClick={() => handleToggleSubcategoryStatus(main.id, inner)}
+                                    disabled={!canEditService}
+                                    onClick={() => canEditService && handleToggleSubcategoryStatus(main.id, inner)}
                                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-all ${
+                                      !canEditService ? "cursor-default" : "cursor-pointer"
+                                    } ${
                                       inner.status === "ACTIVE"
                                         ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                                         : "bg-slate-500/15 text-slate-400"
@@ -975,30 +995,34 @@ export function ServiceManageView({
 
                                 <td className="py-3 px-4 text-right">
                                   <div className="flex items-center justify-end gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setEditingInnerData({
-                                          mainId: main.id,
-                                          mainName: main.name,
-                                          inner,
-                                        });
-                                        setIsEditInnerModalOpen(true);
-                                      }}
-                                      className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                                      title="Edit Subcategory"
-                                    >
-                                      <Edit2 className="h-3.5 w-3.5" />
-                                    </button>
+                                    {canEditService && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingInnerData({
+                                            mainId: main.id,
+                                            mainName: main.name,
+                                            inner,
+                                          });
+                                          setIsEditInnerModalOpen(true);
+                                        }}
+                                        className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                        title="Edit Subcategory"
+                                      >
+                                        <Edit2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
 
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDeleteSubcategory(main, inner)}
-                                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                                      title="Delete Subcategory"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
+                                    {canDeleteService && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteSubcategory(main, inner)}
+                                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                                        title="Delete Subcategory"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
                                   </div>
                                 </td>
                               </tr>
@@ -1012,6 +1036,7 @@ export function ServiceManageView({
                     {/* ========================================================= */}
                     {/* INLINE QUICK ADD ROW (Subcategory Name + Price)          */}
                     {/* ========================================================= */}
+                    {canCreateService && (
                     <div className="mt-4 p-3 rounded-2xl border border-dashed border-amber-500/30 bg-amber-500/[0.03] dark:bg-amber-500/[0.02]">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 shrink-0">
@@ -1086,6 +1111,7 @@ export function ServiceManageView({
                         </button>
                       </div>
                     </div>
+                    )}
                   </div>
                 )}
               </div>

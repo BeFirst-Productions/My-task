@@ -1,3 +1,5 @@
+import { getAuthHeaders } from "./auth.service";
+
 function getApiBaseUrl(): string {
   if (typeof window !== "undefined") {
     return ""; // Browser uses Next.js rewrites on port 3000 -> Fastify port 4000
@@ -38,7 +40,10 @@ export async function fetchWhatsAppConfig(orgId?: string): Promise<{
   config: WhatsAppConfigData | null;
 }> {
   const base = getApiBaseUrl();
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...getAuthHeaders(),
+  };
   if (orgId) headers["x-organisation-id"] = orgId;
 
   const res = await fetch(`${base}/api/whatsapp/config`, { headers });
@@ -56,7 +61,10 @@ export async function saveWhatsAppConfig(
   orgId?: string
 ): Promise<{ success: boolean; account: WhatsAppConfigData }> {
   const base = getApiBaseUrl();
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...getAuthHeaders(),
+  };
   if (orgId) headers["x-organisation-id"] = orgId;
 
   const res = await fetch(`${base}/api/whatsapp/config`, {
@@ -81,7 +89,10 @@ export async function sendWhatsAppTestPing(
   orgId?: string
 ): Promise<{ success: boolean; wamid?: string; templateUsed?: string; error?: string }> {
   const base = getApiBaseUrl();
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...getAuthHeaders(),
+  };
   if (orgId) headers["x-organisation-id"] = orgId;
 
   const res = await fetch(`${base}/api/whatsapp/test-ping`, {
@@ -112,7 +123,10 @@ export async function checkWhatsAppHealth(orgId?: string): Promise<{
   error?: string;
 }> {
   const base = getApiBaseUrl();
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...getAuthHeaders(),
+  };
   if (orgId) headers["x-organisation-id"] = orgId;
 
   const res = await fetch(`${base}/api/whatsapp/health`, { headers });
@@ -132,7 +146,7 @@ export async function triggerManualExpiryScan(orgId?: string): Promise<{
     ? `${base}/api/notifications/run-expiry-check?organisationId=${encodeURIComponent(orgId)}`
     : `${base}/api/notifications/run-expiry-check`;
 
-  const res = await fetch(url, { method: "POST" });
+  const res = await fetch(url, { method: "POST", headers: getAuthHeaders() });
   const json = await res.json();
   if (!res.ok || !json.success) {
     throw new Error(json.message || "Failed to execute expiry check");

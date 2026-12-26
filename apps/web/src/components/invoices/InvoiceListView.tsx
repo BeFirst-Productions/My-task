@@ -26,6 +26,7 @@ import {
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/lib/permissions";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 
@@ -168,8 +169,10 @@ export function InvoiceListView({
   onCreateInvoice,
 }: InvoiceListViewProps) {
   const { user } = useAuth();
-  const effectiveRole = userRoleProp || user?.role;
-  const isSuperAdmin = effectiveRole === "SUPER_ADMIN" || effectiveRole === "PLATFORM_OWNER";
+  const { canDo } = usePermissions(user);
+  const canCreateInvoice = canDo("invoices", "create");
+  const canDeleteInvoice = canDo("invoices", "delete");
+  const canExportInvoices = canDo("invoices", "export");
 
   const [invoices, setInvoices] = useState<ProformaInvoiceData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -345,25 +348,27 @@ export function InvoiceListView({
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {/* Export button */}
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] text-slate-700 dark:text-slate-200 font-semibold text-xs shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
-            title="Export invoices list"
-          >
-            <Download className="h-4 w-4" />
-            Export
-          </button>
-          {/* Create Invoice button */}
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-md shadow-orange-500/20 transition-all cursor-pointer"
-            onClick={onCreateInvoice}
-            title="Create a new invoice"
-          >
-            <Plus className="h-4 w-4" />
-            Create Invoice
-          </button>
+          {canExportInvoices && (
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] text-slate-700 dark:text-slate-200 font-semibold text-xs shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
+              title="Export invoices list"
+            >
+              <Download className="h-4 w-4" />
+              Export
+            </button>
+          )}
+          {canCreateInvoice && (
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-md shadow-orange-500/20 transition-all cursor-pointer"
+              onClick={onCreateInvoice}
+              title="Create a new invoice"
+            >
+              <Plus className="h-4 w-4" />
+              Create Invoice
+            </button>
+          )}
         </div>
       </div>
 
@@ -696,7 +701,7 @@ export function InvoiceListView({
                         className="py-3 px-4 text-center relative"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {isSuperAdmin ? (
+                        {canDeleteInvoice ? (
                           <div className="relative inline-flex items-center justify-center">
                             <button
                               type="button"

@@ -287,7 +287,12 @@ export async function updateTenantUser(
     throw new Error("User not found within this organization.");
   }
 
-  // Business rules for account suspension:
+  // Business rules for account suspension & role escalation:
+  if (actorRole && actorRole !== "SUPER_ADMIN") {
+    if (existingUser.role === "SUPER_ADMIN" || input.role === "SUPER_ADMIN") {
+      throw new Error("Only an organization Super Admin can manage Super Admin accounts.");
+    }
+  }
   if (input.status === "SUSPENDED") {
     if (existingUser.role === "SUPER_ADMIN") {
       throw new Error("The organization's Super Admin account cannot be suspended.");

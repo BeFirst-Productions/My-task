@@ -21,6 +21,7 @@ import { ProformaInvoiceModal } from "./ProformaInvoiceModal";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { buildInvoiceTemplateProps, downloadInvoicePdf } from "@/lib/invoice-pdf";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { usePermissions } from "@/lib/permissions";
 
 interface ProformaListViewProps {
   onCreateProforma?: () => void;
@@ -126,6 +127,8 @@ function StatCard({ icon, iconBg, label, value, sub }: StatCardProps) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: ProformaListViewProps) {
+  const { canDo } = usePermissions();
+  const canCreateProforma = canDo("proforma", "create");
   const [invoices, setInvoices] = useState<ProformaInvoiceData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -220,7 +223,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
             Official proforma quotations generated for client service packages.
           </p>
         </div>
-        {onCreateProforma && (
+        {canCreateProforma && onCreateProforma && (
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -379,7 +382,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                         ? "Try adjusting your filters."
                         : "Proforma invoices are generated when onboarding a client or creating a quote."}
                     </p>
-                    {onCreateProforma && (
+                    {canCreateProforma && onCreateProforma && (
                       <button
                         type="button"
                         onClick={onCreateProforma}

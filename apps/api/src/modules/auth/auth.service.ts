@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../../database/index.js";
 import { signToken } from "./auth.utils.js";
 import type { LoginInput } from "./auth.schema.js";
-import { getPermittedModulesForRole } from "../user/user.constants.js";
+import { getPermittedModulesForRole, resolveUserPermissions, type ModuleAction } from "../user/user.constants.js";
 import { notifyStaffStatusChange, type StaffDutyEvent } from "../staff-management/staff-status-notifier.js";
 
 export type AvailabilityMode = "ONLINE" | "OFFLINE" | "VACATION";
@@ -32,6 +32,7 @@ export interface AuthUserResponse {
     status: string;
   } | null;
   customPermissions?: any;
+  permissions: Record<string, ModuleAction[]>;
   permittedModules: string[];
   dashboardRedirect: string;
 }
@@ -231,6 +232,7 @@ export async function authenticateUser(input: LoginInput): Promise<LoginResult> 
         }
       : null,
     customPermissions: (user as any).customPermissions || null,
+    permissions: resolveUserPermissions(user.role, (user as any).customPermissions, user.organisation?.enabledModules),
     permittedModules: getPermittedModulesForRole(user.role, (user as any).customPermissions, user.organisation?.enabledModules),
     dashboardRedirect,
   };
@@ -287,6 +289,7 @@ export async function getMe(userId: string): Promise<AuthUserResponse> {
         }
       : null,
     customPermissions: (user as any).customPermissions || null,
+    permissions: resolveUserPermissions(user.role, (user as any).customPermissions, user.organisation?.enabledModules),
     permittedModules: getPermittedModulesForRole(user.role, (user as any).customPermissions, user.organisation?.enabledModules),
     dashboardRedirect,
   };

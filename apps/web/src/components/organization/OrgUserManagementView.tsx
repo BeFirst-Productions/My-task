@@ -59,6 +59,7 @@ import {
   type OrgRole,
 } from "@/services/user.service";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/lib/permissions";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -95,6 +96,10 @@ export function OrgUserManagementView({
   onNavigateToCreateUser,
 }: OrgUserManagementViewProps) {
   const { user: currentUser } = useAuth();
+  const { canDo } = usePermissions(currentUser);
+  const canCreateUser = canDo("users", "create");
+  const canEditUser = canDo("users", "edit");
+  const canDeleteUser = canDo("users", "delete");
 
   const [users, setUsers] = useState<UserItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -444,14 +449,16 @@ export function OrgUserManagementView({
             </button>
           </Tooltip>
 
-          <button
-            type="button"
-            onClick={onNavigateToCreateUser ? onNavigateToCreateUser : () => setIsCreateModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 active:scale-95 transition-all shadow-md shadow-amber-500/20"
-          >
-            <UserPlus className="h-4 w-4" />
-            <span>Add Team Member</span>
-          </button>
+          {canCreateUser && (
+            <button
+              type="button"
+              onClick={onNavigateToCreateUser ? onNavigateToCreateUser : () => setIsCreateModalOpen(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 active:scale-95 transition-all shadow-md shadow-amber-500/20"
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>Add Team Member</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -830,6 +837,7 @@ export function OrgUserManagementView({
 
                       {/* Actions with 3-dots menu */}
                       <td className="py-3 px-4 text-right whitespace-nowrap">
+                        {(canEditUser || canDeleteUser) ? (
                         <div className="relative inline-block text-left">
                           <Tooltip content="Actions menu" position="left">
                             <button
@@ -851,20 +859,22 @@ export function OrgUserManagementView({
                               className="absolute right-0 top-full mt-1 w-48 rounded-xl bg-white dark:bg-[#161822] border border-slate-200 dark:border-slate-800 shadow-xl py-1 z-40 animate-in fade-in zoom-in-95 text-left"
                             >
                               {/* Edit Details */}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveDropdownId(null);
-                                  openEditUser(item);
-                                }}
-                                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
-                              >
-                                <Edit2 className="h-3.5 w-3.5 text-amber-500" />
-                                <span>Edit Details</span>
-                              </button>
+                              {canEditUser && (!isSuperAdmin || currentUser?.role === "SUPER_ADMIN") && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveDropdownId(null);
+                                    openEditUser(item);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                                >
+                                  <Edit2 className="h-3.5 w-3.5 text-amber-500" />
+                                  <span>Edit Details</span>
+                                </button>
+                              )}
 
                                 {/* Vacation Toggle (Only for active non-super_admin accounts) */}
-                                {!isSuperAdmin && item.status === "ACTIVE" && (
+                                {canEditUser && !isSuperAdmin && item.status === "ACTIVE" && (
                                   <button
                                     type="button"
                                     disabled={vacationUpdatingId === item.id}
@@ -890,7 +900,7 @@ export function OrgUserManagementView({
                                 )}
 
                                 {/* Suspend or Reactivate (Only for non-super_admin accounts) */}
-                              {!isSuperAdmin && (
+                              {canEditUser && !isSuperAdmin && (
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -921,7 +931,7 @@ export function OrgUserManagementView({
                               )}
 
                               {/* Delete User */}
-                              {!isSuperAdmin && item.id !== currentUser?.id && (
+                              {canDeleteUser && !isSuperAdmin && item.id !== currentUser?.id && (
                                 <>
                                   <div className="my-1 border-t border-slate-100 dark:border-slate-800/80" />
                                   <button
@@ -940,6 +950,9 @@ export function OrgUserManagementView({
                             </div>
                           )}
                         </div>
+                        ) : (
+                          <span className="text-[11px] text-slate-400 italic">View Only</span>
+                        )}
                       </td>
                     </tr>
                   );

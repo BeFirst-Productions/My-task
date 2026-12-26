@@ -26,9 +26,10 @@ import {
   Sliders,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { getAuthHeaders } from "@/services/auth.service";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
-import { getPermittedModulesForRole } from "@/services/user.service";
+import { usePermissions } from "@/lib/permissions";
 import { fetchOrganisationAnalytics, AnalyticsSummaryData } from "@/services/report.service";
 import { fetchClients, ClientData } from "@/services/client.service";
 import { fetchWorkOrders, WorkOrderItemData } from "@/services/work-order.service";
@@ -78,61 +79,14 @@ export function OrgDashboardView({
   onNavigateTab,
 }: OrgDashboardViewProps) {
   const { user } = useAuth();
+  const { isSuperAdmin, hasModule, canDo } = usePermissions(user);
 
-  // Role & Permissions Determination
-  const isSuperAdmin = user?.role === "SUPER_ADMIN" || user?.role === "PLATFORM_OWNER";
-
-  // Dynamic Permitted Set: Base Role + Custom Permissions granted by Super Admin
-  const permittedSet = useMemo(() => {
-    if (isSuperAdmin) {
-      return new Set([
-        "dashboard",
-        "clients",
-        "work_orders",
-        "tasks",
-        "services",
-        "documents",
-        "alerts",
-        "invoices",
-        "reports",
-        "users",
-        "settings",
-        "tokens",
-      ]);
-    }
-
-    const set =
-      user?.permittedModules && user.permittedModules.length > 0
-        ? new Set(user.permittedModules)
-        : new Set(getPermittedModulesForRole(user?.role));
-
-    // Dynamic Super Admin Custom Permissions grant check:
-    // If Super Admin provided custom permissions to any module, immediately unlock that module's dashboard cards & data
-    if (user?.customPermissions && typeof user.customPermissions === "object") {
-      Object.keys(user.customPermissions).forEach((mod) => {
-        const perms = (user.customPermissions as any)[mod];
-        if (Array.isArray(perms) ? perms.length > 0 : Boolean(perms)) {
-          set.add(mod);
-        }
-      });
-    }
-
-    if (user?.role === "ADMIN") {
-      set.add("services");
-    }
-
-    // Ensure SALES_STAFF never gets Tax Invoices access, only Proforma Invoices
-    if (user?.role === "SALES_STAFF") {
-      if (set.has("invoices")) {
-        set.add("proforma");
-        set.delete("invoices");
-      }
-    }
-
-    return set;
-  }, [user, isSuperAdmin]);
-
-  const canAccess = (moduleId: string) => isSuperAdmin || permittedSet.has(moduleId);
+  const canAccess = hasModule;
+  const canCreateClient = canDo("clients", "create");
+  const canCreateProforma = canDo("proforma", "create");
+  const canCreateDoc = canDo("documents", "create");
+  const canListDocs = canDo("documents", "list");
+  const canCreateUser = canDo("users", "create");
 
   // Live State from Real Database APIs
   const [analytics, setAnalytics] = useState<AnalyticsSummaryData | null>(null);
@@ -184,7 +138,10 @@ export function OrgDashboardView({
       // Fetch Real Document Expiry Notifications if permitted
       if (canAccess("documents") || canAccess("alerts")) {
         try {
-          const notifRes = await fetch(`/api/documents/notifications?organisationId=${encodeURIComponent(targetOrg)}`);
+          const notifRes = await fetch(`/api/documents/notifications?organisationId=${encodeURIComponent(targetOrg)}`, {
+            headers: getAuthHeaders(),
+            cache: "no-store",
+          });
           if (notifRes.ok) {
             const notifJson = await notifRes.json();
             if (notifJson.success && notifJson.data?.notifications) {
@@ -565,7 +522,7 @@ export function OrgDashboardView({
       tab: string;
     }> = [];
 
-    if (canAccess("clients")) {
+    if (canCreateClient) {
       list.push({
         id: "client-create",
         label: "+ Client",
@@ -579,7 +536,7 @@ export function OrgDashboardView({
       });
     }
 
-    if (canAccess("proforma") || canAccess("invoices")) {
+    if (canCreateProforma) {
       list.push({
         id: "proforma-create",
         label: "+ Proforma",
@@ -593,7 +550,7 @@ export function OrgDashboardView({
       });
     }
 
-    if (canAccess("work_orders") || canAccess("tasks")) {
+    if (canDo("work_orders", "list")) {
       list.push({
         id: "work-orders",
         label: "Work Orders",
@@ -607,7 +564,7 @@ export function OrgDashboardView({
       });
     }
 
-    if (canAccess("tasks")) {
+    if (canDo("tasks", "list")) {
       list.push({
         id: "task-list",
         label: "My Tasks",
@@ -622,19 +579,21 @@ export function OrgDashboardView({
     }
 
     if (canAccess("documents")) {
-      list.push({
-        id: "doc-create",
-        label: "+ Document",
-        icon: FilePlus,
-        bgLight: "bg-[#faf5ff]",
-        bgDark: "dark:bg-purple-950/30",
-        borderLight: "border-purple-200/80",
-        borderDark: "dark:border-purple-800/40",
-        iconColor: "text-purple-500",
-        tab: "doc-create",
-      });
-      // Vault is hidden from staff roles (STAFF / SALES_STAFF) in Quick Operations
-      if (user?.role !== "STAFF" && user?.role !== "SALES_STAFF") {
+      if (canCreateDoc) {
+        list.push({
+          id: "doc-create",
+          label: "+ Document",
+          icon: FilePlus,
+          bgLight: "bg-[#faf5ff]",
+          bgDark: "dark:bg-purple-950/30",
+          borderLight: "border-purple-200/80",
+          borderDark: "dark:border-purple-800/40",
+          iconColor: "text-purple-500",
+          tab: "doc-create",
+        });
+      }
+      // Vault is hidden from staff roles (STAFF / SALES_STAFF) unless explicitly checking list permission cleanly
+      if (canListDocs && user?.role !== "STAFF" && user?.role !== "SALES_STAFF") {
         list.push({
           id: "doc-list",
           label: "Vault",
@@ -649,7 +608,7 @@ export function OrgDashboardView({
       }
     }
 
-    if (canAccess("users")) {
+    if (canCreateUser) {
       list.push({
         id: "user-create",
         label: "+ Create User",
@@ -1362,13 +1321,15 @@ export function OrgDashboardView({
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   Total Managed Accounts: <strong className="text-slate-900 dark:text-white font-bold">{totalClients}</strong>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab?.("client-create")}
-                  className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
-                >
-                  + Onboard Client &rarr;
-                </button>
+                {canCreateClient && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab?.("client-create")}
+                    className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                  >
+                    + Onboard Client &rarr;
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -1411,13 +1372,15 @@ export function OrgDashboardView({
                     <Building2 className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-700 mb-2" />
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-300">No Clients Found</p>
                     <p className="text-[11px] text-slate-400 mt-1">Get started by onboarding your first corporate client.</p>
-                    <button
-                      type="button"
-                      onClick={() => onNavigateTab?.("client-create")}
-                      className="mt-3 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-xs transition-colors cursor-pointer"
-                    >
-                      + Onboard Client
-                    </button>
+                    {canCreateClient && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigateTab?.("client-create")}
+                        className="mt-3 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                      >
+                        + Onboard Client
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <ResponsiveTableWrapper>

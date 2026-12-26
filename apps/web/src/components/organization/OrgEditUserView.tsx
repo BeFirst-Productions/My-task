@@ -112,7 +112,7 @@ export function OrgEditUserView({
 
   // Selected role
   const [selectedRole, setSelectedRole] = useState<OrgRole>(
-    user.role === "SUPER_ADMIN" || user.role === "ADMIN" || user.role === "STAFF"
+    ["SUPER_ADMIN", "ADMIN", "SALES_STAFF", "ACCOUNTANT", "STAFF"].includes(user.role)
       ? (user.role as OrgRole)
       : "STAFF"
   );

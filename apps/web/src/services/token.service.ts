@@ -123,7 +123,10 @@ export async function fetchOrgTokens(
   if (filter?.category && filter.category !== "ALL") params.set("category", filter.category);
 
   const query = params.toString() ? `?${params.toString()}` : "";
-  const res = await fetch(`/api/tokens/organisation/${encodeURIComponent(orgSubdomain)}${query}`);
+  const res = await fetch(`/api/tokens/organisation/${encodeURIComponent(orgSubdomain)}${query}`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error || "Failed to fetch organisation tokens");
@@ -146,7 +149,10 @@ export async function fetchPlatformTokens(filter?: {
   if (filter?.organisationId) params.set("organisationId", filter.organisationId);
 
   const query = params.toString() ? `?${params.toString()}` : "";
-  const res = await fetch(`/api/tokens/platform${query}`);
+  const res = await fetch(`/api/tokens/platform${query}`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error || "Failed to fetch platform tokens");
@@ -159,7 +165,10 @@ export async function fetchPlatformTokens(filter?: {
  * Fetch single token with full message thread.
  */
 export async function fetchTokenDetails(tokenId: string): Promise<SupportToken> {
-  const res = await fetch(`/api/tokens/${encodeURIComponent(tokenId)}`);
+  const res = await fetch(`/api/tokens/${encodeURIComponent(tokenId)}`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error || "Failed to fetch token details");
@@ -260,7 +269,10 @@ export async function sendTokenMessage(
 export async function fetchDomainEditStatus(
   orgSubdomain: string
 ): Promise<DomainEditStatus> {
-  const res = await fetch(`/api/tokens/domain-status/${encodeURIComponent(orgSubdomain)}`);
+  const res = await fetch(`/api/tokens/domain-status/${encodeURIComponent(orgSubdomain)}`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error || "Failed to check domain status");

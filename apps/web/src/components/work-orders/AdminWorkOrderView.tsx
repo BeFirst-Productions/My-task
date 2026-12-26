@@ -33,6 +33,7 @@ import {
 } from "@/services/work-order.service";
 import { fetchCompanyStaff, StaffMember } from "@/services/task.service";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/lib/permissions";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 
@@ -48,6 +49,8 @@ export function AdminWorkOrderView({
   onSelectClient,
 }: AdminWorkOrderViewProps) {
   const { user } = useAuth();
+  const { canDo } = usePermissions(user);
+  const canAssignWork = canDo("work_orders", "create");
   const [workOrders, setWorkOrders] = useState<WorkOrderItemData[]>([]);
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -414,7 +417,7 @@ export function AdminWorkOrderView({
         </div>
 
         {/* Selected Counter & Multi-Assign Trigger */}
-        {selectedServiceIds.length > 0 && (
+        {canAssignWork && selectedServiceIds.length > 0 && (
           <button
             type="button"
             onClick={() => setIsAssignModalOpen(true)}
@@ -478,14 +481,16 @@ export function AdminWorkOrderView({
               </div>
             </div>
 
-            <button
-              type="button"
-              disabled={walletAnalysis.hasInsufficient}
-              onClick={() => setIsAssignModalOpen(true)}
-              className="px-4 py-2 rounded-xl bg-slate-950 text-white dark:bg-white dark:text-slate-950 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-            >
-              Assign to Available Staff
-            </button>
+            {canAssignWork && (
+              <button
+                type="button"
+                disabled={walletAnalysis.hasInsufficient}
+                onClick={() => setIsAssignModalOpen(true)}
+                className="px-4 py-2 rounded-xl bg-slate-950 text-white dark:bg-white dark:text-slate-950 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+              >
+                Assign to Available Staff
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -871,12 +876,12 @@ export function AdminWorkOrderView({
                       <tr
                         key={order.id}
                         onClick={() => {
-                          if (order.status !== "COMPLETED") {
+                          if (canAssignWork && order.status !== "COMPLETED") {
                             toggleSelectService(order.id);
                           }
                         }}
                         className={`transition-colors select-none ${
-                          order.status !== "COMPLETED" ? "cursor-pointer" : ""
+                          canAssignWork && order.status !== "COMPLETED" ? "cursor-pointer" : ""
                         } hover:bg-slate-50/60 dark:hover:bg-slate-800/30 ${
                           isChecked ? "bg-amber-500/5 dark:bg-amber-500/10" : ""
                         }`}
@@ -886,12 +891,14 @@ export function AdminWorkOrderView({
                           className="py-3.5 px-3 text-center"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => toggleSelectService(order.id)}
-                            className="rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-amber-500 cursor-pointer"
-                          />
+                          {canAssignWork && (
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleSelectService(order.id)}
+                              className="rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-amber-500 cursor-pointer"
+                            />
+                          )}
                         </td>
 
                         {/* Service Task */}
@@ -985,7 +992,7 @@ export function AdminWorkOrderView({
                                   </span>
                                 </div>
                               </div>
-                              {order.status !== "COMPLETED" && (
+                              {canAssignWork && order.status !== "COMPLETED" && (
                                 <div className="relative group inline-flex items-center">
                                   <button
                                     type="button"
@@ -1010,7 +1017,7 @@ export function AdminWorkOrderView({
                                 </div>
                               )}
                             </div>
-                          ) : (
+                          ) : canAssignWork ? (
                             <div className="flex items-center gap-2.5">
                               <div className="relative group inline-flex items-center">
                                 <button
@@ -1052,6 +1059,8 @@ export function AdminWorkOrderView({
                                 </span>
                               </button>
                             </div>
+                          ) : (
+                            <span className="text-xs text-slate-400 italic">Unassigned</span>
                           )}
                         </td>
 

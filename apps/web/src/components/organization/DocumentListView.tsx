@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/lib/permissions";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { getAuthHeaders } from "@/services/auth.service";
@@ -83,6 +84,10 @@ export function DocumentListView({
   onAddNewDocument,
 }: DocumentListViewProps) {
   const { user, setAvailability } = useAuth();
+  const { canDo } = usePermissions(user);
+  const canCreateDoc = canDo("documents", "create");
+  const canEditDoc = canDo("documents", "edit");
+  const canDeleteDoc = canDo("documents", "delete");
   const isStaffOffline = user?.role === "STAFF" && user?.isAvailable === false;
   const [offlineUploadPrompt, setOfflineUploadPrompt] = useState<{
     type: "NEW_DOC" | "QUICK_ADD";
@@ -707,14 +712,16 @@ export function DocumentListView({
           </div>
 
           {/* Add New Document button */}
-          <button
-            type="button"
-            onClick={handleAttemptAddNewDocument}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 active:scale-98 transition-all shrink-0 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add New Document</span>
-          </button>
+          {canCreateDoc && (
+            <button
+              type="button"
+              onClick={handleAttemptAddNewDocument}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 active:scale-98 transition-all shrink-0 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add New Document</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -977,15 +984,17 @@ export function DocumentListView({
                       )}
 
                       {/* "+ Add Document to Company" Action Button */}
-                      <button
-                        type="button"
-                        onClick={() => handleAttemptOpenQuickAdd(grp.companyName, grp.clientId)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500 text-amber-600 hover:text-slate-950 dark:text-amber-400 font-bold text-xs border border-amber-500/20 transition-all cursor-pointer shadow-2xs"
-                        title={`Add another document to ${grp.companyName}`}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>Add Document</span>
-                      </button>
+                      {canCreateDoc && (
+                        <button
+                          type="button"
+                          onClick={() => handleAttemptOpenQuickAdd(grp.companyName, grp.clientId)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500 text-amber-600 hover:text-slate-950 dark:text-amber-400 font-bold text-xs border border-amber-500/20 transition-all cursor-pointer shadow-2xs"
+                          title={`Add another document to ${grp.companyName}`}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Add Document</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -1112,22 +1121,26 @@ export function DocumentListView({
                                         <ExternalLink className="h-3.5 w-3.5" />
                                       </a>
                                     )}
-                                    <button
-                                      type="button"
-                                      onClick={() => handleStartEdit(doc)}
-                                      className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors cursor-pointer"
-                                      title="Edit document"
-                                    >
-                                      <Edit className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setDeletingDoc(doc)}
-                                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
-                                      title="Delete document"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
+                                    {canEditDoc && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleStartEdit(doc)}
+                                        className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors cursor-pointer"
+                                        title="Edit document"
+                                      >
+                                        <Edit className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
+                                    {canDeleteDoc && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setDeletingDoc(doc)}
+                                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                                        title="Delete document"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
                                   </div>
                                 </td>
                               </tr>
@@ -1283,22 +1296,26 @@ export function DocumentListView({
                                 <ExternalLink className="h-3.5 w-3.5" />
                               </a>
                             )}
-                            <button
-                              type="button"
-                              onClick={() => handleStartEdit(doc)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors cursor-pointer"
-                              title="Edit document"
-                            >
-                              <Edit className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeletingDoc(doc)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
-                              title="Delete document"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                            {canEditDoc && (
+                              <button
+                                type="button"
+                                onClick={() => handleStartEdit(doc)}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors cursor-pointer"
+                                title="Edit document"
+                              >
+                                <Edit className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            {canDeleteDoc && (
+                              <button
+                                type="button"
+                                onClick={() => setDeletingDoc(doc)}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                                title="Delete document"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

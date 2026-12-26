@@ -46,6 +46,7 @@ import {
 } from "@/services/report.service";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
+import { usePermissions } from "@/lib/permissions";
 
 interface OrgReportsAnalyticsViewProps {
   orgId?: string;
@@ -169,6 +170,8 @@ export function OrgReportsAnalyticsView({
   orgName = "Business Hub",
   onNavigateTab,
 }: OrgReportsAnalyticsViewProps) {
+  const { canDo } = usePermissions();
+  const canExportReport = canDo("reports", "export");
   const [data, setData] = useState<AnalyticsSummaryData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [timeframe, setTimeframe] = useState<string>("this_year");
@@ -670,6 +673,7 @@ export function OrgReportsAnalyticsView({
           </button>
 
           {/* Export Dropdown */}
+          {canExportReport && (
           <div className="relative shrink-0">
             <button
               type="button"
@@ -704,6 +708,7 @@ export function OrgReportsAnalyticsView({
               </div>
             )}
           </div>
+          )}
         </div>
       </div>
 

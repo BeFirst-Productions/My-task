@@ -20,6 +20,7 @@ import { OrgTokensView } from "@/components/tokens/OrgTokensView";
 import { ShieldAlert, Armchair } from "lucide-react";
 import { getAuthHeaders } from "@/services/auth.service";
 import { extractSubdomainFromHost } from "@/lib/tenant-routing";
+import { usePermissions } from "@/lib/permissions";
 
 // New Workflow Components
 import { ClientCreateView } from "@/components/clients/ClientCreateView";
@@ -57,6 +58,7 @@ function DynamicOrgDashboardContent() {
   const searchParams = useSearchParams();
   const { user, isAuthenticated, isLoading: authLoading, logout, refreshUser } = useAuth();
   const { applyTenantTheme, setCurrentTenant } = useTheme();
+  const { hasModule, canDo } = usePermissions(user);
 
   const slug = (params?.slug as string) || "ibh";
 
@@ -352,12 +354,26 @@ function DynamicOrgDashboardContent() {
     );
   }
 
-  // Check permission for Support Center (tokens module):
-  // Super Admin / Platform Owner always has access; other roles only if explicitly granted by Super Admin
-  const canAccessSupport =
-    user?.role === "SUPER_ADMIN" ||
-    user?.role === "PLATFORM_OWNER" ||
-    Boolean(user?.permittedModules && user.permittedModules.includes("tokens"));
+  const renderRestrictedNotice = (
+    message: string,
+    fallbackTab = "dashboard",
+    fallbackLabel = "Return to Dashboard"
+  ) => (
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
+      <h3 className="text-lg font-bold text-slate-900 dark:text-white">Restricted Access</h3>
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{message}</p>
+      <button
+        type="button"
+        onClick={() => setActiveTab(fallbackTab)}
+        className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
+      >
+        {fallbackLabel}
+      </button>
+    </div>
+  );
+
+  // Check permission for Support Center (tokens module)
+  const canAccessSupport = hasModule("tokens");
 
   const resolvedOrgName = orgData?.companyName || (slug === "ibh" ? "International Business Hub" : `${slug.toUpperCase()} Hub`);
   const resolvedUserName = user?.fullName || orgData?.superAdmin?.fullName || "Super Admin";
@@ -447,30 +463,44 @@ function DynamicOrgDashboardContent() {
               </button>
             </div>
           ) : activeTab === "notifications" ? (
-            <OrgNotificationsView
-              orgName={resolvedOrgName}
-              orgSubdomain={slug}
-              userRole={resolvedRole}
-              userId={user?.id}
-              onNavigateTab={(tab) => setActiveTab(tab)}
-            />
+            hasModule("alerts") ? (
+              <OrgNotificationsView
+                orgName={resolvedOrgName}
+                orgSubdomain={slug}
+                userRole={resolvedRole}
+                userId={user?.id}
+                onNavigateTab={(tab) => setActiveTab(tab)}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to view Notifications & Alerts.")
+            )
           ) : activeTab === "dashboard" ? (
-            <OrgDashboardView
-              orgName={resolvedOrgName}
-              orgSubdomain={slug}
-              orgId={orgData?.id}
-              userRole={resolvedRole}
-              onNavigateTab={(tab) => setActiveTab(tab)}
-            />
+            hasModule("dashboard") ? (
+              <OrgDashboardView
+                orgName={resolvedOrgName}
+                orgSubdomain={slug}
+                orgId={orgData?.id}
+                userRole={resolvedRole}
+                onNavigateTab={(tab) => setActiveTab(tab)}
+              />
+            ) : (
+              renderRestrictedNotice("Dashboard overview is not enabled for your account.", "notifications", "Open Permitted Modules")
+            )
           ) : activeTab === "client-create" ? (
-            <ClientCreateView
-              orgId={orgData?.id}
-              orgSubdomain={slug}
-              onBackToList={() => setActiveTab("client-list")}
-              onClientCreated={() => setActiveTab("client-list")}
-            />
+            canDo("clients", "create") ? (
+              <ClientCreateView
+                orgId={orgData?.id}
+                orgSubdomain={slug}
+                onBackToList={() => setActiveTab("client-list")}
+                onClientCreated={() => setActiveTab("client-list")}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to onboard or create new clients.")
+            )
           ) : activeTab === "client-list" || activeTab === "clients" ? (
-            selectedClientId ? (
+            !canDo("clients", "list") ? (
+              renderRestrictedNotice("You do not have permission to view the Client Directory.")
+            ) : selectedClientId ? (
               <ClientDetailDashboardView
                 clientId={selectedClientId}
                 onBack={() => handleSelectClient(null)}
@@ -485,7 +515,9 @@ function DynamicOrgDashboardContent() {
               />
             )
           ) : activeTab === "work-orders" ? (
-            user?.role === "STAFF" ? (
+            !canDo("work_orders", "list") ? (
+              renderRestrictedNotice("You do not have permission to view Work Orders.")
+            ) : user?.role === "STAFF" ? (
               <StaffWorkOrderView
                 orgId={orgData?.id}
                 orgSubdomain={slug}
@@ -505,13 +537,7 @@ function DynamicOrgDashboardContent() {
               />
             )
           ) : activeTab === "proforma-create" ? (
-            user?.role === "SUPER_ADMIN" ||
-            user?.role === "PLATFORM_OWNER" ||
-            user?.role === "ADMIN" ||
-            user?.role === "ACCOUNTANT" ||
-            user?.role === "SALES_STAFF" ||
-            user?.permittedModules?.includes("proforma") ||
-            user?.permittedModules?.includes("invoices") ? (
+            canDo("proforma", "create") ? (
               <ProformaCreateView
                 orgId={orgData?.id}
                 orgSubdomain={slug}
@@ -519,86 +545,44 @@ function DynamicOrgDashboardContent() {
                 onCreated={() => setActiveTab("proforma")}
               />
             ) : (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Restricted Access
-                </h3>
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  You do not have permission to create Proforma Invoices.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("dashboard")}
-                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
-                >
-                  Return to Dashboard
-                </button>
-              </div>
+              renderRestrictedNotice("You do not have permission to create Proforma Invoices.")
             )
           ) : activeTab === "proforma" ? (
-            user?.role === "SUPER_ADMIN" ||
-            user?.role === "PLATFORM_OWNER" ||
-            user?.role === "ADMIN" ||
-            user?.role === "ACCOUNTANT" ||
-            user?.role === "SALES_STAFF" ||
-            user?.permittedModules?.includes("proforma") ||
-            user?.permittedModules?.includes("invoices") ? (
+            canDo("proforma", "list") ? (
               <ProformaListView
                 orgId={orgData?.id}
                 orgSubdomain={slug}
                 onCreateProforma={() => setActiveTab("proforma-create")}
               />
             ) : (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Restricted Access
-                </h3>
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  You do not have permission to access Proforma Invoices.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("dashboard")}
-                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
-                >
-                  Return to Dashboard
-                </button>
-              </div>
+              renderRestrictedNotice("You do not have permission to access Proforma Invoices.")
             )
-          ) : activeTab === "invoice-create" || activeTab === "invoices" ? (
-            user?.role === "SALES_STAFF" ||
-            !(
-              user?.role === "SUPER_ADMIN" ||
-              user?.role === "PLATFORM_OWNER" ||
-              user?.role === "ADMIN" ||
-              user?.permittedModules?.includes("invoices")
-            ) ? (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Restricted Access
-                </h3>
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  {user?.role === "SALES_STAFF"
-                    ? "Tax Invoices are restricted for Sales Staff. Only Proforma Invoices are permitted for your role."
-                    : "You do not have permission to access Tax Invoices."}
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveTab(user?.role === "SALES_STAFF" ? "proforma" : "dashboard")
-                  }
-                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
-                >
-                  {user?.role === "SALES_STAFF" ? "Open Proforma Invoices" : "Return to Dashboard"}
-                </button>
-              </div>
-            ) : activeTab === "invoice-create" ? (
+          ) : activeTab === "invoice-create" ? (
+            user?.role === "SALES_STAFF" || !canDo("invoices", "create") ? (
+              renderRestrictedNotice(
+                user?.role === "SALES_STAFF"
+                  ? "Tax Invoices are restricted for Sales Staff. Only Proforma Invoices are permitted for your role."
+                  : "You do not have permission to create Tax Invoices.",
+                user?.role === "SALES_STAFF" ? "proforma" : "dashboard",
+                user?.role === "SALES_STAFF" ? "Open Proforma Invoices" : "Return to Dashboard"
+              )
+            ) : (
               <InvoiceCreateView
                 orgId={orgData?.id}
                 orgSubdomain={slug}
                 onBack={() => setActiveTab("invoices")}
                 onCreated={() => setActiveTab("invoices")}
               />
+            )
+          ) : activeTab === "invoices" ? (
+            user?.role === "SALES_STAFF" || !canDo("invoices", "list") ? (
+              renderRestrictedNotice(
+                user?.role === "SALES_STAFF"
+                  ? "Tax Invoices are restricted for Sales Staff. Only Proforma Invoices are permitted for your role."
+                  : "You do not have permission to access Tax Invoices.",
+                user?.role === "SALES_STAFF" ? "proforma" : "dashboard",
+                user?.role === "SALES_STAFF" ? "Open Proforma Invoices" : "Return to Dashboard"
+              )
             ) : (
               <InvoiceListView
                 orgId={orgData?.id}
@@ -608,54 +592,58 @@ function DynamicOrgDashboardContent() {
               />
             )
           ) : activeTab === "doc-create" ? (
-            <DocumentCreateView
-              orgId={orgData?.id}
-              orgName={resolvedOrgName}
-              orgSubdomain={slug}
-              onBackToList={() => setActiveTab("doc-list")}
-              onSuccess={() => setActiveTab("doc-list")}
-            />
+            canDo("documents", "create") ? (
+              <DocumentCreateView
+                orgId={orgData?.id}
+                orgName={resolvedOrgName}
+                orgSubdomain={slug}
+                onBackToList={() => setActiveTab("doc-list")}
+                onSuccess={() => setActiveTab("doc-list")}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to create or upload documents.")
+            )
           ) : activeTab === "doc-list" ? (
-            <DocumentListView
-              orgId={orgData?.id}
-              orgName={resolvedOrgName}
-              orgSubdomain={slug}
-              onAddNewDocument={() => setActiveTab("doc-create")}
-            />
-          ) : activeTab === "task-create" && user?.role === "STAFF" ? (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                Restricted Access
-              </h3>
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                Task creation and team assignment are restricted to administrators.
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveTab("task-list")}
-                className="mt-4 px-4 py-2 rounded-xl bg-[#b85817] hover:bg-[#a14b12] text-xs font-bold text-white transition-colors shadow-sm"
-              >
-                Return to My Tasks
-              </button>
-            </div>
+            canDo("documents", "list") ? (
+              <DocumentListView
+                orgId={orgData?.id}
+                orgName={resolvedOrgName}
+                orgSubdomain={slug}
+                onAddNewDocument={() => setActiveTab("doc-create")}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to view the Document Directory.")
+            )
           ) : activeTab === "task-create" ? (
-            <>
-              <TaskListView
-                orgId={orgData?.id}
-                orgName={resolvedOrgName}
-                orgSubdomain={slug}
-                onAddNewTask={() => setActiveTab("task-create")}
-              />
-              <TaskCreateView
-                orgId={orgData?.id}
-                orgSubdomain={slug}
-                orgName={resolvedOrgName}
-                onBackToList={() => setActiveTab("task-list")}
-                onTaskCreated={() => setActiveTab("task-list")}
-              />
-            </>
+            user?.role === "STAFF" || !canDo("tasks", "create") ? (
+              renderRestrictedNotice(
+                "You do not have permission to create or assign tasks.",
+                canDo("tasks", "list") ? "task-list" : "dashboard",
+                canDo("tasks", "list") ? "Return to Tasks" : "Return to Dashboard"
+              )
+            ) : (
+              <>
+                {canDo("tasks", "list") && (
+                  <TaskListView
+                    orgId={orgData?.id}
+                    orgName={resolvedOrgName}
+                    orgSubdomain={slug}
+                    onAddNewTask={() => setActiveTab("task-create")}
+                  />
+                )}
+                <TaskCreateView
+                  orgId={orgData?.id}
+                  orgSubdomain={slug}
+                  orgName={resolvedOrgName}
+                  onBackToList={() => setActiveTab("task-list")}
+                  onTaskCreated={() => setActiveTab("task-list")}
+                />
+              </>
+            )
           ) : activeTab === "task-list" || activeTab === "tasks" ? (
-            user?.role === "STAFF" ? (
+            !canDo("tasks", "list") && !(user?.role === "STAFF" && canDo("work_orders", "list")) ? (
+              renderRestrictedNotice("You do not have permission to view Intake & Tasks.")
+            ) : user?.role === "STAFF" ? (
               <StaffWorkOrderView
                 orgId={orgData?.id}
                 orgSubdomain={slug}
@@ -669,7 +657,7 @@ function DynamicOrgDashboardContent() {
               />
             )
           ) : activeTab === "staff-management" || activeTab === "staff" ? (
-            user?.role === "SUPER_ADMIN" || user?.role === "ADMIN" || user?.role === "PLATFORM_OWNER" ? (
+            canDo("staff", "list") ? (
               <StaffManagementView
                 orgId={orgData?.id}
                 orgSubdomain={slug}
@@ -677,41 +665,39 @@ function DynamicOrgDashboardContent() {
                 onNavigateTab={(tab) => setActiveTab(tab)}
               />
             ) : (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Restricted Access
-                </h3>
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  Staff Management is restricted to administrators and super administrators.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("dashboard")}
-                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
-                >
-                  Return to Dashboard
-                </button>
-              </div>
+              renderRestrictedNotice("You do not have permission to access Staff Management.")
             )
           ) : activeTab === "services" || activeTab === "service-management" ? (
-            <ServiceManageView
-              orgId={orgData?.id}
-              orgSubdomain={slug}
-              orgName={resolvedOrgName}
-            />
+            hasModule("services") ? (
+              <ServiceManageView
+                orgId={orgData?.id}
+                orgSubdomain={slug}
+                orgName={resolvedOrgName}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to access Service Management.")
+            )
           ) : activeTab === "user-create" ? (
-            <OrgCreateUserView
-              orgName={resolvedOrgName}
-              orgSubdomain={slug}
-              onBack={() => setActiveTab("user-list")}
-              onSuccess={() => setActiveTab("user-list")}
-            />
+            canDo("users", "create") ? (
+              <OrgCreateUserView
+                orgName={resolvedOrgName}
+                orgSubdomain={slug}
+                onBack={() => setActiveTab("user-list")}
+                onSuccess={() => setActiveTab("user-list")}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to onboard or create users.")
+            )
           ) : activeTab === "user-list" || activeTab === "user-management" ? (
-            <OrgUserManagementView
-              orgName={resolvedOrgName}
-              orgSubdomain={slug}
-              onNavigateToCreateUser={() => setActiveTab("user-create")}
-            />
+            canDo("users", "list") ? (
+              <OrgUserManagementView
+                orgName={resolvedOrgName}
+                orgSubdomain={slug}
+                onNavigateToCreateUser={() => setActiveTab("user-create")}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to view User Management.")
+            )
           ) : activeTab === "tokens" ? (
             canAccessSupport ? (
               <OrgTokensView
@@ -721,37 +707,31 @@ function DynamicOrgDashboardContent() {
                 initialTokenId={activeTokenId}
               />
             ) : (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Access Restricted
-                </h3>
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  The Support Center module is restricted to Super Admin or users granted permission by Super Admin.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("dashboard")}
-                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-sm cursor-pointer"
-                >
-                  Return to Dashboard
-                </button>
-              </div>
+              renderRestrictedNotice("The Support Center module is restricted to Super Admin or users granted permission by Super Admin.")
             )
           ) : activeTab === "reports" || activeTab === "analytics" ? (
-            <OrgReportsAnalyticsView
-              orgId={orgData?.id}
-              orgSubdomain={slug}
-              orgName={resolvedOrgName}
-              onNavigateTab={(tab) => setActiveTab(tab)}
-            />
+            hasModule("reports") ? (
+              <OrgReportsAnalyticsView
+                orgId={orgData?.id}
+                orgSubdomain={slug}
+                orgName={resolvedOrgName}
+                onNavigateTab={(tab) => setActiveTab(tab)}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to view Reports & Analytics.")
+            )
           ) : activeTab === "settings" ? (
-            <SettingsModule
-              scope="ORGANISATION"
-              orgSubdomain={slug}
-              orgId={orgData?.id}
-              initialOrgName={resolvedOrgName}
-              onBackToDashboard={() => setActiveTab("dashboard")}
-            />
+            hasModule("settings") ? (
+              <SettingsModule
+                scope="ORGANISATION"
+                orgSubdomain={slug}
+                orgId={orgData?.id}
+                initialOrgName={resolvedOrgName}
+                onBackToDashboard={() => setActiveTab("dashboard")}
+              />
+            ) : (
+              renderRestrictedNotice("You do not have permission to access Organisation Settings.")
+            )
           ) : (
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#12141c] p-8 text-center max-w-xl mx-auto my-12 shadow-sm">
               <h3 className="text-lg font-bold text-slate-900 dark:text-white capitalize">

@@ -102,6 +102,8 @@ export interface SettingData {
   updatedAt: string;
 }
 
+import { getAuthHeaders } from "./auth.service";
+
 export type UpdateSettingPayload = Partial<Omit<SettingData, "id" | "scope" | "organisationId" | "createdAt" | "updatedAt">>;
 
 function getApiBaseUrl(): string {
@@ -134,7 +136,7 @@ export async function updatePlatformSetting(payload: UpdateSettingPayload): Prom
   const base = getApiBaseUrl();
   const res = await fetch(`${base}/api/settings/platform`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(payload),
   });
   const json = await res.json();
@@ -170,7 +172,7 @@ export async function updateOrganisationSetting(
   const base = getApiBaseUrl();
   const res = await fetch(`${base}/api/settings/organisation/${encodeURIComponent(idOrSubdomain)}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(payload),
   });
   const json = await res.json();

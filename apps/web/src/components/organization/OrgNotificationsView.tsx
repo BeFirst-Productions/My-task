@@ -53,6 +53,8 @@ import {
   SystemNotificationItem,
 } from "@/services/token.service";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { getAuthHeaders } from "@/services/auth.service";
+import { usePermissions } from "@/lib/permissions";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 
 export interface DocumentExpiryNotification {
@@ -98,6 +100,10 @@ export function OrgNotificationsView({
   userId,
   onNavigateTab,
 }: OrgNotificationsViewProps) {
+  const { canDo } = usePermissions();
+  const canDismissAlerts = canDo("alerts", "dismiss");
+  const canResendAlerts = canDo("alerts", "edit") || canDo("documents", "edit");
+
   // 1. Active Category Tab State
   const [activeCategory, setActiveCategory] = useState<NotificationCategoryTab>("DOCS");
 
@@ -234,7 +240,8 @@ export function OrgNotificationsView({
   const loadDocNotifications = useCallback(async () => {
     try {
       const res = await fetch(
-        `/api/documents/notifications?organisationId=${encodeURIComponent(orgSubdomain || "ibh")}`
+        `/api/documents/notifications?organisationId=${encodeURIComponent(orgSubdomain || "ibh")}`,
+        { headers: getAuthHeaders(), cache: "no-store" }
       );
       if (res.ok) {
         const json = await res.json();
@@ -1334,7 +1341,7 @@ export function OrgNotificationsView({
             )}
 
             {/* Clear Selected Action */}
-            {selectedRowIds.length > 0 && (
+            {canDismissAlerts && selectedRowIds.length > 0 && (
               <button
                 type="button"
                 onClick={() => setClearConfirmModal({ open: true, target: "SELECTED" })}
@@ -1346,7 +1353,7 @@ export function OrgNotificationsView({
             )}
 
             {/* Separate Clear Button For Each Section (No global button) */}
-            {activeCategory === "DOCS" && docNotifications.length > 0 && (
+            {canDismissAlerts && activeCategory === "DOCS" && docNotifications.length > 0 && (
               <button
                 type="button"
                 onClick={() => setClearConfirmModal({ open: true, target: "DOCS" })}
@@ -1358,7 +1365,7 @@ export function OrgNotificationsView({
               </button>
             )}
 
-            {activeCategory === "TASKS" && taskNotifications.length > 0 && (
+            {canDismissAlerts && activeCategory === "TASKS" && taskNotifications.length > 0 && (
               <button
                 type="button"
                 onClick={() => setClearConfirmModal({ open: true, target: "TASKS" })}
@@ -1370,7 +1377,7 @@ export function OrgNotificationsView({
               </button>
             )}
 
-            {activeCategory === "SUPPORT" && supportNotifications.length > 0 && (
+            {canDismissAlerts && activeCategory === "SUPPORT" && supportNotifications.length > 0 && (
               <button
                 type="button"
                 onClick={() => setClearConfirmModal({ open: true, target: "SUPPORT" })}
@@ -1382,7 +1389,7 @@ export function OrgNotificationsView({
               </button>
             )}
 
-            {activeCategory === "CLIENT_DISPATCHES" && clientTotalCount > 0 && (
+            {canDismissAlerts && activeCategory === "CLIENT_DISPATCHES" && clientTotalCount > 0 && (
               <button
                 type="button"
                 onClick={() => setClearConfirmModal({ open: true, target: "CLIENT_DISPATCHES" })}
@@ -1526,22 +1533,24 @@ export function OrgNotificationsView({
                                     <ExternalLink className="h-3.5 w-3.5" />
                                   </a>
                                 )}
-                                <button
-                                  type="button"
-                                  onClick={(e) =>
-                                    handleRequestDeleteSingle(
-                                      doc.id,
-                                      "DOC",
-                                      doc.documentName,
-                                      `${doc.companyName} • ${doc.assignedPerson}`,
-                                      e
-                                    )
-                                  }
-                                  className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
-                                  title="Delete notification"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
+                                {canDismissAlerts && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) =>
+                                      handleRequestDeleteSingle(
+                                        doc.id,
+                                        "DOC",
+                                        doc.documentName,
+                                        `${doc.companyName} • ${doc.assignedPerson}`,
+                                        e
+                                      )
+                                    }
+                                    className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
+                                    title="Delete notification"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -1647,22 +1656,24 @@ export function OrgNotificationsView({
                                     <Check className="h-3.5 w-3.5" />
                                   </button>
                                 )}
-                                <button
-                                  type="button"
-                                  onClick={(e) =>
-                                    handleRequestDeleteSingle(
-                                      task.id,
-                                      "TASK",
-                                      task.title,
-                                      task.message,
-                                      e
-                                    )
-                                  }
-                                  className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
-                                  title="Delete task notification"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
+                                {canDismissAlerts && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) =>
+                                      handleRequestDeleteSingle(
+                                        task.id,
+                                        "TASK",
+                                        task.title,
+                                        task.message,
+                                        e
+                                      )
+                                    }
+                                    className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
+                                    title="Delete task notification"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -1756,22 +1767,24 @@ export function OrgNotificationsView({
                             </td>
                             <td className="py-3 px-3 text-right">
                               <div className="inline-flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                                <button
-                                  type="button"
-                                  onClick={(e) =>
-                                    handleRequestDeleteSingle(
-                                      supp.id,
-                                      "SUPPORT",
-                                      supp.title,
-                                      supp.message,
-                                      e
-                                    )
-                                  }
-                                  className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
-                                  title="Delete support notification"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
+                                {canDismissAlerts && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) =>
+                                      handleRequestDeleteSingle(
+                                        supp.id,
+                                        "SUPPORT",
+                                        supp.title,
+                                        supp.message,
+                                        e
+                                      )
+                                    }
+                                    className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
+                                    title="Delete support notification"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -1875,28 +1888,30 @@ export function OrgNotificationsView({
                             </td>
                             <td className="py-3 px-3 text-right">
                               <div className="inline-flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                                <button
-                                  type="button"
-                                  onClick={(e) =>
-                                    handleRequestDeleteSingle(
-                                      item.raw.id,
-                                      item.category === "DOCS"
-                                        ? "DOC"
-                                        : item.category === "TASKS"
-                                        ? "TASK"
-                                        : item.category === "SUPPORT"
-                                        ? "SUPPORT"
-                                        : "CLIENT",
-                                      item.title,
-                                      item.subtitle,
-                                      e
-                                    )
-                                  }
-                                  className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
-                                  title="Delete notification"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
+                                {canDismissAlerts && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) =>
+                                      handleRequestDeleteSingle(
+                                        item.raw.id,
+                                        item.category === "DOCS"
+                                          ? "DOC"
+                                          : item.category === "TASKS"
+                                          ? "TASK"
+                                          : item.category === "SUPPORT"
+                                          ? "SUPPORT"
+                                          : "CLIENT",
+                                        item.title,
+                                        item.subtitle,
+                                        e
+                                      )
+                                    }
+                                    className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
+                                    title="Delete notification"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -2033,7 +2048,7 @@ export function OrgNotificationsView({
                             </td>
                             <td className="py-3 px-3 text-right">
                               <div className="inline-flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                                {item.channel === "WhatsApp" && (
+                                {canResendAlerts && item.channel === "WhatsApp" && (
                                   <button
                                     type="button"
                                     onClick={async (e) => {
@@ -2051,22 +2066,24 @@ export function OrgNotificationsView({
                                     <RefreshCw className="h-3.5 w-3.5" />
                                   </button>
                                 )}
-                                <button
-                                  type="button"
-                                  onClick={(e) =>
-                                    handleRequestDeleteSingle(
-                                      item.id,
-                                      "CLIENT",
-                                      item.clientName,
-                                      `${item.documentType} • ${item.documentNumber}`,
-                                      e
-                                    )
-                                  }
-                                  className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
-                                  title="Delete notification"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
+                                {canDismissAlerts && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) =>
+                                      handleRequestDeleteSingle(
+                                        item.id,
+                                        "CLIENT",
+                                        item.clientName,
+                                        `${item.documentType} • ${item.documentNumber}`,
+                                        e
+                                      )
+                                    }
+                                    className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition-colors"
+                                    title="Delete notification"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -2117,36 +2134,38 @@ export function OrgNotificationsView({
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#181a24]">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Notification Details</h3>
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    if (activeDetails) {
-                      const itemTitle =
-                        "title" in activeDetails
-                          ? (activeDetails as any).title
-                          : "documentName" in activeDetails
-                          ? (activeDetails as any).documentName
-                          : (activeDetails as any).clientName;
-                      const itemSub =
-                        "message" in activeDetails
-                          ? (activeDetails as any).message
-                          : "companyName" in activeDetails
-                          ? (activeDetails as any).companyName
-                          : (activeDetails as any).documentType;
-                      handleRequestDeleteSingle(
-                        activeDetails.id,
-                        selectedNotificationType || "DOC",
-                        itemTitle,
-                        itemSub,
-                        e
-                      );
-                    }
-                  }}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                  title="Delete this notification"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                {canDismissAlerts && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (activeDetails) {
+                        const itemTitle =
+                          "title" in activeDetails
+                            ? (activeDetails as any).title
+                            : "documentName" in activeDetails
+                            ? (activeDetails as any).documentName
+                            : (activeDetails as any).clientName;
+                        const itemSub =
+                          "message" in activeDetails
+                            ? (activeDetails as any).message
+                            : "companyName" in activeDetails
+                            ? (activeDetails as any).companyName
+                            : (activeDetails as any).documentType;
+                        handleRequestDeleteSingle(
+                          activeDetails.id,
+                          selectedNotificationType || "DOC",
+                          itemTitle,
+                          itemSub,
+                          e
+                        );
+                      }
+                    }}
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                    title="Delete this notification"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setDetailsPanelOpen(false)}

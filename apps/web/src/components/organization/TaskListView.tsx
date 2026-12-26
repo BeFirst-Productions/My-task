@@ -36,6 +36,7 @@ import { TaskEditModal } from "./TaskEditModal";
 import { TaskCreateModal } from "./TaskCreateView";
 import { TaskDetailModal } from "./TaskDetailModal";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/lib/permissions";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 
@@ -59,13 +60,19 @@ export function TaskListView({
   onUpdateTaskStatus,
 }: TaskListViewProps) {
   const { user } = useAuth();
+  const { canDo } = usePermissions(user);
+  const canCreateTask = canDo("tasks", "create");
+  const canEditTask = canDo("tasks", "edit");
+  const canDeleteTask = canDo("tasks", "delete");
   const isStaff = Boolean(
     user &&
     user.role !== "SUPER_ADMIN" &&
     user.role !== "PLATFORM_OWNER" &&
-    user.role !== "ADMIN"
+    user.role !== "ADMIN" &&
+    !canCreateTask &&
+    !canEditTask &&
+    !canDeleteTask
   );
-  const isSalesStaff = user?.role === "SALES_STAFF";
 
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
@@ -262,7 +269,7 @@ export function TaskListView({
   };
 
   const handleEditTask = (task: TaskItem) => {
-    if (isSalesStaff) return;
+    if (!canEditTask) return;
     if (task.status === "Completed") {
       setActionFeedback({
         type: "error",
@@ -291,7 +298,7 @@ export function TaskListView({
   };
 
   const handleRequestDelete = (task: TaskItem) => {
-    if (isSalesStaff) return;
+    if (!canDeleteTask) return;
     setDeletingTask(task);
     setDeleteError(null);
     setActiveMenuId(null);
@@ -366,7 +373,7 @@ export function TaskListView({
           </p>
         </div>
 
-        {!isStaff && (
+        {canCreateTask && (
           <button
             type="button"
             onClick={() => setIsCreateModalOpen(true)}
@@ -737,8 +744,8 @@ export function TaskListView({
                             <Eye className="h-3.5 w-3.5" />
                           </button>
 
-                          {/* Quick Edit Action Button (Only for non-completed tasks and non-sales staff) */}
-                          {!isSalesStaff && task.status !== "Completed" && (
+                          {/* Quick Edit Action Button */}
+                          {canEditTask && task.status !== "Completed" && (
                             <button
                               type="button"
                               onClick={() => handleEditTask(task)}
@@ -749,8 +756,8 @@ export function TaskListView({
                             </button>
                           )}
 
-                          {/* Quick Delete Action Button (Hidden when task is Completed or for sales staff) */}
-                          {!isSalesStaff && task.status !== "Completed" && (
+                          {/* Quick Delete Action Button */}
+                          {canDeleteTask && task.status !== "Completed" && (
                             <button
                               type="button"
                               onClick={() => handleRequestDelete(task)}
@@ -761,8 +768,8 @@ export function TaskListView({
                             </button>
                           )}
 
-                          {/* More Options Dropdown Trigger (Removed when task is Completed) */}
-                          {task.status !== "Completed" && (
+                          {/* More Options Dropdown Trigger */}
+                          {canEditTask && task.status !== "Completed" && (
                             <div className="relative inline-block text-left">
                               <button
                                 type="button"
@@ -903,7 +910,7 @@ export function TaskListView({
       </div>
 
       {/* Delete Task Confirmation Modal */}
-      {!isSalesStaff && deletingTask && (
+      {canDeleteTask && deletingTask && (
         <ConfirmationModal
           isOpen={!!deletingTask}
           onClose={() => {
@@ -959,7 +966,7 @@ export function TaskListView({
         task={viewingTask}
         onClose={() => setViewingTask(null)}
         onEdit={
-          !isSalesStaff
+          canEditTask
             ? (task) => {
                 setViewingTask(null);
                 handleEditTask(task);
@@ -969,7 +976,7 @@ export function TaskListView({
       />
 
       {/* Edit Task Modal */}
-      {!isSalesStaff && (
+      {canEditTask && (
         <TaskEditModal
           isOpen={!!editingTask}
           task={editingTask}

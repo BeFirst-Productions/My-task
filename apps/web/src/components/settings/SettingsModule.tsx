@@ -63,6 +63,7 @@ import {
 import { RaiseTokenModal } from "@/components/tokens/RaiseTokenModal";
 import { TokenDetailModal } from "@/components/tokens/TokenDetailModal";
 import { WhatsAppCloudApiHub } from "./WhatsAppCloudApiHub";
+import { usePermissions } from "@/lib/permissions";
 import { useTheme, ThemeMode } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import { useLiveSync } from "@/context/LiveSyncContext";
@@ -184,6 +185,11 @@ export function SettingsModule({
   initialOrgName,
   onBackToDashboard,
 }: SettingsModuleProps) {
+  const isPlatform = scope === "PLATFORM";
+  const { user } = useAuth();
+  const { canDo } = usePermissions(user);
+  const canEditSettings = isPlatform || canDo("settings", "edit");
+
   const [activeCategory, setActiveCategory] = useState<
     "general" | "time-date" | "invoice" | "customization" | "notifications" | "expiry" | "security"
   >("general");
@@ -620,8 +626,6 @@ export function SettingsModule({
     );
   }
 
-  const isPlatform = scope === "PLATFORM";
-
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 font-sans select-none overflow-hidden">
       {/* Top Main Heading & Floating Action Bar (Fixed at top) */}
@@ -679,24 +683,31 @@ export function SettingsModule({
               {errorMsg}
             </span>
           )}
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 hover:shadow-amber-500/35 transition-all disabled:opacity-50"
-          >
-            {saving ? (
-              <>
-                <RefreshCw className="h-4 w-4 animate-spin" />
-                <span>Saving...</span>
-              </>
-            ) : (
-              <>
-                <Save className="h-4 w-4" />
-                <span>Save Changes</span>
-              </>
-            )}
-          </button>
+          {canEditSettings ? (
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 hover:shadow-amber-500/35 transition-all disabled:opacity-50"
+            >
+              {saving ? (
+                <>
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                  <span>Saving Changes...</span>
+                </>
+              ) : (
+                <>
+                  <Save className="h-4 w-4" />
+                  <span>Save Changes</span>
+                </>
+              )}
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+              <Lock className="h-3.5 w-3.5" />
+              <span>View Only</span>
+            </span>
+          )}
         </div>
       </div>
 

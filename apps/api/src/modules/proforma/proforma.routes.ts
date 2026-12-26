@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { authenticate } from "../../middleware/auth.middleware.js";
+import { authenticate, requirePermission } from "../../middleware/auth.middleware.js";
 import {
   listProformasHandler,
   getProformaByIdHandler,
@@ -10,8 +10,21 @@ import {
 export async function proformaRoutes(fastify: FastifyInstance) {
   fastify.addHook("preHandler", authenticate);
 
-  fastify.get("/", listProformasHandler);
-  fastify.post("/", createProformaHandler);
-  fastify.get("/:id", getProformaByIdHandler);
-  fastify.delete("/:id", deleteProformaHandler);
+  const canList = requirePermission([
+    { module: "proforma", action: "list" },
+    { module: "invoices", action: "list" },
+  ]);
+  const canCreate = requirePermission([
+    { module: "proforma", action: "create" },
+    { module: "invoices", action: "create" },
+  ]);
+  const canDelete = requirePermission([
+    { module: "proforma", action: "delete" },
+    { module: "invoices", action: "delete" },
+  ]);
+
+  fastify.get<any>("/", { preHandler: [canList] }, listProformasHandler);
+  fastify.post<any>("/", { preHandler: [canCreate] }, createProformaHandler);
+  fastify.get<any>("/:id", { preHandler: [canList] }, getProformaByIdHandler);
+  fastify.delete<any>("/:id", { preHandler: [canDelete] }, deleteProformaHandler);
 }

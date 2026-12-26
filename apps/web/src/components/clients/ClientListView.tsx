@@ -38,6 +38,7 @@ import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { ResponsiveTableWrapper, type TableScrollMetrics } from "@/components/ui/ResponsiveTableWrapper";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/lib/permissions";
 import { useLiveSync } from "@/context/LiveSyncContext";
 
 const CLIENTS_PER_PAGE = 10;
@@ -74,28 +75,13 @@ export function ClientListView({
   onSelectClient,
 }: ClientListViewProps) {
   const { user } = useAuth();
-  const effectiveRole = userRoleProp || user?.role;
+  const { canDo } = usePermissions(user);
 
-  // Role-based permissions:
-  // - SUPER_ADMIN & PLATFORM_OWNER: Entire unconstrained access (both Proforma and Client Actions)
-  // - ADMIN: Full management access (both Proforma and Client Actions)
-  // - ACCOUNTANT: Financial management (Proforma & Client Dashboard access for Wallet Top-Up and Convert to Work)
-  // - SALES_STAFF: Intake & commercial quotes (Proforma generation/preview, but NO Client Dashboard)
-  // - STAFF: Operational task execution only (neither proforma nor dashboard)
-  const isSuperAdmin = effectiveRole === "SUPER_ADMIN" || effectiveRole === "PLATFORM_OWNER";
-  const isAdmin = effectiveRole === "ADMIN";
-  const isSalesStaff = effectiveRole === "SALES_STAFF";
-  const isAccountant = effectiveRole === "ACCOUNTANT";
-
-  // Dashboard & actions access check:
-  // Super Admin, Platform Owner, Admin, and Accountant (Accounts Manager) have client dashboard access
-  const canAccessDashboard = effectiveRole ? (isSuperAdmin || isAdmin || isAccountant) : true;
-  const canEditClient = effectiveRole ? (isSuperAdmin || isAdmin) : true;
-  const canDeleteClient = effectiveRole ? (isSuperAdmin || isAdmin) : true;
-
-  // Proforma invoice management access:
-  // Super Admin, Admin, Sales Staff, and Accountant can generate & view proforma invoices
-  const canManageProforma = effectiveRole ? (isSuperAdmin || isAdmin || isSalesStaff || isAccountant) : true;
+  const canCreateClient = canDo("clients", "create");
+  const canAccessDashboard = canDo("clients", "list");
+  const canEditClient = canDo("clients", "edit");
+  const canDeleteClient = canDo("clients", "delete");
+  const canManageProforma = canDo("proforma", "create") || canDo("proforma", "list");
 
   const [clients, setClients] = useState<ClientData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -442,14 +428,16 @@ export function ClientListView({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onAddNewClient}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 active:scale-98 transition-all shrink-0 cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          <span>New Client & Service Intake</span>
-        </button>
+        {canCreateClient && (
+          <button
+            type="button"
+            onClick={onAddNewClient}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 active:scale-98 transition-all shrink-0 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>New Client & Service Intake</span>
+          </button>
+        )}
       </div>
 
       {/* Feedback Toast Notification */}
@@ -537,7 +525,7 @@ export function ClientListView({
                 )}
                 {canAccessDashboard && (
                   <th
-                    className={`py-3 px-3 ${isAccountant ? "min-w-[125px]" : "min-w-[78px]"} text-center whitespace-nowrap md:sticky md:right-0 md:z-20 bg-slate-50 dark:bg-[#161924] transition-shadow ${
+                    className={`py-3 px-3 ${!(canEditClient || canDeleteClient) ? "min-w-[125px]" : "min-w-[78px]"} text-center whitespace-nowrap md:sticky md:right-0 md:z-20 bg-slate-50 dark:bg-[#161924] transition-shadow ${
                       scrollMetrics.canScrollRight
                         ? "md:shadow-[-4px_0_10px_-4px_rgba(15,23,42,0.18)] dark:md:shadow-[-4px_0_12px_-4px_rgba(0,0,0,0.6)]"
                         : ""
@@ -562,14 +550,16 @@ export function ClientListView({
                     <Building2 className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
                     <p className="font-bold text-slate-700 dark:text-slate-300 text-sm">No clients found</p>
                     <p className="text-xs text-slate-400 mt-1">Start by onboarding a client with service package.</p>
-                    <button
-                      type="button"
-                      onClick={onAddNewClient}
-                      className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Onboard First Client</span>
-                    </button>
+                    {canCreateClient && (
+                      <button
+                        type="button"
+                        onClick={onAddNewClient}
+                        className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Onboard First Client</span>
+                      </button>
+                    )}
                   </td>
                 </tr>
               ) : (
@@ -723,7 +713,7 @@ export function ClientListView({
                           }`}
                           onClick={(e) => e.stopPropagation()} // Prevent row click
                         >
-                          {isAccountant ? (
+                          {!(canEditClient || canDeleteClient) ? (
                             <button
                               type="button"
                               onClick={() => onSelectClient(client)}

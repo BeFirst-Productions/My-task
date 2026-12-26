@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { authenticate } from "../../middleware/auth.middleware.js";
+import { authenticate, requirePermission } from "../../middleware/auth.middleware.js";
 import {
   listWorkOrdersHandler,
   assignServicesHandler,
@@ -9,7 +9,19 @@ import {
 export async function workOrderRoutes(fastify: FastifyInstance) {
   fastify.addHook("preHandler", authenticate);
 
-  fastify.get("/", listWorkOrdersHandler);
-  fastify.post("/assign", assignServicesHandler);
-  fastify.patch("/:id/status", updateWorkOrderStatusHandler);
+  fastify.get<any>(
+    "/",
+    {
+      preHandler: [
+        requirePermission([
+          { module: "work_orders", action: "list" },
+          { module: "dashboard", action: "list" },
+          { module: "clients", action: "list" },
+        ]),
+      ],
+    },
+    listWorkOrdersHandler
+  );
+  fastify.post<any>("/assign", { preHandler: [requirePermission("work_orders", "create")] }, assignServicesHandler);
+  fastify.patch<any>("/:id/status", { preHandler: [requirePermission("work_orders", "edit")] }, updateWorkOrderStatusHandler);
 }

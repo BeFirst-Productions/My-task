@@ -1,4 +1,5 @@
 import { getRootDomain, isIpHostname, isLocalHostname, shouldUseWildcardSubdomains } from "@/lib/tenant-routing";
+import type { ModuleAction } from "./user.service";
 
 /**
  * Authentication Service for Next.js Web Application
@@ -30,6 +31,7 @@ export interface AuthUser {
     status: string;
   } | null;
   customPermissions?: Record<string, any> | null;
+  permissions?: Record<string, ModuleAction[]>;
   permittedModules?: string[];
   dashboardRedirect: string;
 }

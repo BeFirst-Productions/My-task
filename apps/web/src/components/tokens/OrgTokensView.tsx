@@ -27,6 +27,7 @@ import {
 import { RaiseTokenModal } from "./RaiseTokenModal";
 import { TokenDetailModal } from "./TokenDetailModal";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { usePermissions } from "@/lib/permissions";
 
 interface OrgTokensViewProps {
   orgSubdomain: string;
@@ -41,6 +42,8 @@ export function OrgTokensView({
   onNavigateToSettings,
   initialTokenId,
 }: OrgTokensViewProps) {
+  const { canDo } = usePermissions();
+  const canCreateToken = canDo("tokens", "create");
   const [tokens, setTokens] = useState<SupportToken[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -189,14 +192,16 @@ export function OrgTokensView({
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </button>
-            <button
-              type="button"
-              onClick={() => setRaiseModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Raise New Token</span>
-            </button>
+            {canCreateToken && (
+              <button
+                type="button"
+                onClick={() => setRaiseModalOpen(true)}
+                className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Raise New Token</span>
+              </button>
+            )}
           </div>
         </div>
 

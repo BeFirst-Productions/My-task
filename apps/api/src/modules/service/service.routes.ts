@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { authenticate } from "../../middleware/auth.middleware.js";
+import { authenticate, requirePermission } from "../../middleware/auth.middleware.js";
 import {
   getCategoriesHandler,
   getCategoryHandler,
@@ -17,13 +17,13 @@ export async function serviceRoutes(fastify: FastifyInstance) {
 
   fastify.get("/", getCategoriesHandler);
   fastify.get("/:id", getCategoryHandler);
-  fastify.post("/", createCategoryHandler);
-  fastify.patch("/:id", updateCategoryHandler);
-  fastify.delete("/all", clearAllCategoriesHandler);
-  fastify.delete("/:id", deleteCategoryHandler);
+  fastify.post("/", { preHandler: [requirePermission("services", "create")] }, createCategoryHandler);
+  fastify.patch("/:id", { preHandler: [requirePermission("services", "edit")] }, updateCategoryHandler);
+  fastify.delete("/all", { preHandler: [requirePermission("services", "delete")] }, clearAllCategoriesHandler);
+  fastify.delete("/:id", { preHandler: [requirePermission("services", "delete")] }, deleteCategoryHandler);
 
   // Subcategory endpoints
-  fastify.post("/:categoryId/subcategories", createSubcategoryHandler);
-  fastify.patch("/subcategories/:id", updateSubcategoryHandler);
-  fastify.delete("/subcategories/:id", deleteSubcategoryHandler);
+  fastify.post("/:categoryId/subcategories", { preHandler: [requirePermission("services", "create")] }, createSubcategoryHandler);
+  fastify.patch("/subcategories/:id", { preHandler: [requirePermission("services", "edit")] }, updateSubcategoryHandler);
+  fastify.delete("/subcategories/:id", { preHandler: [requirePermission("services", "delete")] }, deleteSubcategoryHandler);
 }

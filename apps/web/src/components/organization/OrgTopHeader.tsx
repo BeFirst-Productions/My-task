@@ -56,6 +56,7 @@ import {
   SearchResultDocument,
 } from "@/services/search.service";
 import { useAuth } from "@/context/AuthContext";
+import { getAuthHeaders } from "@/services/auth.service";
 import { useTheme } from "@/context/ThemeContext";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -447,7 +448,10 @@ export function OrgTopHeader({
     try {
       setNotifLoading(true);
       const queryParam = orgSubdomain || orgId || "";
-      const res = await fetch(`/api/documents/notifications?organisationId=${encodeURIComponent(queryParam)}`);
+      const res = await fetch(`/api/documents/notifications?organisationId=${encodeURIComponent(queryParam)}`, {
+        headers: getAuthHeaders(),
+        cache: "no-store",
+      });
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
@@ -849,6 +853,7 @@ export function OrgTopHeader({
     setDismissedIds((prev) => [...prev, id]);
     fetch(`/api/documents/notifications/${id}/read?organisationId=${encodeURIComponent(orgSubdomain || orgId || "")}`, {
       method: "PATCH",
+      headers: getAuthHeaders(),
     }).catch(() => {});
   };
 

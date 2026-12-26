@@ -123,6 +123,14 @@ export async function createTenantUserHandler(request: FastifyRequest, reply: Fa
       });
     }
 
+    if (parseResult.data.role === "SUPER_ADMIN" && request.user?.role !== "SUPER_ADMIN") {
+      return reply.status(403).send({
+        success: false,
+        error: "Forbidden",
+        message: "Only an organization Super Admin can create Super Admin accounts.",
+      });
+    }
+
     const user = await createTenantUser(organisationId, actorId, parseResult.data);
 
     return reply.status(201).send({

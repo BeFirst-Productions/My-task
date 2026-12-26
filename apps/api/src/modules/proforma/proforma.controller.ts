@@ -82,14 +82,6 @@ export async function deleteProformaHandler(
   reply: FastifyReply
 ) {
   try {
-    const user = (request as any).user;
-    if (user?.role && user.role !== "SUPER_ADMIN" && user.role !== "PLATFORM_OWNER") {
-      return reply.status(403).send({
-        success: false,
-        message: "Only super administrators are permitted to delete invoices",
-      });
-    }
-
     const result = await deleteProforma(request.params.id);
     return reply.status(200).send({
       success: true,

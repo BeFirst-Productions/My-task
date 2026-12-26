@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import {
   authenticate,
+  requirePermission,
   requireRole,
   requireTenantUser,
 } from "../../middleware/auth.middleware.js";
@@ -18,33 +19,57 @@ import {
 /**
  * Organization Tenant User Routes:
  * Scoped strictly to the logged-in user's organization.
- * Strictly restricted to SUPER_ADMIN (administrators do not have access to user management).
+ * Granular permissions enforced via `requirePermission("users", action)` so
+ * Super Admins retain full access and authorized users can perform only permitted actions.
  */
 export const tenantUserRoutes: FastifyPluginAsync = async (fastify) => {
-  // Common preHandler guards for tenant user management operations
-  const tenantGuards = [
-    authenticate,
-    requireTenantUser,
-    requireRole(["SUPER_ADMIN"]),
-  ];
-
   // List all available organization roles & permitted module definitions
   fastify.get("/roles", { preHandler: [authenticate, requireTenantUser] }, getAvailableRolesHandler);
 
-  // List all users in organization with pagination, search, and department filters
-  fastify.get("/", { preHandler: tenantGuards }, getTenantUsersHandler);
+  // List all users in organization (also permitted for tasks assignment lookups)
+  fastify.get(
+    "/",
+    {
+      preHandler: [
+        authenticate,
+        requireTenantUser,
+        requirePermission([
+          { module: "users", action: "list" },
+          { module: "tasks", action: "create" },
+          { module: "tasks", action: "edit" },
+        ]),
+      ],
+    },
+    getTenantUsersHandler
+  );
 
-  // Add a new user (ADMIN or STAFF) to the organization
-  fastify.post("/", { preHandler: tenantGuards }, createTenantUserHandler);
+  // Add a new user to the organization
+  fastify.post(
+    "/",
+    { preHandler: [authenticate, requireTenantUser, requirePermission("users", "create")] },
+    createTenantUserHandler
+  );
 
   // Get single user details
-  fastify.get<{ Params: { id: string } }>("/:id", { preHandler: tenantGuards }, getTenantUserByIdHandler);
+  fastify.get<{ Params: { id: string } }>(
+    "/:id",
+    { preHandler: [authenticate, requireTenantUser, requirePermission("users", "list")] },
+    getTenantUserByIdHandler
+  );
 
   // Update user in organization
-  fastify.patch<{ Params: { id: string } }>("/:id", { preHandler: tenantGuards }, updateTenantUserHandler);
+  fastify.patch<{ Params: { id: string } }>(
+    "/:id",
+    { preHandler: [authenticate, requireTenantUser, requirePermission("users", "edit")] },
+    updateTenantUserHandler
+  );
 
   // Delete user from organization
-  fastify.delete<{ Params: { id: string } }>("/:id", { preHandler: tenantGuards }, deleteTenantUserHandler);
+  fastify.delete<{ Params: { id: string } }>(
+    "/:id",
+    { preHandler: [authenticate, requireTenantUser, requirePermission("users", "delete")] },
+    deleteTenantUserHandler
+  );
 };
 
 /**

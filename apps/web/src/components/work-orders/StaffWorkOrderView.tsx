@@ -29,6 +29,7 @@ import {
   WorkOrderItemData,
 } from "@/services/work-order.service";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/lib/permissions";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { getAuthHeaders } from "@/services/auth.service";
@@ -43,6 +44,8 @@ export function StaffWorkOrderView({
   orgSubdomain,
 }: StaffWorkOrderViewProps) {
   const { user, setAvailability } = useAuth();
+  const { canDo } = usePermissions(user);
+  const canEditWorkOrder = canDo("work_orders", "edit");
   const [tasks, setTasks] = useState<WorkOrderItemData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
@@ -751,7 +754,7 @@ export function StaffWorkOrderView({
                         Assigned: {task.assignedAt ? new Date(task.assignedAt).toLocaleDateString() : "Recent"}
                       </span>
 
-                      {task.status === "ASSIGNED" ? (
+                      {canEditWorkOrder && (task.status === "ASSIGNED" ? (
                         <button
                           type="button"
                           disabled={startingTaskId === task.id}
@@ -779,7 +782,7 @@ export function StaffWorkOrderView({
                           <Check className="h-3.5 w-3.5" />
                           <span>Mark as Completed</span>
                         </button>
-                      )}
+                      ))}
                     </div>
                   </div>
                 ))}
@@ -837,34 +840,38 @@ export function StaffWorkOrderView({
                             {task.assignedAt ? new Date(task.assignedAt).toLocaleDateString() : "Recent"}
                           </td>
                           <td className="py-3.5 px-4 text-right">
-                            {task.status === "ASSIGNED" ? (
-                              <button
-                                type="button"
-                                disabled={startingTaskId === task.id}
-                                onClick={() => onAttemptStartWork(task)}
-                                className="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-bold text-xs shadow-xs transition-all inline-flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-                              >
-                                {startingTaskId === task.id ? (
-                                  <>
-                                    <Loader2 className="h-3 w-3 animate-spin text-slate-950" />
-                                    <span>Starting...</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Play className="h-3 w-3 fill-current" />
-                                    <span>Start Work</span>
-                                  </>
-                                )}
-                              </button>
+                            {canEditWorkOrder ? (
+                              task.status === "ASSIGNED" ? (
+                                <button
+                                  type="button"
+                                  disabled={startingTaskId === task.id}
+                                  onClick={() => onAttemptStartWork(task)}
+                                  className="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-bold text-xs shadow-xs transition-all inline-flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                                >
+                                  {startingTaskId === task.id ? (
+                                    <>
+                                      <Loader2 className="h-3 w-3 animate-spin text-slate-950" />
+                                      <span>Starting...</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Play className="h-3 w-3 fill-current" />
+                                      <span>Start Work</span>
+                                    </>
+                                  )}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => onAttemptCompleteTask(task)}
+                                  className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-xs shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <Check className="h-3.5 w-3.5" />
+                                  <span>Complete</span>
+                                </button>
+                              )
                             ) : (
-                              <button
-                                type="button"
-                                onClick={() => onAttemptCompleteTask(task)}
-                                className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-xs shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
-                              >
-                                <Check className="h-3.5 w-3.5" />
-                                <span>Complete</span>
-                              </button>
+                              <span className="text-[11px] text-slate-400 italic">View Only</span>
                             )}
                           </td>
                         </tr>

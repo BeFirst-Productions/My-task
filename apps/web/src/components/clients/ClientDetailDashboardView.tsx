@@ -41,6 +41,7 @@ import { ConvertToWorkModal } from "./ConvertToWorkModal";
 import { WalletTopUpModal } from "./WalletTopUpModal";
 import { ProformaInvoiceModal } from "@/components/proforma/ProformaInvoiceModal";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/lib/permissions";
 import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { fetchCompanyStaff, StaffMember } from "@/services/task.service";
@@ -60,17 +61,17 @@ export function ClientDetailDashboardView({
   isWorkOrder,
 }: ClientDetailDashboardViewProps) {
   const { user } = useAuth();
+  const { isSuperAdmin, canDo } = usePermissions(user);
   const [client, setClient] = useState<ClientData | null>(null);
 
-  // Role permissions:
-  const isSuperAdmin = user?.role === "SUPER_ADMIN" || user?.role === "PLATFORM_OWNER";
-  const isAdmin = user?.role === "ADMIN";
   const isAccountant = user?.role === "ACCOUNTANT";
+  const hasCustomClientEdit = Boolean(user?.customPermissions?.clients?.includes("edit"));
 
   // Financial actions permission (Convert to Work & Wallet Top-Up):
-  // Strictly permitted ONLY for Accountant and Super Admin (who have full access / all roles access).
-  // General Administrator (ADMIN), Operational Staff, and Sales Staff are NOT permitted to perform financial operations.
-  const canManageFinance = isAccountant || isSuperAdmin;
+  // Permitted for Super Admin, Accountant with clients:edit, or users explicitly granted clients:edit via custom permissions.
+  const canManageFinance =
+    isSuperAdmin ||
+    ((isAccountant || hasCustomClientEdit) && canDo("clients", "edit"));
 
   // Converted to work status:
   // Client is converted to work when status is no longer WORK_PENDING_PAYMENT (e.g. IN_PROGRESS or COMPLETED)
@@ -78,9 +79,9 @@ export function ClientDetailDashboardView({
   const isConvertPending = Boolean(client && client.status === "WORK_PENDING_PAYMENT");
 
   // Staff assignment permission:
-  // Strictly permitted for Super Admin and Administrator ONLY AFTER client has been converted to work.
-  // Accountant / Accounts Manager does NOT have staff assignment capabilities.
-  const canAssignStaff = (isSuperAdmin || isAdmin) && isConvertedToWork;
+  // Permitted for Super Admin or users with work_orders:create ONLY AFTER client has been converted to work.
+  const canAssignStaff = (isSuperAdmin || canDo("work_orders", "create")) && isConvertedToWork;
+  const canCreateProforma = isSuperAdmin || canDo("proforma", "create");
 
   // Work order module mode: strictly active when accessed via Work Orders module
   const isWorkOrderMode = Boolean(
@@ -152,9 +153,10 @@ export function ClientDetailDashboardView({
     void loadData(true);
   });
 
-  // Load operational staff list for assignment (Admin / Super Admin only)
+  // Load operational staff list for assignment (when user has work_orders:create or Super Admin)
+  const canLoadAssignableStaff = isSuperAdmin || canDo("work_orders", "create");
   const loadStaff = async () => {
-    if (!isSuperAdmin && !isAdmin) return;
+    if (!canLoadAssignableStaff) return;
     try {
       const staff = await fetchCompanyStaff(client?.organisationId || "ibh", "STAFF");
       setStaffList(staff);
@@ -165,7 +167,7 @@ export function ClientDetailDashboardView({
 
   useEffect(() => {
     void loadStaff();
-  }, [client?.organisationId, isSuperAdmin, isAdmin]);
+  }, [client?.organisationId, canLoadAssignableStaff]);
 
   useLiveSync(["users", "staff_management"], () => {
     void loadStaff();
@@ -529,7 +531,7 @@ export function ClientDetailDashboardView({
                 <Receipt className="h-4 w-4 text-amber-500" />
                 <span>Proforma ({latestProforma.proformaNumber})</span>
               </button>
-            ) : (
+            ) : canCreateProforma ? (
               <button
                 type="button"
                 disabled={isGeneratingProforma}
@@ -548,7 +550,7 @@ export function ClientDetailDashboardView({
                   </>
                 )}
               </button>
-            )
+            ) : null
           )}
         </div>
       </div>

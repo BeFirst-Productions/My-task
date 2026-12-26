@@ -28,6 +28,7 @@ import {
 } from "@/services/token.service";
 import { useAuth } from "@/context/AuthContext";
 import { useLiveSync } from "@/context/LiveSyncContext";
+import { usePermissions } from "@/lib/permissions";
 
 interface TokenDetailModalProps {
   isOpen: boolean;
@@ -45,6 +46,8 @@ export function TokenDetailModal({
   onStatusChanged,
 }: TokenDetailModalProps) {
   const { user } = useAuth();
+  const { canDo } = usePermissions(user);
+  const canEditToken = isPlatformOwner || canDo("tokens", "edit");
   const [token, setToken] = useState<SupportToken | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -581,35 +584,40 @@ export function TokenDetailModal({
               <div ref={chatEndRef} />
             </div>
 
-            {/* Bottom Message Input */}
-            <form
-              onSubmit={handleSendMessage}
-              className="p-3.5 bg-white dark:bg-[#12141f] border-t border-slate-100 dark:border-[#1c1f2d] flex items-center gap-2.5 shrink-0"
-            >
-              <input
-                type="text"
-                value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
-                placeholder={
-                  isPlatformOwner
-                    ? "Reply to organization SuperAdmin..."
-                    : "Add message or question for Platform Owner..."
-                }
-                className="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#181a26] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-              />
-              <button
-                type="submit"
-                disabled={!replyText.trim() || sendingMsg}
-                className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all disabled:opacity-50 shadow-md shadow-amber-500/20 cursor-pointer"
+            {canEditToken ? (
+              <form
+                onSubmit={handleSendMessage}
+                className="p-3.5 bg-white dark:bg-[#12141f] border-t border-slate-100 dark:border-[#1c1f2d] flex items-center gap-2.5 shrink-0"
               >
-                {sendingMsg ? (
-                  <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-                ) : (
-                  <Send className="h-3.5 w-3.5" />
-                )}
-                <span>Reply</span>
-              </button>
-            </form>
+                <input
+                  type="text"
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder={
+                    isPlatformOwner
+                      ? "Reply to organization SuperAdmin..."
+                      : "Add message or question for Platform Owner..."
+                  }
+                  className="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#181a26] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <button
+                  type="submit"
+                  disabled={!replyText.trim() || sendingMsg}
+                  className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all disabled:opacity-50 shadow-md shadow-amber-500/20 cursor-pointer"
+                >
+                  {sendingMsg ? (
+                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                  <span>Reply</span>
+                </button>
+              </form>
+            ) : (
+              <div className="px-4 py-3 bg-slate-50 dark:bg-[#12141f] border-t border-slate-100 dark:border-[#1c1f2d] text-center text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                Read-only mode — Support ticket reply permission is not enabled for your account.
+              </div>
+            )}
           </div>
         )}
       </div>

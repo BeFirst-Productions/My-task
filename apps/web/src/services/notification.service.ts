@@ -1,3 +1,5 @@
+import { getAuthHeaders } from "./auth.service";
+
 export interface DeliveryStep {
   title: string;
   timestamp: string;
@@ -99,7 +101,10 @@ export async function fetchNotificationsFromApi(
     if (filters.documentType && filters.documentType !== "ALL") query.set("documentType", filters.documentType);
     if (filters.dateRange && filters.dateRange !== "ALL") query.set("dateRange", filters.dateRange);
 
-    const res = await fetch(`/api/notifications?${query.toString()}`);
+    const res = await fetch(`/api/notifications?${query.toString()}`, {
+      headers: getAuthHeaders(),
+      cache: "no-store",
+    });
     if (res.ok) {
       const json = await res.json();
       if (json.success && json.data) {
@@ -127,7 +132,7 @@ export async function updateNotificationStatusApi(
   try {
     const res = await fetch(`/api/notifications/${id}/status?organisationId=${orgSubdomain}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
       body: JSON.stringify({ status, errorDetails }),
     });
     return res.ok;
@@ -144,6 +149,7 @@ export async function resendNotificationApi(id: string, orgSubdomain = "ibh") {
   try {
     const res = await fetch(`/api/notifications/${id}/resend?organisationId=${orgSubdomain}`, {
       method: "POST",
+      headers: getAuthHeaders(),
     });
     return res.ok;
   } catch (err) {
@@ -159,6 +165,7 @@ export async function clearAllNotificationsApi(orgSubdomain = "ibh") {
   try {
     const res = await fetch(`/api/notifications/clear-all?organisationId=${orgSubdomain}`, {
       method: "POST",
+      headers: getAuthHeaders(),
     });
     return res.ok;
   } catch (err) {
@@ -174,6 +181,7 @@ export async function deleteNotificationApi(id: string, orgSubdomain = "ibh") {
   try {
     const res = await fetch(`/api/notifications/${encodeURIComponent(id)}?organisationId=${orgSubdomain}`, {
       method: "DELETE",
+      headers: getAuthHeaders(),
     });
     return res.ok;
   } catch (err) {
@@ -189,6 +197,7 @@ export async function clearAllDocumentExpiryNotificationsApi(orgSubdomain = "ibh
   try {
     const res = await fetch(`/api/documents/notifications/clear-all?organisationId=${encodeURIComponent(orgSubdomain)}`, {
       method: "POST",
+      headers: getAuthHeaders(),
     });
     return res.ok;
   } catch (err) {
@@ -204,6 +213,7 @@ export async function deleteDocumentExpiryNotificationApi(id: string, orgSubdoma
   try {
     const res = await fetch(`/api/documents/notifications/${encodeURIComponent(id)}?organisationId=${encodeURIComponent(orgSubdomain)}`, {
       method: "DELETE",
+      headers: getAuthHeaders(),
     });
     return res.ok;
   } catch (err) {
