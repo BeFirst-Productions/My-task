@@ -63,6 +63,7 @@ model Setting {
   invoiceBankIban           String? @map("invoice_bank_iban")
   invoiceBankSwiftCode      String? @map("invoice_bank_swift_code")
   invoiceTermsAndConditions String? @map("invoice_terms_and_conditions") @db.Text
+  invoiceFooterContent      String? @map("invoice_footer_content") @db.Text
 
   // Task Settings
   defaultTaskPriority          String  @default("Medium") @map("default_task_priority")

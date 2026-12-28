@@ -58,6 +58,7 @@ export interface SettingData {
   invoiceBankIban: string | null;
   invoiceBankSwiftCode: string | null;
   invoiceTermsAndConditions: string | null;
+  invoiceFooterContent: string | null;
 
   // Task Settings
   defaultTaskPriority: string;

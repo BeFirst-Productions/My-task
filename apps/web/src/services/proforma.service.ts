@@ -3,7 +3,8 @@ export interface ProformaInvoiceData {
   id: string;
   organisationId: string;
   clientId: string;
-  proformaNumber: string;
+  proformaNumber?: string | null;
+  invoiceNumber?: string | null;
   subTotal: number | string;
   totalCommission: number | string;
   vatAmount: number | string;
@@ -53,6 +54,7 @@ export interface ProformaInvoiceData {
       invoiceBankIban?: string | null;
       invoiceBankSwiftCode?: string | null;
       invoiceTermsAndConditions?: string | null;
+      invoiceFooterContent?: string | null;
     } | null;
   };
   generatedBy?: {
@@ -109,6 +111,7 @@ export async function fetchProformaById(id: string): Promise<ProformaInvoiceData
 
 export interface CreateProformaPayload {
   organisationId?: string;
+  documentType?: "PROFORMA" | "INVOICE";
   clientId?: string;
   clientData?: {
     companyName: string;

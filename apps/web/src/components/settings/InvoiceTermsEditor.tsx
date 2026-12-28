@@ -33,6 +33,7 @@ interface InvoiceTermsEditorProps {
   value: string;
   onChange: (nextValue: string) => void;
   bankDetails?: BankRemittancePreview;
+  footerContent?: string | null;
 }
 
 /**
@@ -57,6 +58,7 @@ export function InvoiceTermsEditor({
   value,
   onChange,
   bankDetails,
+  footerContent,
 }: InvoiceTermsEditorProps) {
   const [editorMode, setEditorMode] = useState<"builder" | "text">("builder");
   const [draftClause, setDraftClause] = useState("");
@@ -65,6 +67,7 @@ export function InvoiceTermsEditor({
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const clauses = useMemo(() => parseClauses(value), [value]);
+  const footerLines = useMemo(() => parseClauses(footerContent || ""), [footerContent]);
 
   const commitClauses = (nextClauses: string[]) => {
     onChange(nextClauses.join("\n"));
@@ -500,6 +503,15 @@ export function InvoiceTermsEditor({
               </p>
             )}
           </div>
+
+          {/* Invoice Footer Preview */}
+          {footerLines.length > 0 && (
+            <div className="pt-2.5 border-t border-slate-200/80 text-center space-y-0.5 text-xs text-slate-600 leading-relaxed">
+              {footerLines.map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

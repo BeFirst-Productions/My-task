@@ -366,6 +366,7 @@ export function InvoiceCreateView({
             invoiceBankIban: orgSetting.invoiceBankIban,
             invoiceBankSwiftCode: orgSetting.invoiceBankSwiftCode,
             invoiceTermsAndConditions: orgSetting.invoiceTermsAndConditions,
+            invoiceFooterContent: orgSetting.invoiceFooterContent,
           }
         : null,
     };
@@ -435,6 +436,7 @@ export function InvoiceCreateView({
 
       const proformaRes = await createProforma({
         organisationId: orgId,
+        documentType: "INVOICE",
         clientId: clientMode === "existing" ? selectedExistingClientId : undefined,
         clientData:
           clientMode === "new"
@@ -462,6 +464,8 @@ export function InvoiceCreateView({
 
       const generatedData = proformaRes.data;
 
+      const generatedInvoiceNumber = generatedData.invoiceNumber || "INV-2026-1001";
+
       // If user specified an advance or paid amount, record it against the client's wallet
       if (paidAmount > 0 && generatedData.clientId) {
         try {
@@ -469,7 +473,7 @@ export function InvoiceCreateView({
             amount: paidAmount,
             paymentMethod: "BANK_TRANSFER",
             referenceId: serviceRefTitle || undefined,
-            notes: `Payment for Tax Invoice ${generatedData.proformaNumber}`,
+            notes: `Payment for Tax Invoice ${generatedInvoiceNumber}`,
             createdById: user?.id,
           });
         } catch (walletErr) {
@@ -479,7 +483,7 @@ export function InvoiceCreateView({
 
       setFeedback({
         type: "success",
-        message: `Tax Invoice ${generatedData.proformaNumber} created successfully!`,
+        message: `Tax Invoice ${generatedInvoiceNumber} created successfully!`,
       });
 
       // Show generated invoice modal preview
@@ -1212,7 +1216,7 @@ export function InvoiceCreateView({
                     try {
                       await downloadInvoicePdf({
                         documentType: "INVOICE",
-                        invoiceNumber: `IBH-17001/${new Date().getFullYear().toString().slice(-2)}`,
+                        invoiceNumber: `INV-${new Date().getFullYear()}-1001`,
                         issueDate,
                         dueDate,
                         organisation: activeOrgData,
@@ -1269,7 +1273,7 @@ export function InvoiceCreateView({
               <div className="rounded-2xl border border-slate-200/80 shadow-md bg-white overflow-hidden print:border-none print:shadow-none print:rounded-none">
                 <InvoiceDocumentTemplate
                   documentType="INVOICE"
-                  invoiceNumber={`IBH-17001/${new Date().getFullYear().toString().slice(-2)}`}
+                  invoiceNumber={`INV-${new Date().getFullYear()}-1001`}
                   issueDate={issueDate}
                   dueDate={dueDate}
                   organisation={activeOrgData}

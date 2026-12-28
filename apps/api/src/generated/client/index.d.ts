@@ -20625,6 +20625,7 @@ export namespace Prisma {
     organisationId: string | null
     clientId: string | null
     proformaNumber: string | null
+    invoiceNumber: string | null
     subTotal: Decimal | null
     totalCommission: Decimal | null
     vatAmount: Decimal | null
@@ -20642,6 +20643,7 @@ export namespace Prisma {
     organisationId: string | null
     clientId: string | null
     proformaNumber: string | null
+    invoiceNumber: string | null
     subTotal: Decimal | null
     totalCommission: Decimal | null
     vatAmount: Decimal | null
@@ -20659,6 +20661,7 @@ export namespace Prisma {
     organisationId: number
     clientId: number
     proformaNumber: number
+    invoiceNumber: number
     subTotal: number
     totalCommission: number
     vatAmount: number
@@ -20692,6 +20695,7 @@ export namespace Prisma {
     organisationId?: true
     clientId?: true
     proformaNumber?: true
+    invoiceNumber?: true
     subTotal?: true
     totalCommission?: true
     vatAmount?: true
@@ -20709,6 +20713,7 @@ export namespace Prisma {
     organisationId?: true
     clientId?: true
     proformaNumber?: true
+    invoiceNumber?: true
     subTotal?: true
     totalCommission?: true
     vatAmount?: true
@@ -20726,6 +20731,7 @@ export namespace Prisma {
     organisationId?: true
     clientId?: true
     proformaNumber?: true
+    invoiceNumber?: true
     subTotal?: true
     totalCommission?: true
     vatAmount?: true
@@ -20829,7 +20835,8 @@ export namespace Prisma {
     id: string
     organisationId: string
     clientId: string
-    proformaNumber: string
+    proformaNumber: string | null
+    invoiceNumber: string | null
     subTotal: Decimal
     totalCommission: Decimal
     vatAmount: Decimal
@@ -20866,6 +20873,7 @@ export namespace Prisma {
     organisationId?: boolean
     clientId?: boolean
     proformaNumber?: boolean
+    invoiceNumber?: boolean
     subTotal?: boolean
     totalCommission?: boolean
     vatAmount?: boolean
@@ -20886,6 +20894,7 @@ export namespace Prisma {
     organisationId?: boolean
     clientId?: boolean
     proformaNumber?: boolean
+    invoiceNumber?: boolean
     subTotal?: boolean
     totalCommission?: boolean
     vatAmount?: boolean
@@ -20906,6 +20915,7 @@ export namespace Prisma {
     organisationId?: boolean
     clientId?: boolean
     proformaNumber?: boolean
+    invoiceNumber?: boolean
     subTotal?: boolean
     totalCommission?: boolean
     vatAmount?: boolean
@@ -20926,6 +20936,7 @@ export namespace Prisma {
     organisationId?: boolean
     clientId?: boolean
     proformaNumber?: boolean
+    invoiceNumber?: boolean
     subTotal?: boolean
     totalCommission?: boolean
     vatAmount?: boolean
@@ -20938,7 +20949,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ProformaInvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "clientId" | "proformaNumber" | "subTotal" | "totalCommission" | "vatAmount" | "grandTotal" | "currency" | "status" | "notes" | "generatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["proformaInvoice"]>
+  export type ProformaInvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organisationId" | "clientId" | "proformaNumber" | "invoiceNumber" | "subTotal" | "totalCommission" | "vatAmount" | "grandTotal" | "currency" | "status" | "notes" | "generatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["proformaInvoice"]>
   export type ProformaInvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     client?: boolean | ClientDefaultArgs<ExtArgs>
     organisation?: boolean | OrganisationDefaultArgs<ExtArgs>
@@ -20966,7 +20977,8 @@ export namespace Prisma {
       id: string
       organisationId: string
       clientId: string
-      proformaNumber: string
+      proformaNumber: string | null
+      invoiceNumber: string | null
       subTotal: Prisma.Decimal
       totalCommission: Prisma.Decimal
       vatAmount: Prisma.Decimal
@@ -21407,6 +21419,7 @@ export namespace Prisma {
     readonly organisationId: FieldRef<"ProformaInvoice", 'String'>
     readonly clientId: FieldRef<"ProformaInvoice", 'String'>
     readonly proformaNumber: FieldRef<"ProformaInvoice", 'String'>
+    readonly invoiceNumber: FieldRef<"ProformaInvoice", 'String'>
     readonly subTotal: FieldRef<"ProformaInvoice", 'Decimal'>
     readonly totalCommission: FieldRef<"ProformaInvoice", 'Decimal'>
     readonly vatAmount: FieldRef<"ProformaInvoice", 'Decimal'>
@@ -21942,6 +21955,7 @@ export namespace Prisma {
     invoiceBankIban: string | null
     invoiceBankSwiftCode: string | null
     invoiceTermsAndConditions: string | null
+    invoiceFooterContent: string | null
     defaultTaskPriority: string | null
     defaultTaskDueDays: number | null
     autoAssignTasks: boolean | null
@@ -22026,6 +22040,7 @@ export namespace Prisma {
     invoiceBankIban: string | null
     invoiceBankSwiftCode: string | null
     invoiceTermsAndConditions: string | null
+    invoiceFooterContent: string | null
     defaultTaskPriority: string | null
     defaultTaskDueDays: number | null
     autoAssignTasks: boolean | null
@@ -22111,6 +22126,7 @@ export namespace Prisma {
     invoiceBankIban: number
     invoiceBankSwiftCode: number
     invoiceTermsAndConditions: number
+    invoiceFooterContent: number
     defaultTaskPriority: number
     defaultTaskDueDays: number
     autoAssignTasks: number
@@ -22230,6 +22246,7 @@ export namespace Prisma {
     invoiceBankIban?: true
     invoiceBankSwiftCode?: true
     invoiceTermsAndConditions?: true
+    invoiceFooterContent?: true
     defaultTaskPriority?: true
     defaultTaskDueDays?: true
     autoAssignTasks?: true
@@ -22314,6 +22331,7 @@ export namespace Prisma {
     invoiceBankIban?: true
     invoiceBankSwiftCode?: true
     invoiceTermsAndConditions?: true
+    invoiceFooterContent?: true
     defaultTaskPriority?: true
     defaultTaskDueDays?: true
     autoAssignTasks?: true
@@ -22399,6 +22417,7 @@ export namespace Prisma {
     invoiceBankIban?: true
     invoiceBankSwiftCode?: true
     invoiceTermsAndConditions?: true
+    invoiceFooterContent?: true
     defaultTaskPriority?: true
     defaultTaskDueDays?: true
     autoAssignTasks?: true
@@ -22572,6 +22591,7 @@ export namespace Prisma {
     invoiceBankIban: string | null
     invoiceBankSwiftCode: string | null
     invoiceTermsAndConditions: string | null
+    invoiceFooterContent: string | null
     defaultTaskPriority: string
     defaultTaskDueDays: number
     autoAssignTasks: boolean
@@ -22677,6 +22697,7 @@ export namespace Prisma {
     invoiceBankIban?: boolean
     invoiceBankSwiftCode?: boolean
     invoiceTermsAndConditions?: boolean
+    invoiceFooterContent?: boolean
     defaultTaskPriority?: boolean
     defaultTaskDueDays?: boolean
     autoAssignTasks?: boolean
@@ -22765,6 +22786,7 @@ export namespace Prisma {
     invoiceBankIban?: boolean
     invoiceBankSwiftCode?: boolean
     invoiceTermsAndConditions?: boolean
+    invoiceFooterContent?: boolean
     defaultTaskPriority?: boolean
     defaultTaskDueDays?: boolean
     autoAssignTasks?: boolean
@@ -22853,6 +22875,7 @@ export namespace Prisma {
     invoiceBankIban?: boolean
     invoiceBankSwiftCode?: boolean
     invoiceTermsAndConditions?: boolean
+    invoiceFooterContent?: boolean
     defaultTaskPriority?: boolean
     defaultTaskDueDays?: boolean
     autoAssignTasks?: boolean
@@ -22941,6 +22964,7 @@ export namespace Prisma {
     invoiceBankIban?: boolean
     invoiceBankSwiftCode?: boolean
     invoiceTermsAndConditions?: boolean
+    invoiceFooterContent?: boolean
     defaultTaskPriority?: boolean
     defaultTaskDueDays?: boolean
     autoAssignTasks?: boolean
@@ -22978,7 +23002,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "organisationId" | "displayName" | "tagline" | "websiteUrl" | "domainEditUnlocked" | "companyAddress" | "logo" | "supportEmail" | "supportPhone" | "defaultLanguage" | "timezone" | "dateFormat" | "timeFormat" | "defaultCurrency" | "weekStart" | "preAlert1Days" | "preAlert1Enabled" | "preAlert2Days" | "preAlert2Enabled" | "preAlert3Days" | "preAlert3Enabled" | "postAlert1Days" | "postAlert1Enabled" | "postAlert2Days" | "postAlert2Enabled" | "postAlert3Days" | "postAlert3Enabled" | "defaultExpiryReminderDays" | "documentTypes" | "defaultDocumentStatus" | "allowDocumentUploads" | "enableDocAutoNumbering" | "invoicePrefix" | "startingInvoiceNumber" | "defaultDueDays" | "invoiceCurrency" | "taxVatRate" | "enableVat" | "autoGenerateInvoiceNumber" | "invoiceBankAccountName" | "invoiceBankName" | "invoiceBankBranch" | "invoiceBankAccountNumber" | "invoiceBankIban" | "invoiceBankSwiftCode" | "invoiceTermsAndConditions" | "defaultTaskPriority" | "defaultTaskDueDays" | "autoAssignTasks" | "enableTaskEmailNotifications" | "showOverdueTasksOnDashboard" | "themeMode" | "primaryColor" | "secondaryColor" | "primaryFont" | "secondaryFont" | "headingFont" | "customCss" | "notificationSound" | "soundVolume" | "deliveryMode" | "enableSystemPush" | "enableDashboardToast" | "enableSound" | "remind7DaysBefore" | "remind3DaysBefore" | "remind1DayBefore" | "remindExpiredToday" | "documentGroupingMode" | "enableWhatsAppAlerts" | "primaryWhatsAppNumber" | "secondaryWhatsAppNumbers" | "enableEmailAlerts" | "notificationEmail" | "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd" | "autoDismissSeconds" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["setting"]>
+  export type SettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "organisationId" | "displayName" | "tagline" | "websiteUrl" | "domainEditUnlocked" | "companyAddress" | "logo" | "supportEmail" | "supportPhone" | "defaultLanguage" | "timezone" | "dateFormat" | "timeFormat" | "defaultCurrency" | "weekStart" | "preAlert1Days" | "preAlert1Enabled" | "preAlert2Days" | "preAlert2Enabled" | "preAlert3Days" | "preAlert3Enabled" | "postAlert1Days" | "postAlert1Enabled" | "postAlert2Days" | "postAlert2Enabled" | "postAlert3Days" | "postAlert3Enabled" | "defaultExpiryReminderDays" | "documentTypes" | "defaultDocumentStatus" | "allowDocumentUploads" | "enableDocAutoNumbering" | "invoicePrefix" | "startingInvoiceNumber" | "defaultDueDays" | "invoiceCurrency" | "taxVatRate" | "enableVat" | "autoGenerateInvoiceNumber" | "invoiceBankAccountName" | "invoiceBankName" | "invoiceBankBranch" | "invoiceBankAccountNumber" | "invoiceBankIban" | "invoiceBankSwiftCode" | "invoiceTermsAndConditions" | "invoiceFooterContent" | "defaultTaskPriority" | "defaultTaskDueDays" | "autoAssignTasks" | "enableTaskEmailNotifications" | "showOverdueTasksOnDashboard" | "themeMode" | "primaryColor" | "secondaryColor" | "primaryFont" | "secondaryFont" | "headingFont" | "customCss" | "notificationSound" | "soundVolume" | "deliveryMode" | "enableSystemPush" | "enableDashboardToast" | "enableSound" | "remind7DaysBefore" | "remind3DaysBefore" | "remind1DayBefore" | "remindExpiredToday" | "documentGroupingMode" | "enableWhatsAppAlerts" | "primaryWhatsAppNumber" | "secondaryWhatsAppNumbers" | "enableEmailAlerts" | "notificationEmail" | "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd" | "autoDismissSeconds" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["setting"]>
   export type SettingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organisation?: boolean | Setting$organisationArgs<ExtArgs>
     updatedBy?: boolean | Setting$updatedByArgs<ExtArgs>
@@ -23047,6 +23071,7 @@ export namespace Prisma {
       invoiceBankIban: string | null
       invoiceBankSwiftCode: string | null
       invoiceTermsAndConditions: string | null
+      invoiceFooterContent: string | null
       defaultTaskPriority: string
       defaultTaskDueDays: number
       autoAssignTasks: boolean
@@ -23555,6 +23580,7 @@ export namespace Prisma {
     readonly invoiceBankIban: FieldRef<"Setting", 'String'>
     readonly invoiceBankSwiftCode: FieldRef<"Setting", 'String'>
     readonly invoiceTermsAndConditions: FieldRef<"Setting", 'String'>
+    readonly invoiceFooterContent: FieldRef<"Setting", 'String'>
     readonly defaultTaskPriority: FieldRef<"Setting", 'String'>
     readonly defaultTaskDueDays: FieldRef<"Setting", 'Int'>
     readonly autoAssignTasks: FieldRef<"Setting", 'Boolean'>
@@ -29653,6 +29679,7 @@ export namespace Prisma {
     organisationId: 'organisationId',
     clientId: 'clientId',
     proformaNumber: 'proformaNumber',
+    invoiceNumber: 'invoiceNumber',
     subTotal: 'subTotal',
     totalCommission: 'totalCommission',
     vatAmount: 'vatAmount',
@@ -29717,6 +29744,7 @@ export namespace Prisma {
     invoiceBankIban: 'invoiceBankIban',
     invoiceBankSwiftCode: 'invoiceBankSwiftCode',
     invoiceTermsAndConditions: 'invoiceTermsAndConditions',
+    invoiceFooterContent: 'invoiceFooterContent',
     defaultTaskPriority: 'defaultTaskPriority',
     defaultTaskDueDays: 'defaultTaskDueDays',
     autoAssignTasks: 'autoAssignTasks',
@@ -31690,7 +31718,8 @@ export namespace Prisma {
     id?: StringFilter<"ProformaInvoice"> | string
     organisationId?: StringFilter<"ProformaInvoice"> | string
     clientId?: StringFilter<"ProformaInvoice"> | string
-    proformaNumber?: StringFilter<"ProformaInvoice"> | string
+    proformaNumber?: StringNullableFilter<"ProformaInvoice"> | string | null
+    invoiceNumber?: StringNullableFilter<"ProformaInvoice"> | string | null
     subTotal?: DecimalFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
@@ -31710,7 +31739,8 @@ export namespace Prisma {
     id?: SortOrder
     organisationId?: SortOrder
     clientId?: SortOrder
-    proformaNumber?: SortOrder
+    proformaNumber?: SortOrderInput | SortOrder
+    invoiceNumber?: SortOrderInput | SortOrder
     subTotal?: SortOrder
     totalCommission?: SortOrder
     vatAmount?: SortOrder
@@ -31729,6 +31759,7 @@ export namespace Prisma {
   export type ProformaInvoiceWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     proformaNumber?: string
+    invoiceNumber?: string
     AND?: ProformaInvoiceWhereInput | ProformaInvoiceWhereInput[]
     OR?: ProformaInvoiceWhereInput[]
     NOT?: ProformaInvoiceWhereInput | ProformaInvoiceWhereInput[]
@@ -31747,13 +31778,14 @@ export namespace Prisma {
     client?: XOR<ClientScalarRelationFilter, ClientWhereInput>
     organisation?: XOR<OrganisationScalarRelationFilter, OrganisationWhereInput>
     generatedBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
-  }, "id" | "proformaNumber">
+  }, "id" | "proformaNumber" | "invoiceNumber">
 
   export type ProformaInvoiceOrderByWithAggregationInput = {
     id?: SortOrder
     organisationId?: SortOrder
     clientId?: SortOrder
-    proformaNumber?: SortOrder
+    proformaNumber?: SortOrderInput | SortOrder
+    invoiceNumber?: SortOrderInput | SortOrder
     subTotal?: SortOrder
     totalCommission?: SortOrder
     vatAmount?: SortOrder
@@ -31778,7 +31810,8 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"ProformaInvoice"> | string
     organisationId?: StringWithAggregatesFilter<"ProformaInvoice"> | string
     clientId?: StringWithAggregatesFilter<"ProformaInvoice"> | string
-    proformaNumber?: StringWithAggregatesFilter<"ProformaInvoice"> | string
+    proformaNumber?: StringNullableWithAggregatesFilter<"ProformaInvoice"> | string | null
+    invoiceNumber?: StringNullableWithAggregatesFilter<"ProformaInvoice"> | string | null
     subTotal?: DecimalWithAggregatesFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalWithAggregatesFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalWithAggregatesFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
@@ -31843,6 +31876,7 @@ export namespace Prisma {
     invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
     invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
     invoiceTermsAndConditions?: StringNullableFilter<"Setting"> | string | null
+    invoiceFooterContent?: StringNullableFilter<"Setting"> | string | null
     defaultTaskPriority?: StringFilter<"Setting"> | string
     defaultTaskDueDays?: IntFilter<"Setting"> | number
     autoAssignTasks?: BoolFilter<"Setting"> | boolean
@@ -31931,6 +31965,7 @@ export namespace Prisma {
     invoiceBankIban?: SortOrderInput | SortOrder
     invoiceBankSwiftCode?: SortOrderInput | SortOrder
     invoiceTermsAndConditions?: SortOrderInput | SortOrder
+    invoiceFooterContent?: SortOrderInput | SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -32022,6 +32057,7 @@ export namespace Prisma {
     invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
     invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
     invoiceTermsAndConditions?: StringNullableFilter<"Setting"> | string | null
+    invoiceFooterContent?: StringNullableFilter<"Setting"> | string | null
     defaultTaskPriority?: StringFilter<"Setting"> | string
     defaultTaskDueDays?: IntFilter<"Setting"> | number
     autoAssignTasks?: BoolFilter<"Setting"> | boolean
@@ -32110,6 +32146,7 @@ export namespace Prisma {
     invoiceBankIban?: SortOrderInput | SortOrder
     invoiceBankSwiftCode?: SortOrderInput | SortOrder
     invoiceTermsAndConditions?: SortOrderInput | SortOrder
+    invoiceFooterContent?: SortOrderInput | SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -32204,6 +32241,7 @@ export namespace Prisma {
     invoiceBankIban?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     invoiceBankSwiftCode?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     invoiceTermsAndConditions?: StringNullableWithAggregatesFilter<"Setting"> | string | null
+    invoiceFooterContent?: StringNullableWithAggregatesFilter<"Setting"> | string | null
     defaultTaskPriority?: StringWithAggregatesFilter<"Setting"> | string
     defaultTaskDueDays?: IntWithAggregatesFilter<"Setting"> | number
     autoAssignTasks?: BoolWithAggregatesFilter<"Setting"> | boolean
@@ -34395,7 +34433,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceCreateInput = {
     id?: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -34414,7 +34453,8 @@ export namespace Prisma {
     id?: string
     organisationId: string
     clientId: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -34429,7 +34469,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -34448,7 +34489,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     organisationId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -34465,7 +34507,8 @@ export namespace Prisma {
     id?: string
     organisationId: string
     clientId: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -34480,7 +34523,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -34496,7 +34540,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     organisationId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -34557,6 +34602,7 @@ export namespace Prisma {
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
     invoiceTermsAndConditions?: string | null
+    invoiceFooterContent?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -34644,6 +34690,7 @@ export namespace Prisma {
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
     invoiceTermsAndConditions?: string | null
+    invoiceFooterContent?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -34729,6 +34776,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -34816,6 +34864,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -34902,6 +34951,7 @@ export namespace Prisma {
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
     invoiceTermsAndConditions?: string | null
+    invoiceFooterContent?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -34987,6 +35037,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -35072,6 +35123,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -37083,6 +37135,7 @@ export namespace Prisma {
     organisationId?: SortOrder
     clientId?: SortOrder
     proformaNumber?: SortOrder
+    invoiceNumber?: SortOrder
     subTotal?: SortOrder
     totalCommission?: SortOrder
     vatAmount?: SortOrder
@@ -37107,6 +37160,7 @@ export namespace Prisma {
     organisationId?: SortOrder
     clientId?: SortOrder
     proformaNumber?: SortOrder
+    invoiceNumber?: SortOrder
     subTotal?: SortOrder
     totalCommission?: SortOrder
     vatAmount?: SortOrder
@@ -37124,6 +37178,7 @@ export namespace Prisma {
     organisationId?: SortOrder
     clientId?: SortOrder
     proformaNumber?: SortOrder
+    invoiceNumber?: SortOrder
     subTotal?: SortOrder
     totalCommission?: SortOrder
     vatAmount?: SortOrder
@@ -37220,6 +37275,7 @@ export namespace Prisma {
     invoiceBankIban?: SortOrder
     invoiceBankSwiftCode?: SortOrder
     invoiceTermsAndConditions?: SortOrder
+    invoiceFooterContent?: SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -37321,6 +37377,7 @@ export namespace Prisma {
     invoiceBankIban?: SortOrder
     invoiceBankSwiftCode?: SortOrder
     invoiceTermsAndConditions?: SortOrder
+    invoiceFooterContent?: SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -37405,6 +37462,7 @@ export namespace Prisma {
     invoiceBankIban?: SortOrder
     invoiceBankSwiftCode?: SortOrder
     invoiceTermsAndConditions?: SortOrder
+    invoiceFooterContent?: SortOrder
     defaultTaskPriority?: SortOrder
     defaultTaskDueDays?: SortOrder
     autoAssignTasks?: SortOrder
@@ -42308,7 +42366,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceCreateWithoutClientInput = {
     id?: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -42325,7 +42384,8 @@ export namespace Prisma {
   export type ProformaInvoiceUncheckedCreateWithoutClientInput = {
     id?: string
     organisationId: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -42605,7 +42665,8 @@ export namespace Prisma {
     id?: StringFilter<"ProformaInvoice"> | string
     organisationId?: StringFilter<"ProformaInvoice"> | string
     clientId?: StringFilter<"ProformaInvoice"> | string
-    proformaNumber?: StringFilter<"ProformaInvoice"> | string
+    proformaNumber?: StringNullableFilter<"ProformaInvoice"> | string | null
+    invoiceNumber?: StringNullableFilter<"ProformaInvoice"> | string | null
     subTotal?: DecimalFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFilter<"ProformaInvoice"> | Decimal | DecimalJsLike | number | string
@@ -44219,6 +44280,7 @@ export namespace Prisma {
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
     invoiceTermsAndConditions?: string | null
+    invoiceFooterContent?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -44304,6 +44366,7 @@ export namespace Prisma {
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
     invoiceTermsAndConditions?: string | null
+    invoiceFooterContent?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -44588,7 +44651,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceCreateWithoutOrganisationInput = {
     id?: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -44605,7 +44669,8 @@ export namespace Prisma {
   export type ProformaInvoiceUncheckedCreateWithoutOrganisationInput = {
     id?: string
     clientId: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -44932,6 +44997,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -45017,6 +45083,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -46837,6 +46904,7 @@ export namespace Prisma {
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
     invoiceTermsAndConditions?: string | null
+    invoiceFooterContent?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -46923,6 +46991,7 @@ export namespace Prisma {
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
     invoiceTermsAndConditions?: string | null
+    invoiceFooterContent?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -47181,7 +47250,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceCreateWithoutGeneratedByInput = {
     id?: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -47199,7 +47269,8 @@ export namespace Prisma {
     id?: string
     organisationId: string
     clientId: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -47487,6 +47558,7 @@ export namespace Prisma {
     invoiceBankIban?: StringNullableFilter<"Setting"> | string | null
     invoiceBankSwiftCode?: StringNullableFilter<"Setting"> | string | null
     invoiceTermsAndConditions?: StringNullableFilter<"Setting"> | string | null
+    invoiceFooterContent?: StringNullableFilter<"Setting"> | string | null
     defaultTaskPriority?: StringFilter<"Setting"> | string
     defaultTaskDueDays?: IntFilter<"Setting"> | number
     autoAssignTasks?: BoolFilter<"Setting"> | boolean
@@ -48423,7 +48495,8 @@ export namespace Prisma {
   export type ProformaInvoiceCreateManyClientInput = {
     id?: string
     organisationId: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -48544,7 +48617,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceUpdateWithoutClientInput = {
     id?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -48561,7 +48635,8 @@ export namespace Prisma {
   export type ProformaInvoiceUncheckedUpdateWithoutClientInput = {
     id?: StringFieldUpdateOperationsInput | string
     organisationId?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -48577,7 +48652,8 @@ export namespace Prisma {
   export type ProformaInvoiceUncheckedUpdateManyWithoutClientInput = {
     id?: StringFieldUpdateOperationsInput | string
     organisationId?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -48990,7 +49066,8 @@ export namespace Prisma {
   export type ProformaInvoiceCreateManyOrganisationInput = {
     id?: string
     clientId: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -49588,7 +49665,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceUpdateWithoutOrganisationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -49605,7 +49683,8 @@ export namespace Prisma {
   export type ProformaInvoiceUncheckedUpdateWithoutOrganisationInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -49621,7 +49700,8 @@ export namespace Prisma {
   export type ProformaInvoiceUncheckedUpdateManyWithoutOrganisationInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -49773,6 +49853,7 @@ export namespace Prisma {
     invoiceBankIban?: string | null
     invoiceBankSwiftCode?: string | null
     invoiceTermsAndConditions?: string | null
+    invoiceFooterContent?: string | null
     defaultTaskPriority?: string
     defaultTaskDueDays?: number
     autoAssignTasks?: boolean
@@ -49888,7 +49969,8 @@ export namespace Prisma {
     id?: string
     organisationId: string
     clientId: string
-    proformaNumber: string
+    proformaNumber?: string | null
+    invoiceNumber?: string | null
     subTotal: Decimal | DecimalJsLike | number | string
     totalCommission?: Decimal | DecimalJsLike | number | string
     vatAmount?: Decimal | DecimalJsLike | number | string
@@ -50134,6 +50216,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -50220,6 +50303,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -50305,6 +50389,7 @@ export namespace Prisma {
     invoiceBankIban?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceBankSwiftCode?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceTermsAndConditions?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceFooterContent?: NullableStringFieldUpdateOperationsInput | string | null
     defaultTaskPriority?: StringFieldUpdateOperationsInput | string
     defaultTaskDueDays?: IntFieldUpdateOperationsInput | number
     autoAssignTasks?: BoolFieldUpdateOperationsInput | boolean
@@ -50578,7 +50663,8 @@ export namespace Prisma {
 
   export type ProformaInvoiceUpdateWithoutGeneratedByInput = {
     id?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -50596,7 +50682,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     organisationId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -50612,7 +50699,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     organisationId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
-    proformaNumber?: StringFieldUpdateOperationsInput | string
+    proformaNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceNumber?: NullableStringFieldUpdateOperationsInput | string | null
     subTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCommission?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     vatAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string

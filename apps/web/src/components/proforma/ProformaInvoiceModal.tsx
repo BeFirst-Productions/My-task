@@ -16,6 +16,7 @@ import {
 import {
   buildInvoiceTemplateProps,
   downloadInvoicePdf,
+  resolveDocumentNumber,
 } from "@/lib/invoice-pdf";
 
 export interface ProformaInvoiceModalProps {
@@ -91,7 +92,7 @@ export function ProformaInvoiceModal({
 
   if (!isOpen) return null;
 
-  const docNumber = data?.proformaNumber || (documentType === "INVOICE" ? "IBH-17001/26" : "PI-IBH-17001/26");
+  const docNumber = resolveDocumentNumber(data, documentType);
   const isInvoice = documentType === "INVOICE";
   const templateProps: InvoiceDocumentTemplateProps | null = data
     ? buildInvoiceTemplateProps(data, documentType)

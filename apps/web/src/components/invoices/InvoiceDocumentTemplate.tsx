@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Landmark, ShieldCheck } from "lucide-react";
+import { Landmark } from "lucide-react";
 
 export interface InvoiceLineItem {
   sl?: number;
@@ -36,6 +36,7 @@ export interface InvoiceDocumentTemplateProps {
       invoiceBankIban?: string | null;
       invoiceBankSwiftCode?: string | null;
       invoiceTermsAndConditions?: string | null;
+      invoiceFooterContent?: string | null;
     } | null;
   } | null;
   client?: {
@@ -144,7 +145,7 @@ export function InvoiceDocumentTemplate({
     invoiceNumber ||
     (documentType === "PROFORMA"
       ? `PI-${orgPrefix}-17001/${currentYearShort}`
-      : `${orgPrefix}-17001/${currentYearShort}`);
+      : `INV-${orgPrefix}-17001/${currentYearShort}`);
 
   const formattedDateStr = formatDate(issueDate || new Date());
 
@@ -176,6 +177,11 @@ export function InvoiceDocumentTemplate({
   ].filter((f) => Boolean(f.value));
 
   const termsLines = (setting?.invoiceTermsAndConditions || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const footerLines = (setting?.invoiceFooterContent || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
@@ -266,34 +272,6 @@ export function InvoiceDocumentTemplate({
           <p className="text-xs text-slate-600 mt-1 leading-relaxed">{serviceScopeDesc}</p>
         </div>
       </div>
-
-      {/* ── OFFICIAL BANK REMITTANCE DETAILS (TOP SECTION FROM DB SETTINGS) ─ */}
-      {showBankDetails && bankFields.length > 0 && (
-        <div className="w-full rounded-xl bg-amber-50/45 border border-amber-200/70 p-4 mb-6 print:bg-white print:border-slate-300 break-inside-avoid">
-          <div className="flex items-center gap-2 mb-2.5">
-            <Landmark className="h-4 w-4 text-amber-600 shrink-0" />
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-900">
-              Bank Remittance Details
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-2.5 text-xs text-slate-700">
-            {bankFields.map((field) => (
-              <div key={field.label}>
-                <span className="text-[10px] text-slate-500 font-semibold block uppercase">
-                  {field.label}
-                </span>
-                <span
-                  className={`text-slate-950 break-words block ${
-                    field.mono ? "font-mono font-bold" : "font-bold"
-                  }`}
-                >
-                  {field.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* ── LINE ITEMS TABLE ────────────────────────────────────────── */}
       <div className="w-full overflow-hidden rounded-xl border border-slate-200 mb-6 print:border-black">
@@ -397,8 +375,38 @@ export function InvoiceDocumentTemplate({
         </div>
       </div>
 
-      {/* ── TERMS & CONDITIONS + COMPLIANCE FOOTER (DYNAMIC LAST SECTION OF PDF) ──── */}
-      <div className="pt-5 border-t border-slate-200 print:border-slate-300 space-y-4">
+      {/* ── BANK REMITTANCE DETAILS, TERMS & FOOTER ─────────────────── */}
+      {((showBankDetails && bankFields.length > 0) ||
+        termsLines.length > 0 ||
+        footerLines.length > 0) && (
+        <div className="pt-5 border-t border-slate-200 print:border-slate-300 space-y-4">
+        {showBankDetails && bankFields.length > 0 && (
+          <div className="w-full rounded-xl bg-amber-50/45 border border-amber-200/70 p-4 print:bg-white print:border-slate-300 break-inside-avoid">
+            <div className="flex items-center gap-2 mb-2.5">
+              <Landmark className="h-4 w-4 text-amber-600 shrink-0" />
+              <span className="text-[11px] font-black uppercase tracking-wider text-slate-900">
+                Bank Remittance Details
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-2.5 text-xs text-slate-700">
+              {bankFields.map((field) => (
+                <div key={field.label}>
+                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">
+                    {field.label}
+                  </span>
+                  <span
+                    className={`text-slate-950 break-words block ${
+                      field.mono ? "font-mono font-bold" : "font-bold"
+                    }`}
+                  >
+                    {field.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {termsLines.length > 0 && (
           <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 print:bg-white print:border-slate-300 break-inside-avoid">
             <div className="text-[11px] font-black uppercase tracking-wider text-slate-900 mb-2">
@@ -412,15 +420,16 @@ export function InvoiceDocumentTemplate({
           </div>
         )}
 
-        {/* Dual Signatures / Compliance Seal */}
-        <div className="pt-3 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500 print:pt-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-amber-500 shrink-0" />
-            <span>Electronically Verified &amp; Generated Document • Subject to UAE Federal Tax Regulations</span>
+        {/* Dynamic Organization Footer Content */}
+        {footerLines.length > 0 && (
+          <div className="pt-3 border-t border-slate-200/80 text-center space-y-1 text-[11px] text-slate-600 leading-relaxed print:text-slate-800 break-inside-avoid">
+            {footerLines.map((line, idx) => (
+              <p key={idx}>{line}</p>
+            ))}
           </div>
-          <span className="font-mono font-semibold">{displayDocNumber}</span>
+        )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

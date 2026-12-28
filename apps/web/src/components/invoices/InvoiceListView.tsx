@@ -209,7 +209,7 @@ export function InvoiceListView({
       if (res.success) {
         setInvoices((prev) => prev.filter((i) => i.id !== deletingInvoice.id));
         setFeedback({
-          message: `Invoice "${deletingInvoice.proformaNumber}" was deleted successfully.`,
+          message: `Invoice "${deletingInvoice.invoiceNumber || "Pending"}" was deleted successfully.`,
           type: "success",
         });
         setDeletingInvoice(null);
@@ -282,7 +282,7 @@ export function InvoiceListView({
     return invoices.filter((inv) => {
       const clientName = inv.client?.contactPerson || "";
       const company = inv.client?.companyName || "";
-      const proformaNum = inv.proformaNumber || "";
+      const invoiceDisplayNum = inv.invoiceNumber || "";
       const status = deriveStatus(inv);
       const staffName = inv.generatedBy?.fullName || inv.generatedBy?.username || "";
 
@@ -290,7 +290,7 @@ export function InvoiceListView({
         !q ||
         clientName.toLowerCase().includes(q) ||
         company.toLowerCase().includes(q) ||
-        proformaNum.toLowerCase().includes(q) ||
+        invoiceDisplayNum.toLowerCase().includes(q) ||
         inv.client?.clientNumber?.toLowerCase().includes(q);
 
       const matchesStatus = statusFilter === "ALL" || status === statusFilter;
@@ -628,9 +628,17 @@ export function InvoiceListView({
                         {globalIdx}
                       </td>
 
-                      {/* Invoice No. */}
-                      <td className="py-3 px-4 font-mono font-bold text-blue-600 dark:text-blue-400 text-[11px] whitespace-nowrap">
-                        {inv.proformaNumber}
+                      {/* Invoice No. (independent INV- number; never shares PI- number) */}
+                      <td className="py-3 px-4 font-mono font-bold text-[11px] whitespace-nowrap">
+                        {inv.invoiceNumber ? (
+                          <span className="text-blue-600 dark:text-blue-400">
+                            {inv.invoiceNumber}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 dark:text-slate-500 font-medium">
+                            Pending
+                          </span>
+                        )}
                       </td>
 
                       {/* Client Name — FIRST COLUMN after invoice no. */}
@@ -899,14 +907,14 @@ export function InvoiceListView({
           error={deleteError}
           onConfirm={handleConfirmDelete}
           title="Delete Invoice"
-          subtitle={`Are you sure you want to permanently delete invoice ${deletingInvoice.proformaNumber}?`}
+          subtitle={`Are you sure you want to permanently delete invoice ${deletingInvoice.invoiceNumber || "this record"}?`}
           variant="danger"
           confirmText="Delete Invoice"
           cancelText="Cancel"
           isLoading={isDeleting}
           entityPreview={{
             avatarText: "INV",
-            title: deletingInvoice.proformaNumber,
+            title: deletingInvoice.invoiceNumber || "Pending Invoice",
             subtitle: `${
               deletingInvoice.client?.companyName ||
               deletingInvoice.client?.contactPerson ||

@@ -66,11 +66,13 @@ export async function generateNextClientNumber(): Promise<string> {
  * Robustly generates the next sequential proforma invoice number (e.g. PI-2026-1005).
  * Guaranteed collision-proof against concurrent operations or deletions.
  */
-export async function generateNextProformaNumber(): Promise<string> {
+export async function generateNextProformaNumber(
+  db: Prisma.TransactionClient | typeof prisma = prisma
+): Promise<string> {
   const currentYear = new Date().getFullYear();
   const prefix = `PI-${currentYear}-`;
 
-  const latestProformas = await prisma.proformaInvoice.findMany({
+  const latestProformas = await db.proformaInvoice.findMany({
     where: {
       proformaNumber: { startsWith: prefix },
     },
@@ -96,8 +98,55 @@ export async function generateNextProformaNumber(): Promise<string> {
   let nextNum = maxNum + 1;
   while (true) {
     const candidate = `${prefix}${nextNum}`;
-    const exists = await prisma.proformaInvoice.findUnique({
+    const exists = await db.proformaInvoice.findUnique({
       where: { proformaNumber: candidate },
+      select: { id: true },
+    });
+    if (!exists) {
+      return candidate;
+    }
+    nextNum++;
+  }
+}
+
+/**
+ * Generates an independent sequential Tax Invoice number (e.g. INV-2026-1001),
+ * completely separate from Proforma Invoice (PI-) numbering.
+ */
+export async function generateNextInvoiceNumber(
+  db: Prisma.TransactionClient | typeof prisma = prisma
+): Promise<string> {
+  const currentYear = new Date().getFullYear();
+  const prefix = `INV-${currentYear}-`;
+
+  const latestInvoices = await db.proformaInvoice.findMany({
+    where: {
+      invoiceNumber: { startsWith: prefix },
+    },
+    select: { invoiceNumber: true },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+
+  let maxNum = 1000;
+  for (const inv of latestInvoices) {
+    if (inv.invoiceNumber) {
+      const parts = inv.invoiceNumber.split("-");
+      const numStr = parts[parts.length - 1];
+      if (numStr) {
+        const num = parseInt(numStr, 10);
+        if (!isNaN(num) && num > maxNum) {
+          maxNum = num;
+        }
+      }
+    }
+  }
+
+  let nextNum = maxNum + 1;
+  while (true) {
+    const candidate = `${prefix}${nextNum}`;
+    const exists = await db.proformaInvoice.findUnique({
+      where: { invoiceNumber: candidate },
       select: { id: true },
     });
     if (!exists) {
@@ -389,9 +438,13 @@ export async function listClients(organisationId?: string, query?: string, statu
         },
       },
       proformaInvoices: {
+        where: {
+          proformaNumber: { not: null },
+        },
         select: {
           id: true,
           proformaNumber: true,
+          invoiceNumber: true,
           grandTotal: true,
           status: true,
           createdAt: true,
@@ -523,14 +576,26 @@ export async function convertClientToWork(input: ConvertToWorkInput) {
         data: { status: "READY_TO_ASSIGN" },
       });
 
-      // 5. Update latest proforma invoices status to CONVERTED_TO_WORK in single round trip
-      await tx.proformaInvoice.updateMany({
+      // 5. Convert proforma invoices to Paid and assign independent INV- invoice numbers
+      const pendingProformas = await tx.proformaInvoice.findMany({
         where: {
           clientId,
           status: { in: ["ISSUED", "DRAFT"] },
         },
-        data: { status: "CONVERTED_TO_WORK" },
+        select: { id: true, invoiceNumber: true },
+        orderBy: { createdAt: "asc" },
       });
+
+      for (const pi of pendingProformas) {
+        const nextInvoiceNumber = pi.invoiceNumber || (await generateNextInvoiceNumber(tx));
+        await tx.proformaInvoice.update({
+          where: { id: pi.id },
+          data: {
+            status: "CONVERTED_TO_WORK",
+            invoiceNumber: nextInvoiceNumber,
+          },
+        });
+      }
     },
     {
       maxWait: 10000,

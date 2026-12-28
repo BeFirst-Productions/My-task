@@ -67,14 +67,41 @@ async function loadLogoDataUrl(url?: string | null): Promise<{ dataUrl: string; 
 }
 
 /**
+ * Resolves the independent document number for Tax Invoices (INV-) vs
+ * Proforma Invoices (PI-). Never converts PI numbers into INV numbers or vice versa.
+ */
+export function resolveDocumentNumber(
+  record?: { proformaNumber?: string | null; invoiceNumber?: string | null } | null,
+  documentType: "INVOICE" | "PROFORMA" = "PROFORMA"
+): string {
+  if (documentType === "INVOICE") {
+    return record?.invoiceNumber?.trim() || "INV-17001/26";
+  }
+  return record?.proformaNumber?.trim() || "PI-17001/26";
+}
+
+/**
+ * Formats a fallback document number if provided directly as a string.
+ */
+export function formatDocumentNumber(
+  rawNumber?: string | null,
+  documentType: "INVOICE" | "PROFORMA" = "PROFORMA"
+): string {
+  const trimmed = rawNumber?.trim();
+  if (documentType === "INVOICE") {
+    return trimmed || "INV-17001/26";
+  }
+  return trimmed || "PI-17001/26";
+}
+
+/**
  * Builds InvoiceDocumentTemplateProps consistently from a ProformaInvoiceData API record.
  */
 export function buildInvoiceTemplateProps(
   data: ProformaInvoiceData,
   documentType: "INVOICE" | "PROFORMA" = "PROFORMA"
 ): InvoiceDocumentTemplateProps {
-  const docNumber =
-    data.proformaNumber || (documentType === "INVOICE" ? "IBH-17001/26" : "PI-IBH-17001/26");
+  const docNumber = resolveDocumentNumber(data, documentType);
 
   const lineItems: InvoiceLineItem[] =
     data.client?.services && data.client.services.length > 0
@@ -225,11 +252,13 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   const orgPrefix = (organisation?.subdomain || "IBH").toUpperCase();
   const currentYearShort = new Date().getFullYear().toString().slice(-2);
-  const displayDocNumber =
+  const displayDocNumber = formatDocumentNumber(
     invoiceNumber ||
-    (documentType === "PROFORMA"
-      ? `PI-${orgPrefix}-17001/${currentYearShort}`
-      : `${orgPrefix}-17001/${currentYearShort}`);
+      (documentType === "PROFORMA"
+        ? `PI-${orgPrefix}-17001/${currentYearShort}`
+        : `INV-${orgPrefix}-17001/${currentYearShort}`),
+    documentType
+  );
 
   const formattedDateStr = formatDate(issueDate || new Date());
   const primaryServiceTitle =
@@ -254,6 +283,11 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
   ].filter((f): f is { label: string; value: string } => Boolean(f.value));
 
   const termsLines = (setting?.invoiceTermsAndConditions || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const footerLines = (setting?.invoiceFooterContent || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
@@ -409,45 +443,7 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   y += billBoxHeight + 5;
 
-  // 3. Top Bank Remittance Details Card (from DB Settings)
-  if (showBankDetails && bankFields.length > 0) {
-    const colCount = 3;
-    const colW = (contentWidth - 8) / colCount;
-    const rowsNeeded = Math.ceil(bankFields.length / colCount);
-    const bankBoxHeight = 11 + rowsNeeded * 10;
-
-    y = ensureSpace(bankBoxHeight + 4, y);
-    doc.setFillColor(250, 244, 235);
-    doc.setDrawColor(232, 222, 203);
-    doc.roundedRect(margin, y, contentWidth, bankBoxHeight, 2, 2, "FD");
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(7.5);
-    doc.setTextColor(15, 23, 42);
-    doc.text("BANK REMITTANCE DETAILS", margin + 4, y + 5.5);
-
-    bankFields.forEach((field, idx) => {
-      const col = idx % colCount;
-      const row = Math.floor(idx / colCount);
-      const fx = margin + 4 + col * colW;
-      const fy = y + 10.5 + row * 10;
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.5);
-      doc.setTextColor(100, 116, 139);
-      doc.text(field.label.toUpperCase(), fx, fy);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8);
-      doc.setTextColor(15, 23, 42);
-      const valLines = doc.splitTextToSize(field.value, colW - 3);
-      doc.text(valLines[0] || field.value, fx, fy + 4);
-    });
-
-    y += bankBoxHeight + 5;
-  }
-
-  // 4. Line Items Table
+  // 3. Line Items Table
   const tableRows =
     items.length > 0
       ? items.map((item, idx) => {
@@ -542,6 +538,44 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   y = Math.max(sumY + 8, y + 24);
 
+  // 5. Bank Remittance Details Card (placed directly above Terms & Conditions)
+  if (showBankDetails && bankFields.length > 0) {
+    const colCount = 3;
+    const colW = (contentWidth - 8) / colCount;
+    const rowsNeeded = Math.ceil(bankFields.length / colCount);
+    const bankBoxHeight = 11 + rowsNeeded * 10;
+
+    y = ensureSpace(bankBoxHeight + 4, y);
+    doc.setFillColor(250, 244, 235);
+    doc.setDrawColor(232, 222, 203);
+    doc.roundedRect(margin, y, contentWidth, bankBoxHeight, 2, 2, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text("BANK REMITTANCE DETAILS", margin + 4, y + 5.5);
+
+    bankFields.forEach((field, idx) => {
+      const col = idx % colCount;
+      const row = Math.floor(idx / colCount);
+      const fx = margin + 4 + col * colW;
+      const fy = y + 10.5 + row * 10;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(6.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(field.label.toUpperCase(), fx, fy);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(15, 23, 42);
+      const valLines = doc.splitTextToSize(field.value, colW - 3);
+      doc.text(valLines[0] || field.value, fx, fy + 4);
+    });
+
+    y += bankBoxHeight + 5;
+  }
+
   // 6. Dynamic Terms & Conditions (Last section of the PDF from DB Settings)
   if (termsLines.length > 0) {
     const wrappedTerms = termsLines.flatMap((line) => doc.splitTextToSize(line, contentWidth - 8));
@@ -569,19 +603,25 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
     y += termsBoxHeight + 5;
   }
 
-  // 7. Compliance Footer Line
-  y = ensureSpace(10, y);
-  doc.setDrawColor(226, 232, 240);
-  doc.line(margin, y, pageWidth - margin, y);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text(
-    "Electronically Verified & Generated Document • Subject to UAE Federal Tax Regulations",
-    margin,
-    y + 5
-  );
-  doc.text(displayDocNumber, pageWidth - margin, y + 5, { align: "right" });
+  // 7. Dynamic Organization Footer Content (below Terms & Conditions)
+  if (footerLines.length > 0) {
+    const wrappedFooter = footerLines.flatMap((line) => doc.splitTextToSize(line, contentWidth));
+    const footerHeight = wrappedFooter.length * 4.2 + 4;
+    y = ensureSpace(footerHeight + 10, y);
+
+    doc.setDrawColor(226, 232, 240);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 5;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(71, 85, 105);
+    for (const fLine of wrappedFooter) {
+      doc.text(fLine, pageWidth / 2, y, { align: "center" });
+      y += 4.2;
+    }
+    y += 2;
+  }
 
   const safeFilename = displayDocNumber.replace(/[^a-zA-Z0-9_-]/g, "_");
   doc.save(`${safeFilename}.pdf`);

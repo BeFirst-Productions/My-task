@@ -499,6 +499,7 @@ export function SettingsModule({
         invoiceBankIban: settings.invoiceBankIban?.trim() || null,
         invoiceBankSwiftCode: settings.invoiceBankSwiftCode?.trim() || null,
         invoiceTermsAndConditions: settings.invoiceTermsAndConditions?.trim() || null,
+        invoiceFooterContent: settings.invoiceFooterContent?.trim() || null,
         defaultTaskPriority: settings.defaultTaskPriority,
         defaultTaskDueDays: settings.defaultTaskDueDays,
         autoAssignTasks: settings.autoAssignTasks,
@@ -1650,7 +1651,49 @@ export function SettingsModule({
                   iban: settings.invoiceBankIban,
                   swiftCode: settings.invoiceBankSwiftCode,
                 }}
+                footerContent={settings.invoiceFooterContent}
               />
+
+              {/* Invoice Footer Content Card */}
+              <div className="rounded-2xl border border-slate-200 dark:border-[#1e2330] bg-white dark:bg-[#10121a] p-6 shadow-sm space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                      <FileText className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="text-sm lg:text-base font-bold text-slate-900 dark:text-white">
+                          Invoice Footer
+                        </h3>
+                        <Tooltip content="This text will appear below the Terms & Conditions at the bottom of every invoice and PDF.">
+                          <HelpCircle className="h-3.5 w-3.5 text-slate-400 cursor-help" />
+                        </Tooltip>
+                      </div>
+                      <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">
+                        Add custom footer content to display below invoices and quotations (e.g. thank-you note, office contacts, website, or legal notice).
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Footer Content
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={5000}
+                    value={settings.invoiceFooterContent || ""}
+                    onChange={(e) => updateField("invoiceFooterContent", e.target.value)}
+                    placeholder="e.g. Thank you for your business! For inquiries, contact support@company.ae or visit www.company.ae"
+                    className="w-full px-3.5 py-2.5 text-xs lg:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#151722] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1.5">
+                    {(settings.invoiceFooterContent || "").length}/5000 characters • Synced automatically across invoice previews and PDF downloads.
+                  </p>
+                </div>
+              </div>
             </div>
           )}
 

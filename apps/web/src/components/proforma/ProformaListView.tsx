@@ -144,7 +144,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
       if (!silent) setIsLoading(true);
       try {
         const data = await fetchProformas(orgId || orgSubdomain);
-        setInvoices(data);
+        setInvoices(data.filter((inv) => Boolean(inv.proformaNumber)));
       } catch (err) {
         console.warn("Failed to load proforma invoices:", err);
       } finally {
@@ -179,7 +179,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
     return invoices.filter((inv) => {
       const matchesSearch =
         !q ||
-        inv.proformaNumber.toLowerCase().includes(q) ||
+        (inv.proformaNumber || "").toLowerCase().includes(q) ||
         (inv.client?.companyName?.toLowerCase().includes(q) ?? false) ||
         (inv.client?.contactPerson?.toLowerCase().includes(q) ?? false) ||
         (inv.client?.clientNumber?.toLowerCase().includes(q) ?? false);

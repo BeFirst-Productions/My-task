@@ -1,10 +1,15 @@
 import { prisma } from "../../database/index.js";
 import { resolveOrganisationId } from "../task/task.service.js";
 import { Prisma } from "../../generated/client/index.js";
-import { generateNextClientNumber, generateNextProformaNumber } from "../client/client.service.js";
+import {
+  generateNextClientNumber,
+  generateNextProformaNumber,
+  generateNextInvoiceNumber,
+} from "../client/client.service.js";
 
 export interface CreateProformaInput {
   organisationId?: string;
+  documentType?: "PROFORMA" | "INVOICE";
   clientId?: string;
   clientData?: {
     companyName: string;
@@ -219,20 +224,26 @@ export async function createProforma(data: CreateProformaInput) {
     });
   }
 
-  // 4. Generate sequential Proforma Number
-  const proformaNumber = await generateNextProformaNumber();
+  // 4. Generate independent sequential Proforma (PI-) and/or Invoice (INV-) numbers
+  const isDirectInvoice = data.documentType === "INVOICE";
+  const proformaNumber = isDirectInvoice ? null : await generateNextProformaNumber();
+  const invoiceNumber =
+    isDirectInvoice || data.status === "CONVERTED_TO_WORK"
+      ? await generateNextInvoiceNumber()
+      : null;
 
   // 5. Calculate VAT strictly from selected subcategories that have VAT configured
   const combinedSubTotal = subTotal.plus(totalCommission);
   const vatAmount = totalVat.toDecimalPlaces(2);
   const finalGrandTotal = combinedSubTotal.plus(vatAmount);
 
-  // 6. Create Proforma Invoice with calculated VAT
+  // 6. Create Proforma / Tax Invoice record with calculated VAT
   const proforma = await prisma.proformaInvoice.create({
     data: {
       organisationId: resolvedOrgId,
       clientId: existingClient.id,
       proformaNumber,
+      invoiceNumber,
       subTotal,
       totalCommission,
       vatAmount,

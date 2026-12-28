@@ -56,6 +56,7 @@ export const updateSettingInputSchema = z.object({
   invoiceBankIban: z.string().max(64).nullable().optional(),
   invoiceBankSwiftCode: z.string().max(32).nullable().optional(),
   invoiceTermsAndConditions: z.string().max(20000).nullable().optional(),
+  invoiceFooterContent: z.string().max(5000).nullable().optional(),
 
   // Task Settings
   defaultTaskPriority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),

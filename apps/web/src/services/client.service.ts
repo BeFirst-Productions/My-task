@@ -88,7 +88,8 @@ export interface ClientData {
   services?: ClientServiceItemData[];
   proformaInvoices?: {
     id: string;
-    proformaNumber: string;
+    proformaNumber?: string | null;
+    invoiceNumber?: string | null;
     grandTotal: number | string;
     status: string;
     createdAt: string;

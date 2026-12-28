@@ -373,7 +373,8 @@ export function ClientDetailDashboardView({
     );
   }
 
-  const latestProforma = client.proformaInvoices?.[0];
+  const issuedProformas = (client.proformaInvoices || []).filter((pi) => Boolean(pi.proformaNumber));
+  const latestProforma = issuedProformas[0];
 
   return (
     <div className="w-full pb-20 select-none animate-fade-in font-sans">
@@ -1418,9 +1419,9 @@ export function ClientDetailDashboardView({
               <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4">
                 Issued Proforma Invoices
               </h3>
-              {client.proformaInvoices && client.proformaInvoices.length > 0 ? (
+              {issuedProformas.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {client.proformaInvoices.map((pi) => (
+                  {issuedProformas.map((pi) => (
                     <div
                       key={pi.id}
                       className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 flex justify-between items-center"

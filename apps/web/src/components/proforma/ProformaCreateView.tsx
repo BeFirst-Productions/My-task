@@ -1043,7 +1043,7 @@ export function ProformaCreateView({
                         >
                           <div className="min-w-0">
                             <p className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                              {inv.proformaNumber}
+                              {inv.proformaNumber || inv.invoiceNumber || "—"}
                             </p>
                             <p className="text-[10px] text-slate-400 mt-0.5">
                               {new Date(inv.createdAt).toLocaleDateString("en-US", {
