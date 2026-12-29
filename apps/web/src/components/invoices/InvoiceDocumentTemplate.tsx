@@ -223,17 +223,17 @@ export function InvoiceDocumentTemplate({
               {orgDisplayName}
             </h1>
             {orgAddress && (
-              <p className="text-[11px] sm:text-xs text-slate-600 font-medium mt-0.5 leading-snug">
+              <p className="text-xs font-semibold text-slate-800 mt-1 leading-snug">
                 {orgAddress}
               </p>
             )}
             {orgEmail && (
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-xs font-semibold text-slate-800 mt-0.5">
                 {orgEmail}
               </p>
             )}
             {orgPhone && (
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-xs font-semibold text-slate-800 mt-0.5">
                 {orgPhone}
               </p>
             )}
@@ -242,7 +242,11 @@ export function InvoiceDocumentTemplate({
 
         {/* Document Title & Number / Date */}
         <div className="sm:text-right shrink-0 w-full sm:w-auto mt-2 sm:mt-0">
-          <h2 className="text-2xl sm:text-3xl font-black text-[#0c1829] tracking-tight uppercase print:text-black">
+          <h2
+            className={`${
+              documentType === "PROFORMA" ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"
+            } font-black text-[#0c1829] tracking-tight uppercase print:text-black`}
+          >
             {documentType === "PROFORMA" ? "PROFORMA INVOICE" : "TAX INVOICE"}
           </h2>
           <div className="mt-2 space-y-1 text-xs text-slate-700 print:text-black">
@@ -281,9 +285,9 @@ export function InvoiceDocumentTemplate({
           <p className="text-sm font-black text-slate-950 uppercase tracking-tight">
             {clientDisplayName}
           </p>
-          <p className="text-xs font-mono text-slate-600 mt-1">{clientTrnDisplay}</p>
+          <p className="text-xs font-mono font-bold text-slate-800 mt-1.5">{clientTrnDisplay}</p>
           {client?.phoneNumber && (
-            <p className="text-[11px] text-slate-500 mt-0.5">Tel: {client.phoneNumber}</p>
+            <p className="text-xs font-semibold text-slate-800 mt-0.5">Tel: {client.phoneNumber}</p>
           )}
         </div>
 
@@ -295,7 +299,9 @@ export function InvoiceDocumentTemplate({
           <p className="text-xs sm:text-sm font-black text-slate-950 uppercase tracking-tight">
             {primaryServiceTitle}
           </p>
-          <p className="text-xs text-slate-600 mt-1 leading-relaxed">{serviceScopeDesc}</p>
+          <p className="text-xs font-semibold text-slate-800 mt-1.5 leading-relaxed">
+            {serviceScopeDesc}
+          </p>
         </div>
       </div>
 
@@ -366,7 +372,7 @@ export function InvoiceDocumentTemplate({
       </div>
 
       {/* ── TOTALS & SUMMARY SECTION ────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start mb-12">
         {/* Left Side: VAT (shown only when > 0), Highlighted Total, Paid */}
         <div className="space-y-1.5 max-w-sm">
           {computedVat > 0 && (
@@ -405,7 +411,7 @@ export function InvoiceDocumentTemplate({
       {((showBankDetails && bankFields.length > 0) ||
         termsLines.length > 0 ||
         footerLines.length > 0) && (
-        <div className="pt-5 border-t border-slate-200 print:border-slate-300 space-y-4">
+        <div className="mt-8 pt-10 border-t border-slate-200 print:border-slate-300 space-y-5">
         {showBankDetails && bankFields.length > 0 && (
           <div className="w-full rounded-xl bg-amber-50/45 border border-amber-200/70 p-4 print:bg-white print:border-slate-300 break-inside-avoid">
             <div className="flex items-center gap-2 mb-2.5">

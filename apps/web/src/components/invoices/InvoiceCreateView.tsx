@@ -24,6 +24,7 @@ import {
   X,
   Eye,
   Download,
+  Printer,
   Sparkles,
 } from "lucide-react";
 import {
@@ -1209,6 +1210,14 @@ export function InvoiceCreateView({
                 </span>
               </div>
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>Print</span>
+                </button>
                 <button
                   type="button"
                   disabled={isDownloadingPreviewPdf}

@@ -345,36 +345,36 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   const orgAddress = setting?.companyAddress?.trim();
   if (orgAddress) {
-    doc.setTextColor(71, 85, 105);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
+    doc.setTextColor(30, 41, 59);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.3);
     const addrLines = doc.splitTextToSize(orgAddress, 95);
     doc.text(addrLines, textStartX, leftY);
-    leftY += addrLines.length * 3.8;
+    leftY += addrLines.length * 4;
   }
 
   const orgEmail = setting?.supportEmail?.trim();
   if (orgEmail) {
-    doc.setTextColor(100, 116, 139);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.8);
+    doc.setTextColor(30, 41, 59);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.2);
     doc.text(orgEmail, textStartX, leftY);
-    leftY += 3.8;
+    leftY += 4;
   }
 
   const orgPhone = setting?.supportPhone?.trim();
   if (orgPhone) {
-    doc.setTextColor(100, 116, 139);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.8);
+    doc.setTextColor(30, 41, 59);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.2);
     doc.text(orgPhone, textStartX, leftY);
-    leftY += 3.8;
+    leftY += 4;
   }
 
   // Right header
   doc.setTextColor(12, 24, 41);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
+  doc.setFontSize(documentType === "PROFORMA" ? 13 : 15);
   doc.text(documentType === "PROFORMA" ? "PROFORMA INVOICE" : "TAX INVOICE", pageWidth - margin, y + 5, {
     align: "right",
   });
@@ -415,10 +415,12 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
   const halfWidth = (contentWidth - 8) / 2;
   const billToLines = doc.splitTextToSize(clientDisplayName.toUpperCase(), halfWidth - 6);
   const refTitleLines = doc.splitTextToSize(primaryServiceTitle, halfWidth - 6);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.2);
   const refDescLines = doc.splitTextToSize(serviceScopeDesc, halfWidth - 6);
 
   const leftCardH = 12 + billToLines.length * 4.5 + (client?.phoneNumber ? 4.5 : 0);
-  const rightCardH = 9 + refTitleLines.length * 4.2 + refDescLines.length * 3.8;
+  const rightCardH = 9 + refTitleLines.length * 4.2 + refDescLines.length * 4.1;
   const billBoxHeight = Math.max(24, leftCardH, rightCardH) + 3;
 
   doc.setFillColor(248, 250, 252);
@@ -438,12 +440,12 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
   doc.text(billToLines, margin + 4, boxLeftY);
   boxLeftY += billToLines.length * 4.2;
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(71, 85, 105);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
+  doc.setTextColor(30, 41, 59);
   doc.text(clientTrnDisplay, margin + 4, boxLeftY);
   if (client?.phoneNumber) {
-    boxLeftY += 4;
+    boxLeftY += 4.3;
     doc.text(`Tel: ${client.phoneNumber}`, margin + 4, boxLeftY);
   }
 
@@ -461,9 +463,9 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
   doc.text(refTitleLines, rightColX, boxRightY);
   boxRightY += refTitleLines.length * 4.2;
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(71, 85, 105);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.2);
+  doc.setTextColor(30, 41, 59);
   doc.text(refDescLines, rightColX, boxRightY);
 
   y += billBoxHeight + 5;
@@ -561,7 +563,7 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
     align: "right",
   });
 
-  y = Math.max(sumY + 8, y + 24);
+  y = Math.max(sumY + 24, y + 40);
 
   // 5. Bank Remittance Details Card (placed directly above Terms & Conditions)
   if (showBankDetails && bankFields.length > 0) {
