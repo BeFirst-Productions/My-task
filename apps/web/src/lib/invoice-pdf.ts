@@ -275,11 +275,11 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   const setting = organisation?.setting;
   const bankFields = [
-    { label: "Account Name", value: setting?.invoiceBankAccountName?.trim() },
     { label: "Bank Name", value: setting?.invoiceBankName?.trim() },
-    { label: "Branch", value: setting?.invoiceBankBranch?.trim() },
+    { label: "Account Name", value: setting?.invoiceBankAccountName?.trim() },
     { label: "Account Number", value: setting?.invoiceBankAccountNumber?.trim() },
     { label: "IBAN", value: setting?.invoiceBankIban?.trim() },
+    { label: "Branch", value: setting?.invoiceBankBranch?.trim() },
     { label: "SWIFT Code", value: setting?.invoiceBankSwiftCode?.trim() },
   ].filter((f): f is { label: string; value: string } => Boolean(f.value));
 
@@ -373,7 +373,7 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   // Right header
   doc.setTextColor(12, 24, 41);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("helvetica", documentType === "PROFORMA" ? "normal" : "bold");
   doc.setFontSize(documentType === "PROFORMA" ? 13 : 15);
   doc.text(documentType === "PROFORMA" ? "PROFORMA INVOICE" : "TAX INVOICE", pageWidth - margin, y + 5, {
     align: "right",
@@ -548,29 +548,35 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
   doc.text("PAID", margin + 2, sumY + 2);
   doc.text(formatMoney(paidAmount), margin + leftSummaryW - 2, sumY + 2, { align: "right" });
 
-  // Right: Balance Due Navy Box
-  const balanceBoxW = contentWidth - leftSummaryW - 10;
-  const balanceBoxX = margin + leftSummaryW + 10;
-  doc.setFillColor(12, 24, 41);
-  doc.roundedRect(balanceBoxX, y, balanceBoxW, 18, 2, 2, "F");
+  // Right: Balance Due Navy Box (compact width, flush to right end)
+  const balanceValueStr = `${currency} ${formatMoney(computedBalanceDue)}`;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.5);
+  doc.setFontSize(8);
+  const labelW = doc.getTextWidth("BALANCE DUE");
+  doc.setFontSize(11);
+  const valW = doc.getTextWidth(balanceValueStr);
+  const balanceBoxW = Math.max(58, Math.min(78, Math.ceil(labelW + valW + 15)));
+  const balanceBoxX = pageWidth - margin - balanceBoxW;
+  doc.setFillColor(12, 24, 41);
+  doc.roundedRect(balanceBoxX, y, balanceBoxW, 17, 2, 2, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
   doc.setTextColor(226, 232, 240);
-  doc.text("BALANCE DUE", balanceBoxX + 5, y + 10.5);
-  doc.setFontSize(13);
+  doc.text("BALANCE DUE", balanceBoxX + 4.5, y + 10);
+  doc.setFontSize(11);
   doc.setTextColor(255, 255, 255);
-  doc.text(`${currency} ${formatMoney(computedBalanceDue)}`, pageWidth - margin - 5, y + 11, {
+  doc.text(balanceValueStr, pageWidth - margin - 4.5, y + 10.5, {
     align: "right",
   });
 
   y = Math.max(sumY + 24, y + 40);
 
-  // 5. Bank Remittance Details Card (placed directly above Terms & Conditions)
+  // 5. Bank Remittance Details Card (placed directly above Terms & Conditions, 1 column)
   if (showBankDetails && bankFields.length > 0) {
-    const colCount = 3;
-    const colW = (contentWidth - 8) / colCount;
-    const rowsNeeded = Math.ceil(bankFields.length / colCount);
-    const bankBoxHeight = 11 + rowsNeeded * 10;
+    const colCount = 1;
+    const colW = contentWidth - 8;
+    const rowsNeeded = bankFields.length;
+    const bankBoxHeight = 11 + rowsNeeded * 6;
 
     y = ensureSpace(bankBoxHeight + 4, y);
     doc.setFillColor(250, 244, 235);
@@ -586,18 +592,22 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
       const col = idx % colCount;
       const row = Math.floor(idx / colCount);
       const fx = margin + 4 + col * colW;
-      const fy = y + 10.5 + row * 10;
+      const fy = y + 11 + row * 5.8;
 
+      const labelText = `${field.label.toUpperCase()}:`;
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.5);
+      doc.setFontSize(6.8);
       doc.setTextColor(100, 116, 139);
-      doc.text(field.label.toUpperCase(), fx, fy);
+      doc.text(labelText, fx, fy);
+      const labelW = doc.getTextWidth(labelText);
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(8);
+      doc.setFontSize(7.8);
       doc.setTextColor(15, 23, 42);
-      const valLines = doc.splitTextToSize(field.value, colW - 3);
-      doc.text(valLines[0] || field.value, fx, fy + 4);
+      const valX = fx + labelW + 2;
+      const availW = Math.max(20, colW - labelW - 4);
+      const valLines = doc.splitTextToSize(field.value, availW);
+      doc.text(valLines[0] || field.value, valX, fy);
     });
 
     y += bankBoxHeight + 5;

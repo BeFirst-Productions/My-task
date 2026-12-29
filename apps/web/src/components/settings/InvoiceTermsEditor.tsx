@@ -453,35 +453,35 @@ export function InvoiceTermsEditor({
               </span>
             </div>
             {hasAnyBankDetail ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs lg:text-[13px]">
-                <div>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Account Name</span>
-                  <span className="font-bold text-slate-900 break-words">{bankDetails?.accountName || "—"}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Bank Name</span>
+              <div className="grid grid-cols-1 gap-y-2 text-xs lg:text-[13px]">
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase shrink-0">Bank Name:</span>
                   <span className="font-bold text-slate-900 break-words">{bankDetails?.bankName || "—"}</span>
                 </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Branch</span>
-                  <span className="font-bold text-slate-900 break-words">{bankDetails?.branch || "—"}</span>
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase shrink-0">Account Name:</span>
+                  <span className="font-bold text-slate-900 break-words">{bankDetails?.accountName || "—"}</span>
                 </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">Account Number</span>
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase shrink-0">Account Number:</span>
                   <span className="font-mono font-bold text-slate-900 break-all">{bankDetails?.accountNumber || "—"}</span>
                 </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">IBAN</span>
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase shrink-0">IBAN:</span>
                   <span className="font-mono font-bold text-slate-900 break-all">{bankDetails?.iban || "—"}</span>
                 </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">SWIFT Code</span>
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase shrink-0">Branch:</span>
+                  <span className="font-bold text-slate-900 break-words">{bankDetails?.branch || "—"}</span>
+                </div>
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase shrink-0">SWIFT Code:</span>
                   <span className="font-mono font-bold text-slate-900 break-all">{bankDetails?.swiftCode || "—"}</span>
                 </div>
               </div>
             ) : (
               <p className="text-xs text-slate-500 italic">
-                Fill in Account Name, Bank Name, Branch, Account Number, IBAN, and SWIFT Code in Invoice Settings above to display them on invoices.
+                Fill in Bank Name, Account Name, Account Number, IBAN, Branch, and SWIFT Code in Invoice Settings above to display them on invoices.
               </p>
             )}
           </div>

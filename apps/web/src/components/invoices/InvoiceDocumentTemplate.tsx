@@ -182,11 +182,11 @@ export function InvoiceDocumentTemplate({
     salesStaff?.fullName?.trim() || salesStaff?.username?.trim() || "";
 
   const bankFields = [
-    { label: "Account Name", value: setting?.invoiceBankAccountName?.trim(), mono: false },
     { label: "Bank Name", value: setting?.invoiceBankName?.trim(), mono: false },
-    { label: "Branch", value: setting?.invoiceBankBranch?.trim(), mono: false },
+    { label: "Account Name", value: setting?.invoiceBankAccountName?.trim(), mono: false },
     { label: "Account Number", value: setting?.invoiceBankAccountNumber?.trim(), mono: true },
     { label: "IBAN", value: setting?.invoiceBankIban?.trim(), mono: true },
+    { label: "Branch", value: setting?.invoiceBankBranch?.trim(), mono: false },
     { label: "SWIFT Code", value: setting?.invoiceBankSwiftCode?.trim(), mono: true },
   ].filter((f) => Boolean(f.value));
 
@@ -244,8 +244,10 @@ export function InvoiceDocumentTemplate({
         <div className="sm:text-right shrink-0 w-full sm:w-auto mt-2 sm:mt-0">
           <h2
             className={`${
-              documentType === "PROFORMA" ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"
-            } font-black text-[#0c1829] tracking-tight uppercase print:text-black`}
+              documentType === "PROFORMA"
+                ? "text-lg sm:text-xl font-normal"
+                : "text-xl sm:text-2xl font-black"
+            } text-[#0c1829] tracking-tight uppercase print:text-black`}
           >
             {documentType === "PROFORMA" ? "PROFORMA INVOICE" : "TAX INVOICE"}
           </h2>
@@ -372,9 +374,9 @@ export function InvoiceDocumentTemplate({
       </div>
 
       {/* ── TOTALS & SUMMARY SECTION ────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start mb-12">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 mb-12">
         {/* Left Side: VAT (shown only when > 0), Highlighted Total, Paid */}
-        <div className="space-y-1.5 max-w-sm">
+        <div className="w-full sm:w-80 space-y-1.5">
           {computedVat > 0 && (
             <div className="flex justify-between items-center text-xs font-semibold text-slate-700 px-3 py-1">
               <span>{vatRate && vatRate > 0 ? `VAT @ ${vatRate}%` : "VAT"}</span>
@@ -396,12 +398,12 @@ export function InvoiceDocumentTemplate({
           </div>
         </div>
 
-        {/* Right Side: Solid Dark Navy Balance Due Box */}
-        <div className="rounded-xl bg-[#0c1829] text-white p-4 sm:p-5 flex items-center justify-between shadow-md print:bg-[#0c1829] print:text-white">
-          <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200">
+        {/* Right Side: Solid Dark Navy Balance Due Box (flush to right end) */}
+        <div className="ml-auto w-fit min-w-[235px] rounded-xl bg-[#0c1829] text-white px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-5 shadow-md print:bg-[#0c1829] print:text-white shrink-0">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-200 whitespace-nowrap">
             BALANCE DUE
           </span>
-          <span className="text-lg sm:text-2xl font-black font-mono text-white tracking-tight">
+          <span className="text-base sm:text-lg font-black font-mono text-white tracking-tight whitespace-nowrap">
             {currency} {formatMoney(computedBalanceDue)}
           </span>
         </div>
@@ -420,14 +422,14 @@ export function InvoiceDocumentTemplate({
                 Bank Remittance Details
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-2.5 text-xs text-slate-700">
+            <div className="grid grid-cols-1 gap-y-2 text-xs text-slate-700">
               {bankFields.map((field) => (
-                <div key={field.label}>
-                  <span className="text-[10px] text-slate-500 font-semibold block uppercase">
-                    {field.label}
+                <div key={field.label} className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase shrink-0">
+                    {field.label}:
                   </span>
                   <span
-                    className={`text-slate-950 break-words block ${
+                    className={`text-slate-950 break-words ${
                       field.mono ? "font-mono font-bold" : "font-bold"
                     }`}
                   >
