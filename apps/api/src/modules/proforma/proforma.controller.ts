@@ -60,7 +60,7 @@ export async function createProformaHandler(
     const body: CreateProformaInput = {
       ...request.body,
       organisationId: request.body.organisationId || user?.organisationId,
-      generatedById: request.body.generatedById || user?.id,
+      generatedById: request.body.generatedById || user?.userId || user?.id,
     };
     const proforma = await createProforma(body);
     return reply.status(201).send({

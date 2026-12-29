@@ -24,6 +24,8 @@ export interface InvoiceDocumentTemplateProps {
     logo?: string | null;
     primaryLocation?: string;
     setting?: {
+      displayName?: string | null;
+      logo?: string | null;
       companyAddress?: string | null;
       supportEmail?: string | null;
       supportPhone?: string | null;
@@ -63,6 +65,7 @@ export interface InvoiceDocumentTemplateProps {
   notes?: string | null;
   salesStaff?: {
     fullName?: string | null;
+    username?: string | null;
     email?: string | null;
     phoneNumber?: string | null;
   } | null;
@@ -167,6 +170,17 @@ export function InvoiceDocumentTemplate({
     : "TRN: 104541674800003";
 
   const setting = organisation?.setting;
+  const orgLogo = setting?.logo?.trim() || organisation?.logo;
+  const orgDisplayName =
+    setting?.displayName?.trim() ||
+    organisation?.companyName?.trim() ||
+    "INTERNATIONAL BUSINESS HUB";
+  const orgAddress = setting?.companyAddress?.trim();
+  const orgEmail = setting?.supportEmail?.trim();
+  const orgPhone = setting?.supportPhone?.trim();
+  const createdByName =
+    salesStaff?.fullName?.trim() || salesStaff?.username?.trim() || "";
+
   const bankFields = [
     { label: "Account Name", value: setting?.invoiceBankAccountName?.trim(), mono: false },
     { label: "Bank Name", value: setting?.invoiceBankName?.trim(), mono: false },
@@ -192,10 +206,10 @@ export function InvoiceDocumentTemplate({
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-3">
         {/* Organization Brand & Logo */}
         <div className="flex items-start gap-3.5">
-          {organisation?.logo ? (
+          {orgLogo ? (
             <img
-              src={organisation.logo}
-              alt={organisation.companyName || "Organization Logo"}
+              src={orgLogo}
+              alt={orgDisplayName}
               className="h-16 w-auto max-w-[200px] object-contain shrink-0"
             />
           ) : (
@@ -206,15 +220,21 @@ export function InvoiceDocumentTemplate({
 
           <div>
             <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-950 uppercase leading-snug">
-              {organisation?.companyName || "INTERNATIONAL BUSINESS HUB"}
+              {orgDisplayName}
             </h1>
-            <p className="text-[11px] sm:text-xs text-slate-500 font-medium tracking-wide mt-0.5">
-              {organisation?.setting?.companyTagline ||
-                "Company Formation • PRO Services • Business Support"}
-            </p>
-            {organisation?.setting?.companyAddress && (
-              <p className="text-[10px] text-slate-400 mt-0.5">
-                {organisation.setting.companyAddress}
+            {orgAddress && (
+              <p className="text-[11px] sm:text-xs text-slate-600 font-medium mt-0.5 leading-snug">
+                {orgAddress}
+              </p>
+            )}
+            {orgEmail && (
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {orgEmail}
+              </p>
+            )}
+            {orgPhone && (
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {orgPhone}
               </p>
             )}
           </div>
@@ -238,6 +258,12 @@ export function InvoiceDocumentTemplate({
               </span>
               <span>{formattedDateStr}</span>
             </p>
+            {createdByName && (
+              <p className="flex sm:justify-end gap-2 font-semibold">
+                <span className="text-slate-900 font-bold">Created By</span>
+                <span>{createdByName}</span>
+              </p>
+            )}
           </div>
         </div>
       </div>

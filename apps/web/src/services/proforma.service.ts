@@ -44,6 +44,8 @@ export interface ProformaInvoiceData {
     logo?: string | null;
     primaryLocation?: string;
     setting?: {
+      displayName?: string | null;
+      logo?: string | null;
       companyAddress?: string | null;
       supportEmail?: string | null;
       supportPhone?: string | null;

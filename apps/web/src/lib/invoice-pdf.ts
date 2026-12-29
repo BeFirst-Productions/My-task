@@ -198,7 +198,7 @@ export function buildInvoiceTemplateProps(
     paidAmount,
     balanceDue,
     notes: serviceScope,
-    salesStaff: data.generatedBy,
+    salesStaff: data.generatedBy || (data.client as { salesStaff?: ProformaInvoiceData["generatedBy"] } | undefined)?.salesStaff || null,
     showBankDetails: true,
   };
 }
@@ -224,6 +224,7 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
     paidAmount = 0,
     balanceDue,
     notes,
+    salesStaff,
     showBankDetails = true,
   } = props;
 
@@ -308,7 +309,7 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   // 1. Header: Org Logo/Name (Left) & Invoice Title/Meta (Right)
   let y = 15;
-  const logoResult = await loadLogoDataUrl(organisation?.logo);
+  const logoResult = await loadLogoDataUrl(setting?.logo?.trim() || organisation?.logo);
   let textStartX = margin;
 
   if (logoResult) {
@@ -328,9 +329,11 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
     textStartX = margin + 18;
   }
 
-  const orgTitle = (organisation?.companyName || "INTERNATIONAL BUSINESS HUB").toUpperCase();
-  const orgTagline =
-    setting?.companyTagline || "Company Formation • PRO Services • Business Support";
+  const orgTitle = (
+    setting?.displayName?.trim() ||
+    organisation?.companyName?.trim() ||
+    "INTERNATIONAL BUSINESS HUB"
+  ).toUpperCase();
 
   doc.setTextColor(15, 23, 42);
   doc.setFont("helvetica", "bold");
@@ -339,19 +342,33 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
   doc.text(orgTitleLines, textStartX, y + 4.5);
 
   let leftY = y + 4.5 + orgTitleLines.length * 4.5;
-  doc.setTextColor(100, 116, 139);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  const taglineLines = doc.splitTextToSize(orgTagline, 95);
-  doc.text(taglineLines, textStartX, leftY);
-  leftY += taglineLines.length * 3.8;
 
-  if (setting?.companyAddress) {
-    doc.setTextColor(148, 163, 184);
-    doc.setFontSize(7.5);
-    const addrLines = doc.splitTextToSize(setting.companyAddress, 95);
+  const orgAddress = setting?.companyAddress?.trim();
+  if (orgAddress) {
+    doc.setTextColor(71, 85, 105);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    const addrLines = doc.splitTextToSize(orgAddress, 95);
     doc.text(addrLines, textStartX, leftY);
-    leftY += addrLines.length * 3.5;
+    leftY += addrLines.length * 3.8;
+  }
+
+  const orgEmail = setting?.supportEmail?.trim();
+  if (orgEmail) {
+    doc.setTextColor(100, 116, 139);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.8);
+    doc.text(orgEmail, textStartX, leftY);
+    leftY += 3.8;
+  }
+
+  const orgPhone = setting?.supportPhone?.trim();
+  if (orgPhone) {
+    doc.setTextColor(100, 116, 139);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.8);
+    doc.text(orgPhone, textStartX, leftY);
+    leftY += 3.8;
   }
 
   // Right header
@@ -379,7 +396,15 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
     { align: "right" }
   );
 
-  y = Math.max(leftY, y + 20) + 3;
+  const createdByName =
+    salesStaff?.fullName?.trim() || salesStaff?.username?.trim() || "";
+  if (createdByName) {
+    doc.text(`Created By:  ${createdByName}`, pageWidth - margin, y + 22, {
+      align: "right",
+    });
+  }
+
+  y = Math.max(leftY, createdByName ? y + 25 : y + 20) + 3;
 
   // Gold Divider Bar
   doc.setFillColor(197, 155, 39);

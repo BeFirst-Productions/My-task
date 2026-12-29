@@ -348,12 +348,14 @@ export function InvoiceCreateView({
 
   const activeOrgData = useMemo(() => {
     return {
-      companyName: user?.organisation?.companyName || "INTERNATIONAL BUSINESS HUB",
+      companyName: orgSetting?.displayName || user?.organisation?.companyName || "INTERNATIONAL BUSINESS HUB",
       subdomain: user?.organisation?.subdomain || orgSubdomain || "ibh",
-      logo: user?.organisation?.logo || null,
+      logo: orgSetting?.logo || user?.organisation?.logo || null,
       primaryLocation: user?.organisation?.primaryLocation || "Dubai, UAE",
       setting: orgSetting
         ? {
+            displayName: orgSetting.displayName,
+            logo: orgSetting.logo,
             companyAddress: orgSetting.companyAddress,
             supportEmail: orgSetting.supportEmail,
             supportPhone: orgSetting.supportPhone,
@@ -1235,6 +1237,7 @@ export function InvoiceCreateView({
                         paidAmount,
                         balanceDue: computedBalanceDue,
                         notes,
+                        salesStaff: user ? { fullName: user.fullName, username: user.username, email: user.email } : null,
                         showBankDetails: true,
                       });
                     } finally {
@@ -1291,6 +1294,7 @@ export function InvoiceCreateView({
                   paidAmount={paidAmount}
                   balanceDue={computedBalanceDue}
                   notes={notes}
+                  salesStaff={user ? { fullName: user.fullName, username: user.username, email: user.email } : null}
                   showBankDetails={true}
                 />
               </div>
