@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Building2,
   Plus,
+  AlertCircle,
 } from "lucide-react";
 import { ProformaInvoiceData, fetchProformas, fetchProformaById } from "@/services/proforma.service";
 import { ProformaInvoiceModal } from "./ProformaInvoiceModal";
@@ -22,6 +23,10 @@ import { ResponsiveTableWrapper } from "@/components/ui/ResponsiveTableWrapper";
 import { buildInvoiceTemplateProps, downloadInvoicePdf } from "@/lib/invoice-pdf";
 import { useLiveSync } from "@/context/LiveSyncContext";
 import { usePermissions } from "@/lib/permissions";
+import { useAuth } from "@/context/AuthContext";
+import { openProformaWhatsAppShare } from "@/lib/whatsapp-share";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 interface ProformaListViewProps {
   onCreateProforma?: () => void;
@@ -127,6 +132,7 @@ function StatCard({ icon, iconBg, label, value, sub }: StatCardProps) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: ProformaListViewProps) {
+  const { user } = useAuth();
   const { canDo } = usePermissions();
   const canCreateProforma = canDo("proforma", "create");
   const [invoices, setInvoices] = useState<ProformaInvoiceData[]>([]);
@@ -137,6 +143,8 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
   const [pageSize, setPageSize] = useState(10);
   const [selectedProformaId, setSelectedProformaId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [sharingId, setSharingId] = useState<string | null>(null);
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
 
   // ── Load data ──────────────────────────────────────────────────────────────
   const loadProformas = React.useCallback(
@@ -346,6 +354,23 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
         </div>
       </div>
 
+      {/* ── Share Notice Banner (if client has no saved phone/WhatsApp) ── */}
+      {shareNotice && (
+        <div className="mb-4 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-medium flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 text-amber-500 shrink-0" />
+            <span>{shareNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShareNotice(null)}
+            className="text-amber-600 dark:text-amber-400 hover:underline font-bold shrink-0 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* ── Table ── */}
       <div className="bg-white dark:bg-[#12141c] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
         <ResponsiveTableWrapper>
@@ -361,7 +386,7 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                 <th className="py-3 px-4 min-w-[120px] text-right">Grand Total</th>
                 <th className="py-3 px-4 min-w-[100px]">Issue Date</th>
                 <th className="py-3 px-4 min-w-[110px] text-center">Status</th>
-                <th className="py-3 px-4 w-24 text-right">Action</th>
+                <th className="py-3 px-4 min-w-[110px] text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
@@ -479,39 +504,94 @@ export function ProformaListView({ orgId, orgSubdomain, onCreateProforma }: Prof
                         className="py-3 px-4 text-right"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <button
-                          type="button"
-                          disabled={downloadingId === inv.id}
-                          onClick={async () => {
-                            if (downloadingId) return;
-                            setDownloadingId(inv.id);
-                            try {
-                              const full = await fetchProformaById(inv.id);
-                              if (full) {
-                                await downloadInvoicePdf(buildInvoiceTemplateProps(full, "PROFORMA"));
-                              } else {
-                                setSelectedProformaId(inv.id);
-                              }
-                            } catch {
-                              setSelectedProformaId(inv.id);
-                            } finally {
-                              setDownloadingId(null);
-                            }
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow-sm transition-all disabled:opacity-60 cursor-pointer"
-                        >
-                          {downloadingId === inv.id ? (
-                            <>
-                              <div className="h-3 w-3 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-                              <span>PDF...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Download className="h-3 w-3" />
-                              <span>Download PDF</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                          <Tooltip content="Share via WhatsApp" position="left">
+                            <button
+                              type="button"
+                              disabled={sharingId === inv.id}
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                if (sharingId) return;
+                                setSharingId(inv.id);
+                                setShareNotice(null);
+                                // Open blank window synchronously to avoid iOS/iPad/mobile Safari popup blockers after await
+                                const preopenedWin = typeof window !== "undefined" ? window.open("", "_blank") : null;
+                                try {
+                                  const full = await fetchProformaById(inv.id).catch(() => null);
+                                  const payload = full || inv;
+                                  const senderCtx = user
+                                    ? {
+                                        fullName: user.fullName,
+                                        username: user.username,
+                                        phoneNumber: user.phoneNumber,
+                                        organisationName: user.organisation?.companyName,
+                                      }
+                                    : null;
+                                  const res = openProformaWhatsAppShare(payload, senderCtx, preopenedWin);
+                                  if (res.missingClientPhone) {
+                                    setShareNotice(
+                                      `No WhatsApp or phone number saved for "${payload.client?.companyName || payload.client?.contactPerson || "this client"}". WhatsApp opened so you can select a recipient manually.`
+                                    );
+                                  }
+                                } catch {
+                                  openProformaWhatsAppShare(
+                                    inv,
+                                    user
+                                      ? {
+                                          fullName: user.fullName,
+                                          username: user.username,
+                                          phoneNumber: user.phoneNumber,
+                                          organisationName: user.organisation?.companyName,
+                                        }
+                                      : null,
+                                    preopenedWin
+                                  );
+                                } finally {
+                                  setSharingId(null);
+                                }
+                              }}
+                              aria-label="Share via WhatsApp"
+                              className="h-8 w-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 hover:text-white dark:text-emerald-400 dark:hover:text-slate-950 border border-emerald-500/30 inline-flex items-center justify-center transition-all disabled:opacity-60 cursor-pointer shrink-0"
+                            >
+                              {sharingId === inv.id ? (
+                                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                              ) : (
+                                <WhatsAppIcon className="h-4 w-4" />
+                              )}
+                            </button>
+                          </Tooltip>
+
+                          <Tooltip content="Download PDF" position="left">
+                            <button
+                              type="button"
+                              disabled={downloadingId === inv.id}
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                if (downloadingId) return;
+                                setDownloadingId(inv.id);
+                                setShareNotice(null);
+                                try {
+                                  const full = await fetchProformaById(inv.id).catch(() => null);
+                                  const payload = full || inv;
+                                  await downloadInvoicePdf(buildInvoiceTemplateProps(payload, "PROFORMA"));
+                                } catch (err: any) {
+                                  console.error("Failed to download proforma PDF:", err);
+                                  setShareNotice(err?.message || "Failed to generate PDF download. Please try again.");
+                                } finally {
+                                  setDownloadingId(null);
+                                }
+                              }}
+                              aria-label="Download PDF"
+                              className="h-8 w-8 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm inline-flex items-center justify-center transition-all disabled:opacity-60 cursor-pointer shrink-0"
+                            >
+                              {downloadingId === inv.id ? (
+                                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
+                              ) : (
+                                <Download className="h-4 w-4" />
+                              )}
+                            </button>
+                          </Tooltip>
+                        </div>
                       </td>
                     </tr>
                   );

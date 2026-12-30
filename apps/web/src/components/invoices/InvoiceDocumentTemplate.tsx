@@ -130,8 +130,8 @@ export function InvoiceDocumentTemplate({
     vatAmount !== undefined
       ? Math.max(0, Number(vatAmount))
       : vatRate !== undefined && vatRate > 0
-      ? (computedSubTotal * vatRate) / 100
-      : 0;
+        ? (computedSubTotal * vatRate) / 100
+        : 0;
 
   const computedTotal =
     totalAmount !== undefined
@@ -243,11 +243,10 @@ export function InvoiceDocumentTemplate({
         {/* Document Title & Number / Date */}
         <div className="sm:text-right shrink-0 w-full sm:w-auto mt-2 sm:mt-0">
           <h2
-            className={`${
-              documentType === "PROFORMA"
-                ? "text-lg sm:text-xl font-normal"
-                : "text-xl sm:text-2xl font-black"
-            } text-[#0c1829] tracking-tight uppercase print:text-black`}
+            className={`${documentType === "PROFORMA"
+              ? "text-lg sm:text-xl font-normal"
+              : "text-xl sm:text-2xl font-black"
+              } text-[#0c1829] tracking-tight uppercase print:text-black`}
           >
             {documentType === "PROFORMA" ? "PROFORMA INVOICE" : "TAX INVOICE"}
           </h2>
@@ -415,22 +414,28 @@ export function InvoiceDocumentTemplate({
         footerLines.length > 0) && (
         <div className="mt-8 pt-10 border-t border-slate-200 print:border-slate-300 space-y-5">
         {showBankDetails && bankFields.length > 0 && (
-          <div className="w-full rounded-xl bg-amber-50/45 border border-amber-200/70 p-4 print:bg-white print:border-slate-300 break-inside-avoid">
-            <div className="flex items-center gap-2 mb-2.5">
+          <div className="w-full rounded-xl bg-amber-50/45 border border-amber-200/70 p-4 sm:p-5 print:bg-white print:border-slate-300 break-inside-avoid">
+            <div className="flex items-center gap-2 pb-2.5 mb-2.5 border-b border-amber-200/60 print:border-slate-200">
               <Landmark className="h-4 w-4 text-amber-600 shrink-0" />
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-900">
                 Bank Remittance Details
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-y-2 text-xs text-slate-700">
+            <div className="divide-y divide-amber-200/40 print:divide-slate-200">
               {bankFields.map((field) => (
-                <div key={field.label} className="flex items-baseline gap-1.5 min-w-0">
-                  <span className="text-[10px] text-slate-500 font-semibold uppercase shrink-0">
-                    {field.label}:
+                <div
+                  key={field.label}
+                  className="grid grid-cols-[120px_12px_1fr] sm:grid-cols-[138px_14px_1fr] items-baseline py-1.5 first:pt-0.5 last:pb-0.5 text-xs"
+                >
+                  <span className="text-[10px] sm:text-[10.5px] text-slate-500 font-semibold uppercase tracking-wide whitespace-nowrap">
+                    {field.label}
+                  </span>
+                  <span className="text-[10px] text-slate-400 font-bold text-center select-none">
+                    :
                   </span>
                   <span
-                    className={`text-slate-950 break-words ${
-                      field.mono ? "font-mono font-bold" : "font-bold"
+                    className={`text-slate-950 min-w-0 break-words leading-snug ${
+                      field.mono ? "font-mono font-bold tracking-tight" : "font-bold"
                     }`}
                   >
                     {field.value}
@@ -441,29 +446,29 @@ export function InvoiceDocumentTemplate({
           </div>
         )}
 
-        {termsLines.length > 0 && (
-          <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 print:bg-white print:border-slate-300 break-inside-avoid">
-            <div className="text-[11px] font-black uppercase tracking-wider text-slate-900 mb-2">
-              Terms &amp; Conditions
-            </div>
-            <div className="space-y-1 text-[11px] text-slate-600 leading-relaxed print:text-slate-800">
-              {termsLines.map((line, idx) => (
-                <p key={idx}>{line}</p>
-              ))}
-            </div>
-          </div>
-        )}
+            {termsLines.length > 0 && (
+              <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 print:bg-white print:border-slate-300 break-inside-avoid">
+                <div className="text-[11px] font-black uppercase tracking-wider text-slate-900 mb-2">
+                  Terms &amp; Conditions
+                </div>
+                <div className="space-y-1 text-[11px] text-slate-600 leading-relaxed print:text-slate-800">
+                  {termsLines.map((line, idx) => (
+                    <p key={idx}>{line}</p>
+                  ))}
+                </div>
+              </div>
+            )}
 
-        {/* Dynamic Organization Footer Content */}
-        {footerLines.length > 0 && (
-          <div className="pt-3 border-t border-slate-200/80 text-center space-y-1 text-[11px] text-slate-600 leading-relaxed print:text-slate-800 break-inside-avoid">
-            {footerLines.map((line, idx) => (
-              <p key={idx}>{line}</p>
-            ))}
+            {/* Dynamic Organization Footer Content */}
+            {footerLines.length > 0 && (
+              <div className="pt-3 border-t border-slate-200/80 text-center space-y-1 text-[11px] text-slate-600 leading-relaxed print:text-slate-800 break-inside-avoid">
+                {footerLines.map((line, idx) => (
+                  <p key={idx}>{line}</p>
+                ))}
+              </div>
+            )}
           </div>
         )}
-        </div>
-      )}
     </div>
   );
 }

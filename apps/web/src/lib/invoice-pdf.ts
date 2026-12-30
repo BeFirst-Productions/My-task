@@ -106,34 +106,34 @@ export function buildInvoiceTemplateProps(
   const lineItems: InvoiceLineItem[] =
     data.client?.services && data.client.services.length > 0
       ? data.client.services.map((s, idx) => {
-          const unit = Number(
-            s.totalPrice || Number(s.basePrice || 0) + Number(s.commissionAmount || 0)
-          );
-          const itemVat =
-            s.serviceItem?.vat !== null &&
+        const unit = Number(
+          s.totalPrice || Number(s.basePrice || 0) + Number(s.commissionAmount || 0)
+        );
+        const itemVat =
+          s.serviceItem?.vat !== null &&
             s.serviceItem?.vat !== undefined &&
             Number(s.serviceItem.vat) > 0
-              ? Number(s.serviceItem.vat)
-              : null;
-          return {
-            sl: idx + 1,
-            description: (s.serviceItem?.name || "Corporate Service").toUpperCase(),
-            category: s.serviceItem?.category?.name,
-            qty: 1,
-            unitPrice: unit,
-            totalPrice: unit,
-            vatRate: itemVat,
-          };
-        })
+            ? Number(s.serviceItem.vat)
+            : null;
+        return {
+          sl: idx + 1,
+          description: (s.serviceItem?.name || "Corporate Service").toUpperCase(),
+          category: s.serviceItem?.category?.name,
+          qty: 1,
+          unitPrice: unit,
+          totalPrice: unit,
+          vatRate: itemVat,
+        };
+      })
       : [
-          {
-            sl: 1,
-            description: "CORPORATE SERVICES & PROCESSING",
-            qty: 1,
-            unitPrice: Number(data.grandTotal || 0),
-            totalPrice: Number(data.grandTotal || 0),
-          },
-        ];
+        {
+          sl: 1,
+          description: "CORPORATE SERVICES & PROCESSING",
+          qty: 1,
+          unitPrice: Number(data.grandTotal || 0),
+          totalPrice: Number(data.grandTotal || 0),
+        },
+      ];
 
   const firstMainCategory = data.client?.services?.find(
     (s) => s.serviceItem?.category?.name
@@ -148,9 +148,9 @@ export function buildInvoiceTemplateProps(
   const normalizedNotes =
     documentType === "PROFORMA" && rawNotes
       ? rawNotes
-          .replace(/valid for 30 days from issuance/gi, "valid for 15 days from issuance")
-          .replace(/\s*\(Quotation Validity:\s*(?:15|30)\s*Days\)/gi, "")
-          .trim()
+        .replace(/valid for 30 days from issuance/gi, "valid for 15 days from issuance")
+        .replace(/\s*\(Quotation Validity:\s*(?:15|30)\s*Days\)/gi, "")
+        .trim()
       : rawNotes;
   const serviceScope =
     normalizedNotes ||
@@ -242,8 +242,8 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
     vatAmount !== undefined
       ? Math.max(0, Number(vatAmount))
       : vatRate !== undefined && vatRate > 0
-      ? (computedSubTotal * vatRate) / 100
-      : 0;
+        ? (computedSubTotal * vatRate) / 100
+        : 0;
 
   const computedTotal =
     totalAmount !== undefined ? Number(totalAmount) : computedSubTotal + computedVat;
@@ -255,9 +255,9 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
   const currentYearShort = new Date().getFullYear().toString().slice(-2);
   const displayDocNumber = formatDocumentNumber(
     invoiceNumber ||
-      (documentType === "PROFORMA"
-        ? `PI-${orgPrefix}-17001/${currentYearShort}`
-        : `INV-${orgPrefix}-17001/${currentYearShort}`),
+    (documentType === "PROFORMA"
+      ? `PI-${orgPrefix}-17001/${currentYearShort}`
+      : `INV-${orgPrefix}-17001/${currentYearShort}`),
     documentType
   );
 
@@ -474,18 +474,18 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
   const tableRows =
     items.length > 0
       ? items.map((item, idx) => {
-          const vatTag =
-            item.vatRate !== null && item.vatRate !== undefined && item.vatRate > 0
-              ? ` (VAT ${item.vatRate}%)`
-              : "";
-          return [
-            String(item.sl !== undefined ? item.sl : idx + 1),
-            `${item.description}${vatTag}`,
-            String(item.qty || 1),
-            formatMoney(item.unitPrice),
-            formatMoney(item.totalPrice),
-          ];
-        })
+        const vatTag =
+          item.vatRate !== null && item.vatRate !== undefined && item.vatRate > 0
+            ? ` (VAT ${item.vatRate}%)`
+            : "";
+        return [
+          String(item.sl !== undefined ? item.sl : idx + 1),
+          `${item.description}${vatTag}`,
+          String(item.qty || 1),
+          formatMoney(item.unitPrice),
+          formatMoney(item.totalPrice),
+        ];
+      })
       : [["1", "No line items listed on this document.", "1", "0.00", "0.00"]];
 
   autoTable(doc, {
@@ -571,12 +571,38 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
 
   y = Math.max(sumY + 24, y + 40);
 
-  // 5. Bank Remittance Details Card (placed directly above Terms & Conditions, 1 column)
+  // 5. Bank Remittance Details Card (placed directly above Terms & Conditions, uniformly aligned single-row table)
   if (showBankDetails && bankFields.length > 0) {
-    const colCount = 1;
-    const colW = contentWidth - 8;
-    const rowsNeeded = bankFields.length;
-    const bankBoxHeight = 11 + rowsNeeded * 6;
+    const innerPadX = 4;
+    const fx = margin + innerPadX;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.2);
+    const maxLabelW = Math.max(
+      28,
+      ...bankFields.map((f) => doc.getTextWidth(f.label.toUpperCase()))
+    );
+    const colonX = fx + maxLabelW + 3;
+    const valX = colonX + 3.5;
+    const availValW = Math.max(40, pageWidth - margin - innerPadX - valX);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    const preparedRows = bankFields.map((field) => {
+      const lines = doc.splitTextToSize(field.value, availValW) as string[];
+      return {
+        label: field.label.toUpperCase(),
+        lines: lines.length > 0 ? lines : [field.value],
+      };
+    });
+
+    const lineStep = 4.2;
+    const rowPadY = 2.4;
+    const totalRowsHeight = preparedRows.reduce(
+      (sum, r) => sum + r.lines.length * lineStep + rowPadY,
+      0
+    );
+    const bankBoxHeight = 11.5 + totalRowsHeight + 2;
 
     y = ensureSpace(bankBoxHeight + 4, y);
     doc.setFillColor(250, 244, 235);
@@ -586,28 +612,34 @@ export async function downloadInvoicePdf(props: InvoiceDocumentTemplateProps): P
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(15, 23, 42);
-    doc.text("BANK REMITTANCE DETAILS", margin + 4, y + 5.5);
+    doc.text("BANK REMITTANCE DETAILS", fx, y + 5.5);
 
-    bankFields.forEach((field, idx) => {
-      const col = idx % colCount;
-      const row = Math.floor(idx / colCount);
-      const fx = margin + 4 + col * colW;
-      const fy = y + 11 + row * 5.8;
+    doc.setDrawColor(232, 222, 203);
+    doc.line(fx, y + 7.8, pageWidth - margin - innerPadX, y + 7.8);
 
-      const labelText = `${field.label.toUpperCase()}:`;
+    let rowY = y + 12.2;
+    preparedRows.forEach((row, idx) => {
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.8);
+      doc.setFontSize(7.2);
       doc.setTextColor(100, 116, 139);
-      doc.text(labelText, fx, fy);
-      const labelW = doc.getTextWidth(labelText);
+      doc.text(row.label, fx, rowY);
+
+      doc.setTextColor(148, 163, 184);
+      doc.text(":", colonX, rowY);
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(7.8);
+      doc.setFontSize(8);
       doc.setTextColor(15, 23, 42);
-      const valX = fx + labelW + 2;
-      const availW = Math.max(20, colW - labelW - 4);
-      const valLines = doc.splitTextToSize(field.value, availW);
-      doc.text(valLines[0] || field.value, valX, fy);
+      row.lines.forEach((ln, lineIdx) => {
+        doc.text(ln, valX, rowY + lineIdx * lineStep);
+      });
+
+      const currentRowHeight = row.lines.length * lineStep + rowPadY;
+      if (idx < preparedRows.length - 1) {
+        doc.setDrawColor(239, 231, 214);
+        doc.line(fx, rowY + currentRowHeight - 3.6, pageWidth - margin - innerPadX, rowY + currentRowHeight - 3.6);
+      }
+      rowY += currentRowHeight;
     });
 
     y += bankBoxHeight + 5;

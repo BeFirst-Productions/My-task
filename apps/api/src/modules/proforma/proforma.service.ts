@@ -41,6 +41,15 @@ export async function listProformas(organisationId?: string) {
   return prisma.proformaInvoice.findMany({
     where: { organisationId: resolvedOrgId },
     include: {
+      organisation: {
+        select: {
+          id: true,
+          companyName: true,
+          subdomain: true,
+          primaryLocation: true,
+          setting: true,
+        },
+      },
       client: {
         select: {
           id: true,
@@ -49,6 +58,7 @@ export async function listProformas(organisationId?: string) {
           contactPerson: true,
           email: true,
           phoneNumber: true,
+          whatsappNumber: true,
         },
       },
       generatedBy: {

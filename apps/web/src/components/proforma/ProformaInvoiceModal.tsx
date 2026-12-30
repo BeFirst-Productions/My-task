@@ -10,6 +10,10 @@ import {
   Printer,
 } from "lucide-react";
 import { ProformaInvoiceData, fetchProformaById } from "@/services/proforma.service";
+import { useAuth } from "@/context/AuthContext";
+import { openProformaWhatsAppShare } from "@/lib/whatsapp-share";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import {
   InvoiceDocumentTemplate,
   InvoiceDocumentTemplateProps,
@@ -35,11 +39,13 @@ export function ProformaInvoiceModal({
   documentType = "PROFORMA",
   onClose,
 }: ProformaInvoiceModalProps) {
+  const { user } = useAuth();
   const [data, setData] = useState<ProformaInvoiceData | null>(initialData || null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [isSharingWhatsApp, setIsSharingWhatsApp] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -111,6 +117,49 @@ export function ProformaInvoiceModal({
     }
   };
 
+  const handleShareWhatsApp = async () => {
+    if (!data || isSharingWhatsApp) return;
+    setIsSharingWhatsApp(true);
+    const needsFetch = (!data.client?.services || !data.organisation?.setting) && Boolean(proformaId || data.id);
+    const preopenedWin = needsFetch && typeof window !== "undefined" ? window.open("", "_blank") : null;
+    try {
+      let fullData = data;
+      const targetId = proformaId || data.id;
+      if (needsFetch && targetId) {
+        const fetched = await fetchProformaById(targetId).catch(() => null);
+        if (fetched) {
+          fullData = fetched;
+          setData(fetched);
+        }
+      }
+      const senderCtx = user
+        ? {
+            fullName: user.fullName,
+            username: user.username,
+            phoneNumber: user.phoneNumber,
+            organisationName: user.organisation?.companyName,
+          }
+        : null;
+      openProformaWhatsAppShare(fullData, senderCtx, preopenedWin);
+    } catch (err) {
+      console.error("Failed to share via WhatsApp:", err);
+      openProformaWhatsAppShare(
+        data,
+        user
+          ? {
+              fullName: user.fullName,
+              username: user.username,
+              phoneNumber: user.phoneNumber,
+              organisationName: user.organisation?.companyName,
+            }
+          : null,
+        preopenedWin
+      );
+    } finally {
+      setIsSharingWhatsApp(false);
+    }
+  };
+
   const copyToClipboard = (text: string, fieldName: string) => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
@@ -170,6 +219,25 @@ export function ProformaInvoiceModal({
               <Printer className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Print</span>
             </button>
+
+            {/* Share via WhatsApp (Free wa.me deep link using logged-in user's WhatsApp) */}
+            {!isInvoice && (
+              <Tooltip content="Share via WhatsApp" position="bottom">
+                <button
+                  type="button"
+                  onClick={handleShareWhatsApp}
+                  disabled={!data || isSharingWhatsApp}
+                  aria-label="Share via WhatsApp"
+                  className="h-8 w-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 hover:text-white dark:text-emerald-400 dark:hover:text-slate-950 border border-emerald-500/30 inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
+                >
+                  {isSharingWhatsApp ? (
+                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  ) : (
+                    <WhatsAppIcon className="h-4 w-4" />
+                  )}
+                </button>
+              </Tooltip>
+            )}
 
             {/* Download PDF Button */}
             <button
